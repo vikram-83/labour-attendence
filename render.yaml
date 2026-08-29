@@ -10,8 +10,8 @@ services:
       - key: PORT
         value: 10000
 
-  # 2. Frontend Service
-  - type: static
+  # 2. Frontend Service (Fixed Type)
+  - type: web_site
     name: labour-attendance-frontend
     rootDir: frontend
     buildCommand: npm install && npm run build
