@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Attendance Management</title>
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f4f7f6;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= PERMANENT SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .sidebar-menu::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar-menu::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Header Bar */
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .user-details h4 {
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .user-details p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    /* Content Body */
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* ================= ATTENDANCE DASHBOARD STYLES ================= */
+    .page-title-bar {
+      margin-bottom: 20px;
+    }
+
+    .page-title-bar h1 {
+      font-size: 1.6rem;
+      color: var(--text-main);
+    }
+
+    .page-title-bar p {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    /* Action Buttons Row */
+    .quick-actions-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-btn.btn-danger {
+      background: var(--danger);
+      color: white;
+      border: none;
+    }
+
+    .action-btn.btn-danger:hover:not(:disabled) {
+      background: #c0392b;
+    }
+
+    /* Attendance Today Card */
+    .today-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .today-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .status-badge {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+    }
+
+    .status-checked-in { background: #dcfce7; color: #15803d; }
+    .status-checked-out { background: #fee2e2; color: #b91c1c; }
+
+    .check-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .check-box {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .check-box label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-light);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .check-box .val {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Stats Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .metric-card h4 {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .metric-card .num {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* History & Panels Layout */
+    .two-column-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 950px) {
+      .two-column-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Data Table */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .data-table th {
+      background-color: #f8fafc;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .tag {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag-present { background: #dcfce7; color: #16a34a; }
+    .tag-absent { background: #fee2e2; color: #dc2626; }
+    .tag-leave { background: #fef3c7; color: #d97706; }
+
+    /* Rules & Notifications */
+    .list-item {
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.85rem;
+    }
+    .list-item:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PERMANENT SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+       <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+      
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <div class="main-wrapper">
+    
+    <!-- Header Bar with Real-Time Clock -->
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar" id="avatar-initial">R</div>
+        <div class="user-details">
+          <h4 id="user-name">Ramesh Kumar</h4>
+          <p id="user-role-code">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="content-body">
+
+      <!-- ATTENDANCE VIEW -->
+      <section id="attendance" class="view-section active">
+        
+        <div class="page-title-bar">
+          <h1 id="page-title">Attendance</h1>
+          <p id="page-desc">Track daily attendance, working hours, leave, and overtime.</p>
+        </div>
+
+        <!-- Quick Action Toolbar -->
+        <div class="quick-actions-bar">
+          <button class="action-btn" id="btn-checkin" onclick="handleCheckIn()">
+            <i class="fa-solid fa-right-to-bracket"></i> Check In
+          </button>
+          <button class="action-btn btn-danger" id="btn-checkout" onclick="handleCheckOut()">
+            <i class="fa-solid fa-right-from-bracket"></i> Check Out
+          </button>
+          <button class="action-btn" onclick="alert('Opening Camera for QR Code Scanning...')">
+            <i class="fa-solid fa-qrcode"></i> Scan QR
+          </button>
+          <button class="action-btn" onclick="switchTab('leave')">
+            <i class="fa-solid fa-calendar-plus"></i> Apply Leave
+          </button>
+        </div>
+
+        <!-- Today's Attendance Overview Card -->
+        <div class="today-card">
+          <div class="today-header">
+            <div>
+              <h2 style="font-size: 1.2rem;" id="today-project">Sunrise Residency</h2>
+              <p style="font-size: 0.85rem; color: var(--text-light);" id="today-site">Satna, Madhya Pradesh</p>
+            </div>
+            <span class="status-badge status-checked-in" id="status-badge">Checked In</span>
+          </div>
+
+          <div class="check-grid">
+            <div class="check-box">
+              <label>Check In Time</label>
+              <div class="val" id="cin-time">08:52 AM</div>
+              <small style="color: var(--text-light); font-size: 0.75rem;" id="cin-method">Method: QR Code</small>
+            </div>
+            <div class="check-box">
+              <label>Check Out Time</label>
+              <div class="val" id="cout-time">--</div>
+              <small style="color: var(--text-light); font-size: 0.75rem;" id="cout-method">Method: --</small>
+            </div>
+            <div class="check-box">
+              <label>Working Hours</label>
+              <div class="val" id="work-hours">03:45 Hours</div>
+              <small style="color: var(--text-light); font-size: 0.75rem;">Expected: 08:00 Hours</small>
+            </div>
+            <div class="check-box">
+              <label>Calculated Overtime</label>
+              <div class="val" id="ot-hours">0 Hours</div>
+              <small style="color: var(--text-light); font-size: 0.75rem;" id="ot-amount">Bonus: ₹0</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Summary Metrics -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <h4>Month</h4>
+            <div class="num" id="summary-month">July 2026</div>
+          </div>
+          <div class="metric-card">
+            <h4>Present Days</h4>
+            <div class="num" style="color: var(--success);" id="summary-present">27 / 31</div>
+          </div>
+          <div class="metric-card">
+            <h4>Absent Days</h4>
+            <div class="num" style="color: var(--danger);" id="summary-absent">2</div>
+          </div>
+          <div class="metric-card">
+            <h4>Leave Days</h4>
+            <div class="num" style="color: var(--warning);" id="summary-leave">2</div>
+          </div>
+          <div class="metric-card">
+            <h4>Attendance Rate</h4>
+            <div class="num" style="color: var(--info);" id="summary-pct">93%</div>
+          </div>
+        </div>
+
+        <!-- Two Column Detailed Data Section -->
+        <div class="two-column-layout">
+          
+          <!-- Recent Attendance History Table -->
+          <div class="panel">
+            <h3><i class="fa-solid fa-history" style="color: var(--primary);"></i> Attendance Log</h3>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Total Hours</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- Data populated dynamically via JavaScript -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Side Panel: Rules & Notifications -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="panel">
+              <h3><i class="fa-solid fa-gavel" style="color: var(--primary);"></i> Attendance Rules</h3>
+              <div class="list-item"><strong>Standard Work Day:</strong> 8 Hours</div>
+              <div class="list-item"><strong>Late Threshold:</strong> After 09:15 AM</div>
+              <div class="list-item"><strong>Overtime Rate:</strong> ₹100 / Hour</div>
+            </div>
+
+            <div class="panel">
+              <h3><i class="fa-solid fa-bell" style="color: var(--primary);"></i> Alerts</h3>
+              <div id="notifications-container">
+                <!-- Notifications loaded dynamically -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+     
+
+    </main>
+  </div>
+
+  <!-- JavaScript for Application Logic & JSON Binding -->
+  <script>
+    // JSON DATA SOURCE INTEGRATION
+    const attendanceData = {
+      "page": {
+        "title": "Attendance",
+        "description": "Track daily attendance, working hours, leave, and overtime."
+      },
+      "labour": {
+        "labourId": "LAB001",
+        "fullName": "Ramesh Kumar",
+        "employeeCode": "EMP1001",
+        "role": "Mason"
+      },
+      "todayAttendance": {
+        "date": "2026-07-31",
+        "status": "Checked In",
+        "projectName": "Sunrise Residency",
+        "siteLocation": "Satna, Madhya Pradesh",
+        "checkIn": {
+          "time": "08:52 AM",
+          "method": "QR Code"
+        },
+        "checkOut": {
+          "time": "--",
+          "method": "--"
+        },
+        "workingHours": "03:45 Hours",
+        "todayOvertimeHours": 0,
+        "todayOvertimeAmount": 0
+      },
+      "attendanceSummary": {
+        "month": "July 2026",
+        "totalWorkingDays": 31,
+        "presentDays": 27,
+        "absentDays": 2,
+        "leaveDays": 2,
+        "attendancePercentage": 93
+      },
+      "attendanceHistory": [
+        { "date": "2026-07-30", "status": "Present", "checkIn": "08:56 AM", "checkOut": "05:35 PM", "hours": "08:39" },
+        { "date": "2026-07-29", "status": "Present", "checkIn": "08:59 AM", "checkOut": "05:32 PM", "hours": "08:33" },
+        { "date": "2026-07-28", "status": "Absent", "checkIn": "--", "checkOut": "--", "hours": "00:00" }
+      ],
+      "quickActions": [
+        { "title": "Check In", "enabled": false },
+        { "title": "Check Out", "enabled": true }
+      ],
+      "notifications": [
+        { "type": "Reminder", "message": "Don't forget to check out before leaving the site." },
+        { "type": "Success", "message": "Attendance marked successfully at 08:52 AM." }
+      ]
+    };
+
+    // Initialize UI with JSON Data
+    function initData() {
+      // Labour & Page Details
+      document.getElementById('user-name').innerText = attendanceData.labour.fullName;
+      document.getElementById('avatar-initial').innerText = attendanceData.labour.fullName.charAt(0);
+      document.getElementById('user-role-code').innerText = `${attendanceData.labour.role} (${attendanceData.labour.employeeCode})`;
+      
+      document.getElementById('page-title').innerText = attendanceData.page.title;
+      document.getElementById('page-desc').innerText = attendanceData.page.description;
+
+      // Today's Status
+      document.getElementById('today-project').innerText = attendanceData.todayAttendance.projectName;
+      document.getElementById('today-site').innerText = attendanceData.todayAttendance.siteLocation;
+      document.getElementById('cin-time').innerText = attendanceData.todayAttendance.checkIn.time;
+      document.getElementById('cin-method').innerText = `Method: ${attendanceData.todayAttendance.checkIn.method}`;
+      document.getElementById('cout-time').innerText = attendanceData.todayAttendance.checkOut.time;
+      document.getElementById('cout-method').innerText = `Method: ${attendanceData.todayAttendance.checkOut.method}`;
+      document.getElementById('work-hours').innerText = attendanceData.todayAttendance.workingHours;
+
+      // Action Buttons State
+      document.getElementById('btn-checkin').disabled = !attendanceData.quickActions[0].enabled;
+      document.getElementById('btn-checkout').disabled = !attendanceData.quickActions[1].enabled;
+
+      // Monthly Summary
+      document.getElementById('summary-month').innerText = attendanceData.attendanceSummary.month;
+      document.getElementById('summary-present').innerText = `${attendanceData.attendanceSummary.presentDays} / ${attendanceData.attendanceSummary.totalWorkingDays}`;
+      document.getElementById('summary-absent').innerText = attendanceData.attendanceSummary.absentDays;
+      document.getElementById('summary-leave').innerText = attendanceData.attendanceSummary.leaveDays;
+      document.getElementById('summary-pct').innerText = `${attendanceData.attendanceSummary.attendancePercentage}%`;
+
+      // Render History Table
+      const historyTbody = document.getElementById('history-table-body');
+      historyTbody.innerHTML = '';
+      attendanceData.attendanceHistory.forEach(item => {
+        let tagClass = 'tag-present';
+        if (item.status === 'Absent') tagClass = 'tag-absent';
+        if (item.status === 'Leave') tagClass = 'tag-leave';
+
+        const row = `
+          <tr>
+            <td>${item.date}</td>
+            <td><span class="tag ${tagClass}">${item.status}</span></td>
+            <td>${item.checkIn}</td>
+            <td>${item.checkOut}</td>
+            <td>${item.hours} hrs</td>
+          </tr>
+        `;
+        historyTbody.innerHTML += row;
+      });
+
+      // Render Notifications
+      const notifBox = document.getElementById('notifications-container');
+      notifBox.innerHTML = '';
+      attendanceData.notifications.forEach(notif => {
+        const item = `
+          <div class="list-item">
+            <strong style="color: var(--primary);">${notif.type}:</strong> ${notif.message}
+          </div>
+        `;
+        notifBox.innerHTML += item;
+      });
+    }
+
+    // Dynamic Real-Time Clock
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+      const formattedHours = String(hours).padStart(2, '0');
+
+      document.getElementById('realtime-clock').textContent = `${formattedHours}:${minutes}:${seconds} ${ampm}`;
+      
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Tab Switch Logic
+    function switchTab(sectionId, element) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+      document.getElementById(sectionId).classList.add('active');
+      if (element) {
+        element.classList.add('active');
+      }
+    }
+
+    // Check-In Action Function
+    function handleCheckIn() {
+      const currentTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      attendanceData.todayAttendance.status = "Checked In";
+      attendanceData.todayAttendance.checkIn.time = currentTime;
+      attendanceData.todayAttendance.checkIn.method = "App Manual";
+      
+      // Update UI Button Statuses
+      attendanceData.quickActions[0].enabled = false;
+      attendanceData.quickActions[1].enabled = true;
+      
+      document.getElementById('status-badge').innerText = "Checked In";
+      document.getElementById('status-badge').className = "status-badge status-checked-in";
+      
+      initData();
+      alert(`Check In successful at ${currentTime}!`);
+    }
+
+    // Check-Out Calculation Action Function
+    function handleCheckOut() {
+      const checkOutTimeString = "06:15 PM"; // Example calculation time from user scenario
+      
+      // Update UI Data
+      document.getElementById('cout-time').innerText = checkOutTimeString;
+      document.getElementById('cout-method').innerText = "Method: App Manual";
+      document.getElementById('work-hours').innerText = "09:00 Hours";
+      document.getElementById('ot-hours').innerText = "0.5 Hours";
+      document.getElementById('ot-amount').innerText = "Bonus: ₹50";
+
+      document.getElementById('status-badge').innerText = "Checked Out";
+      document.getElementById('status-badge').className = "status-badge status-checked-out";
+
+      // Toggle Action Buttons
+      document.getElementById('btn-checkin').disabled = false;
+      document.getElementById('btn-checkout').disabled = true;
+
+      alert(`Checked Out successfully at ${checkOutTimeString}.\n\nTotal Hours Worked: 9 Hours\nOvertime Calculated: 30 Minutes (₹50)`);
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT!\n\nYour live GPS location and supervisor emergency alert have been activated.');
+    }
+
+    function logout() {
+      if(confirm('Are you sure you want to log out?')) {
+        alert('Logged out successfully.');
+      }
+    }
+
+    // Run Data Binding on Load
+    window.onload = initData;
+
+     // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

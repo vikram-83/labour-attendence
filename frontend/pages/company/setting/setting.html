@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= SETTINGS GRID ================= */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.1);
+    }
+
+    .form-control[readonly] {
+      background-color: var(--bg-page);
+      color: var(--text-light);
+      cursor: not-allowed;
+    }
+
+    /* ================= TOGGLE SWITCHES ================= */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .toggle-desc {
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text-main);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .badge-info {
+      background: #e0f2fe;
+      color: var(--info);
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+       <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:--</span>
+        <span class="clock-date" id="live-date">-- --- ----</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-title">
+        <i class="fa-solid fa-sliders" style="color: var(--primary);"></i>
+        <span>Portal Settings</span>
+      </div>
+
+      <div class="settings-grid">
+        <!-- 1. Account Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-user-gear" style="color: var(--primary);"></i>
+            <span>Account Details</span>
+          </div>
+          <form id="account-form" onsubmit="saveSettings(event, 'Account Settings')">
+            <div class="form-group">
+              <label class="form-label">Company ID</label>
+              <input type="text" class="form-control" id="account-companyId" readonly />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Company Name</label>
+              <input type="text" class="form-control" id="account-companyName" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" id="account-email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Mobile Number</label>
+              <input type="text" class="form-control" id="account-mobile" />
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Update Account</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 2. Password & Security Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i>
+            <span>Password & Authentication</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Two-Factor Authentication (2FA)</span>
+              <span class="toggle-desc">Require verification code at login</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="pwd-2fa" onchange="updateJsonToggle('passwordSettings', 'twoFactorAuthentication', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Last Password Changed</span>
+              <span class="toggle-desc" id="pwd-last-changed">2026-07-25</span>
+            </div>
+            <span class="badge-info" id="pwd-expiry">Expires in 90 Days</span>
+          </div>
+          
+          <form onsubmit="saveSettings(event, 'Password Security')" style="margin-top: 16px;">
+            <div class="form-group">
+              <label class="form-label">Current Password</label>
+              <input type="password" class="form-control" placeholder="••••••••" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label">New Password</label>
+              <input type="password" class="form-control" placeholder="Enter new password" required />
+            </div>
+            <div style="margin-top: 20px; text-align: right;">
+              <button type="submit" class="btn-primary"><i class="fa-solid fa-key"></i> Change Password</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- 3. Notification Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-bell" style="color: var(--primary);"></i>
+            <span>Notification Channels & Alerts</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Email Notifications</span>
+              <span class="toggle-desc">Receive summaries & critical updates via email</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-email" onchange="updateJsonToggle('notificationSettings', 'emailNotifications', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">SMS Notifications</span>
+              <span class="toggle-desc">Receive emergency mobile SMS alerts</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-sms" onchange="updateJsonToggle('notificationSettings', 'smsNotifications', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Push Notifications</span>
+              <span class="toggle-desc">Browser desktop popups</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-push" onchange="updateJsonToggle('notificationSettings', 'pushNotifications', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Attendance & Payroll Alerts</span>
+              <span class="toggle-desc">Alerts for daily logs and salary calculations</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-attendance" onchange="updateJsonToggle('notificationSettings', 'attendanceAlerts', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Project & System Alerts</span>
+              <span class="toggle-desc">Updates on milestone logs and portal status</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-project" onchange="updateJsonToggle('notificationSettings', 'projectAlerts', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Theme & Language Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-palette" style="color: var(--primary);"></i>
+            <span>Localization & Appearance</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">System Language</label>
+            <select class="form-control" id="lang-select" onchange="settingsData.languageSettings.currentLanguage = this.value">
+              <!-- Dynamically Populated -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Theme Mode</label>
+            <select class="form-control" id="theme-mode" onchange="settingsData.themeSettings.themeMode = this.value">
+              <option value="Light">Light Mode</option>
+              <option value="Dark">Dark Mode</option>
+              <option value="System">System Default</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Font Size</label>
+            <select class="form-control" id="theme-fontsize" onchange="settingsData.themeSettings.fontSize = this.value">
+              <option value="Small">Small</option>
+              <option value="Medium">Medium</option>
+              <option value="Large">Large</option>
+            </select>
+          </div>
+          <div style="margin-top: 20px; text-align: right;">
+            <button type="button" class="btn-primary" onclick="alert('Appearance settings applied!')"><i class="fa-solid fa-check"></i> Apply Theme</button>
+          </div>
+        </div>
+
+        <!-- 5. Backup Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-database" style="color: var(--primary);"></i>
+            <span>Backup & Data Preservation</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Automatic Backup</span>
+              <span class="toggle-desc">Periodically archive system database</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="backup-auto" onchange="updateJsonToggle('backupSettings', 'autoBackup', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label class="form-label">Backup Frequency</label>
+            <select class="form-control" id="backup-freq" onchange="settingsData.backupSettings.backupFrequency = this.value">
+              <option value="Daily">Daily</option>
+              <option value="Weekly">Weekly</option>
+              <option value="Monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Backup Target Location</span>
+              <span class="toggle-desc" id="backup-location">Cloud Storage</span>
+            </div>
+            <span class="badge-info" id="backup-last-date">Last: 2026-08-05</span>
+          </div>
+          <div style="margin-top: 16px; text-align: right;">
+            <button class="btn-secondary" onclick="alert('Initiating cloud backup procedure...')"><i class="fa-solid fa-cloud-arrow-up"></i> Backup Now</button>
+          </div>
+        </div>
+
+        <!-- 6. Security, Device Tracking & Session Settings -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-lock" style="color: var(--primary);"></i>
+            <span>Security & Session Control</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Login Alerts</span>
+              <span class="toggle-desc">Get notified of sign-ins from unrecognized devices</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sec-login-alerts" onchange="updateJsonToggle('securitySettings', 'loginAlerts', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Device Tracking</span>
+              <span class="toggle-desc">Track active logins across sessions</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="sec-device-track" onchange="updateJsonToggle('securitySettings', 'deviceTracking', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-title">Auto Logout on Inactivity</span>
+              <span class="toggle-desc">Automatically terminate idle sessions</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="session-autologout" onchange="updateJsonToggle('sessionSettings', 'autoLogout', this.checked)">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="form-group" style="margin-top: 12px;">
+            <label class="form-label">Auto Logout Timeout</label>
+            <select class="form-control" id="session-timeout" onchange="settingsData.sessionSettings.autoLogoutTime = this.value">
+              <option value="15 Minutes">15 Minutes</option>
+              <option value="30 Minutes">30 Minutes</option>
+              <option value="1 Hour">1 Hour</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Integration -->
+  <script>
+    // JSON Data Source
+    let settingsData = {
+      "success": true,
+      "message": "Settings data fetched successfully",
+      "accountSettings": {
+        "companyId": "CMP001",
+        "companyName": "ABC Construction Pvt Ltd",
+        "email": "abcconstruction@gmail.com",
+        "mobile": "9876543210"
+      },
+      "passwordSettings": {
+        "lastPasswordChanged": "2026-07-25",
+        "passwordExpiryDays": 90,
+        "twoFactorAuthentication": false
+      },
+      "notificationSettings": {
+        "emailNotifications": true,
+        "smsNotifications": true,
+        "pushNotifications": true,
+        "attendanceAlerts": true,
+        "salaryAlerts": true,
+        "paymentAlerts": true,
+        "projectAlerts": true,
+        "systemAlerts": true
+      },
+      "languageSettings": {
+        "currentLanguage": "English",
+        "availableLanguages": [
+          "English",
+          "Hindi",
+          "Marathi"
+        ]
+      },
+      "themeSettings": {
+        "themeMode": "Light",
+        "darkMode": false,
+        "fontSize": "Medium"
+      },
+      "backupSettings": {
+        "autoBackup": true,
+        "backupFrequency": "Daily",
+        "lastBackupDate": "2026-08-05",
+        "backupLocation": "Cloud Storage"
+      },
+      "securitySettings": {
+        "loginAlerts": true,
+        "deviceTracking": true,
+        "lastLogin": "2026-08-06 09:15 AM",
+        "activeDevices": 2
+      },
+      "sessionSettings": {
+        "autoLogout": true,
+        "autoLogoutTime": "30 Minutes"
+      }
+    };
+
+    // Populate UI on Load
+    function initSettingsUI() {
+      // Account
+      const acc = settingsData.accountSettings;
+      document.getElementById('account-companyId').value = acc.companyId;
+      document.getElementById('account-companyName').value = acc.companyName;
+      document.getElementById('account-email').value = acc.email;
+      document.getElementById('account-mobile').value = acc.mobile;
+
+      // Password
+      const pwd = settingsData.passwordSettings;
+      document.getElementById('pwd-2fa').checked = pwd.twoFactorAuthentication;
+      document.getElementById('pwd-last-changed').innerText = pwd.lastPasswordChanged;
+      document.getElementById('pwd-expiry').innerText = `Expires in ${pwd.passwordExpiryDays} Days`;
+
+      // Notifications
+      const notif = settingsData.notificationSettings;
+      document.getElementById('notif-email').checked = notif.emailNotifications;
+      document.getElementById('notif-sms').checked = notif.smsNotifications;
+      document.getElementById('notif-push').checked = notif.pushNotifications;
+      document.getElementById('notif-attendance').checked = notif.attendanceAlerts;
+      document.getElementById('notif-project').checked = notif.projectAlerts;
+
+      // Languages
+      const lang = settingsData.languageSettings;
+      const langSelect = document.getElementById('lang-select');
+      langSelect.innerHTML = '';
+      lang.availableLanguages.forEach(l => {
+        const option = document.createElement('option');
+        option.value = l;
+        option.innerText = l;
+        if (l === lang.currentLanguage) option.selected = true;
+        langSelect.appendChild(option);
+      });
+
+      // Theme
+      const theme = settingsData.themeSettings;
+      document.getElementById('theme-mode').value = theme.themeMode;
+      document.getElementById('theme-fontsize').value = theme.fontSize;
+
+      // Backup
+      const backup = settingsData.backupSettings;
+      document.getElementById('backup-auto').checked = backup.autoBackup;
+      document.getElementById('backup-freq').value = backup.backupFrequency;
+      document.getElementById('backup-location').innerText = backup.backupLocation;
+      document.getElementById('backup-last-date').innerText = `Last: ${backup.lastBackupDate}`;
+
+      // Security & Session
+      const sec = settingsData.securitySettings;
+      document.getElementById('sec-login-alerts').checked = sec.loginAlerts;
+      document.getElementById('sec-device-track').checked = sec.deviceTracking;
+
+      const session = settingsData.sessionSettings;
+      document.getElementById('session-autologout').checked = session.autoLogout;
+      document.getElementById('session-timeout').value = session.autoLogoutTime;
+    }
+
+    // Toggle handlers
+    function updateJsonToggle(category, key, value) {
+      if (settingsData[category]) {
+        settingsData[category][key] = value;
+      }
+    }
+
+    // Save Handlers
+    function saveSettings(e, sectionName) {
+      e.preventDefault();
+      alert(`${sectionName} saved successfully!`);
+    }
+
+    // Live Clock Function
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initSettingsUI;
+  </script>
+</body>
+</html>

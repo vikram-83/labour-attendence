@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Settings</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+    }
+
+    /* DARK MODE OVERRIDES */
+    body.dark-theme {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-light: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      margin-bottom: 24px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .panel-header i {
+      color: var(--primary);
+      font-size: 1.3rem;
+    }
+
+    /* ================= SETTINGS CONTROLS ================= */
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .setting-row:last-child {
+      border-bottom: none;
+    }
+
+    .setting-label-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .setting-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .setting-desc {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .select-control {
+      padding: 10px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+      min-width: 180px;
+    }
+
+    /* TOGGLE SWITCH */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 28px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    /* PASSWORD FORM */
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-action {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 11px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .btn-action:hover {
+      background: var(--primary-dark);
+    }
+
+    .toast-msg {
+      display: none;
+      background: #2ecc71;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+    <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- SETTINGS VIEW -->
+      <section id="settings" class="view-section active">
+        
+        <div id="toastFeedback" class="toast-msg">
+          <i class="fa-solid fa-circle-check"></i> <span id="toastText">Settings updated successfully!</span>
+        </div>
+
+        <!-- 1. APPEARANCE & DISPLAY -->
+        <div class="panel">
+          <div class="panel-header">
+            <i class="fa-solid fa-palette"></i> 1. Display & Language Preferences
+          </div>
+
+          <!-- Dark Mode -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Enable Dark Mode</div>
+              <div class="setting-desc">Switch portal colors for reduced eye strain during evening shifts.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="darkModeToggle" onchange="toggleDarkMode(this)">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <!-- Language Selector -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Portal Language (भाषा)</div>
+              <div class="setting-desc">Select your preferred regional language for voice & portal text.</div>
+            </div>
+            <select class="select-control" id="languageSelect" onchange="changeLanguage(this.value)">
+              <option value="en" selected>English</option>
+              <option value="hi">हिंदी (Hindi)</option>
+              <option value="bn">বাংলা (Bengali)</option>
+              <option value="te">తెలుగు (Telugu)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="mr">मराठी (Marathi)</option>
+              <option value="gu">ગુજરાતી (Gujarati)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2. NOTIFICATION CONTROLS -->
+        <div class="panel">
+          <div class="panel-header">
+            <i class="fa-solid fa-sliders"></i> 2. Control Notifications
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Salary & Payment Alerts</div>
+              <div class="setting-desc">Instant SMS and app notifications when wage deposits are credited.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="showToast('Salary notification preferences saved.')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Safety & Site Meetings</div>
+              <div class="setting-desc">Urgent alerts regarding site toolbox meetings, weather, and safety gear.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="showToast('Safety alert preferences saved.')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Daily Attendance & Punch Logs</div>
+              <div class="setting-desc">Receive real-time confirmation on facial check-ins and check-outs.</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="showToast('Attendance notification preferences saved.')">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">SMS Notifications</div>
+              <div class="setting-desc">Send updates via SMS to registered mobile (+91 98765 43210).</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" checked onchange="showToast('SMS preferences updated.')">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. CHANGE PASSWORD & SECURITY -->
+        <div class="panel">
+          <div class="panel-header">
+            <i class="fa-solid fa-lock"></i> 3. Change Password
+          </div>
+
+          <form onsubmit="handlePasswordChange(event)">
+            <div class="form-grid-3">
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <input type="password" id="currPass" class="form-control" placeholder="••••••••" required>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" id="newPass" class="form-control" placeholder="••••••••" required minlength="6">
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Confirm New Password</label>
+                <input type="password" id="confirmPass" class="form-control" placeholder="••••••••" required minlength="6">
+              </div>
+            </div>
+
+            <button type="submit" class="btn-action">
+              <i class="fa-solid fa-key"></i> Update Password
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- OTHER VIEWS PLACEHOLDERS -->
+      <section id="dashboard" class="view-section"><div class="panel"><h2>🏠 Dashboard View</h2></div></section>
+      <section id="attendance" class="view-section"><div class="panel"><h2>📅 Attendance View</h2></div></section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // NAVIGATION
+    function switchTab(sectionId, element) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+      const target = document.getElementById(sectionId);
+      if(target) target.classList.add('active');
+      if (element) element.classList.add('active');
+    }
+
+    // DARK MODE TOGGLE
+    function toggleDarkMode(checkbox) {
+      if (checkbox.checked) {
+        document.body.classList.add('dark-theme');
+        showToast('Dark Mode Enabled 🌙');
+      } else {
+        document.body.classList.remove('dark-theme');
+        showToast('Light Mode Enabled ☀️');
+      }
+    }
+
+    // CHANGE LANGUAGE
+    function changeLanguage(langCode) {
+      const langNames = {
+        'en': 'English',
+        'hi': 'हिंदी (Hindi)',
+        'bn': 'বাংলা (Bengali)',
+        'te': 'తెలుగు (Telugu)',
+        'ta': 'தமிழ் (Tamil)',
+        'mr': 'मराठी (Marathi)',
+        'gu': 'ગુજરાતી (Gujarati)'
+      };
+      showToast(`Language switched to ${langNames[langCode]}`);
+    }
+
+    // CHANGE PASSWORD
+    function handlePasswordChange(event) {
+      event.preventDefault();
+      const newPass = document.getElementById('newPass').value;
+      const confirmPass = document.getElementById('confirmPass').value;
+
+      if (newPass !== confirmPass) {
+        alert('❌ New Password and Confirm Password do not match!');
+        return;
+      }
+
+      showToast('🔒 Password updated successfully!');
+      document.getElementById('currPass').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('confirmPass').value = '';
+    }
+
+    // TOAST UTILITY
+    function showToast(msg) {
+      const toast = document.getElementById('toastFeedback');
+      document.getElementById('toastText').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT!');
+    }
+
+    function logout() {
+      if(confirm('Log out from Ramesh Kumar\'s portal?')) alert('Logged out.');
+    }
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

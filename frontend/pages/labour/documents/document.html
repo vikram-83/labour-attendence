@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Today's Work</title>
+  <!-- FontAwesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f4f7f6;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= PERMANENT SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .sidebar-menu::-webkit-scrollbar {
+      width: 5px;
+    }
+    .sidebar-menu::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 3px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT AREA ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    /* Header Bar */
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+    }
+
+    .user-details h4 {
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .user-details p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    /* Content Body */
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* ================= TODAY'S WORK STYLES ================= */
+    .page-title-bar {
+      margin-bottom: 20px;
+    }
+
+    .page-title-bar h1 {
+      font-size: 1.6rem;
+      color: var(--text-main);
+    }
+
+    .page-title-bar p {
+      font-size: 0.9rem;
+      color: var(--text-light);
+    }
+
+    /* Action Bar */
+    .quick-actions-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .action-btn.btn-success {
+      background: var(--success);
+      color: white;
+      border: none;
+    }
+
+    .action-btn.btn-success:hover:not(:disabled) {
+      background: #27ae60;
+    }
+
+    .action-btn.btn-warning {
+      background: #f39c12;
+      color: white;
+      border: none;
+    }
+
+    .action-btn.btn-warning:hover:not(:disabled) {
+      background: #d68910;
+    }
+
+    /* Task Card */
+    .task-card {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .task-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 15px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge-high { background: #fee2e2; color: #b91c1c; }
+    .badge-status { background: #fef3c7; color: #d97706; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+
+    .task-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .meta-box {
+      background: #f8fafc;
+      padding: 12px 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .meta-box label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-light);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .meta-box .val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-top: 20px;
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .progress-bar-bg {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 75%;
+      transition: width 0.4s ease;
+    }
+
+    /* Panels Layout */
+    .two-column-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 950px) {
+      .two-column-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .data-table th {
+      background-color: #f8fafc;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* List & Badges */
+    .equipment-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .equip-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .safety-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+    }
+    .safety-item:last-child { border-bottom: none; }
+
+    .check-icon {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .remark-box {
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= PERMANENT SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT WRAPPER ================= -->
+  <div class="main-wrapper">
+    
+    <!-- Top Navbar with Clock -->
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar" id="avatar-initial">R</div>
+        <div class="user-details">
+          <h4 id="user-name">Ramesh Kumar</h4>
+          <p id="user-role">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="content-body">
+
+      <!-- TODAY'S WORK VIEW -->
+      <section id="today-work" class="view-section active">
+        
+        <div class="page-title-bar">
+          <h1 id="page-title">Today's Work</h1>
+          <p id="page-desc">Daily assigned work and progress.</p>
+        </div>
+
+        <!-- Quick Action Toolbar -->
+        <div class="quick-actions-bar">
+          <button class="action-btn btn-success" id="btn-complete" onclick="markTaskComplete()">
+            <i class="fa-solid fa-circle-check"></i> Complete Task
+          </button>
+          <button class="action-btn" onclick="triggerPhotoUpload()">
+            <i class="fa-solid fa-camera"></i> Upload Work Photo
+          </button>
+          <button class="action-btn" onclick="requestMaterial()">
+            <i class="fa-solid fa-boxes-stacked"></i> Request Material
+          </button>
+          <button class="action-btn btn-warning" onclick="reportIssue()">
+            <i class="fa-solid fa-triangle-exclamation"></i> Report Issue
+          </button>
+        </div>
+
+        <!-- Assigned Task Overview Card -->
+        <div class="task-card">
+          <div class="task-header">
+            <div>
+              <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px;">
+                <span class="badge badge-high" id="task-priority">High Priority</span>
+                <span class="badge badge-status" id="task-status-badge">In Progress</span>
+              </div>
+              <h2 style="font-size: 1.3rem;" id="task-title">Brick Wall Construction</h2>
+              <p style="font-size: 0.9rem; color: var(--text-light);" id="task-desc">
+                Construct the east-side brick wall according to the approved drawing.
+              </p>
+            </div>
+            <div style="text-align: right;">
+              <small style="color: var(--text-light); font-weight: 600;">CONTRACTOR</small>
+              <div style="font-weight: 700;" id="contractor-name">Rajesh Sharma</div>
+            </div>
+          </div>
+
+          <!-- Task Meta Grid -->
+          <div class="task-meta-grid">
+            <div class="meta-box">
+              <label>Project & Site</label>
+              <div class="val" id="proj-name">Sunrise Residency</div>
+              <small style="color: var(--text-light);" id="site-name">Tower A</small>
+            </div>
+            <div class="meta-box">
+              <label>Location</label>
+              <div class="val" id="task-location">Ground Floor</div>
+              <small style="color: var(--text-light);" id="task-block">Block A</small>
+            </div>
+            <div class="meta-box">
+              <label>Shift & Hours</label>
+              <div class="val" id="work-shift">Morning</div>
+              <small style="color: var(--text-light);" id="work-hours">09:00 AM - 05:30 PM</small>
+            </div>
+            <div class="meta-box">
+              <label>Daily Wage</label>
+              <div class="val" style="color: var(--success);" id="daily-wage">₹700</div>
+              <small style="color: var(--text-light);">Est. Total</small>
+            </div>
+          </div>
+
+          <!-- Progress Section -->
+          <div class="progress-section">
+            <div class="progress-header">
+              <span>Work Progress</span>
+              <span id="completion-pct">75%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.85rem;">
+              <span style="color: var(--success);" id="completed-text">15 meters of wall completed.</span>
+              <span style="color: var(--danger);" id="remaining-text">5 meters remaining.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Column Content Layout -->
+        <div class="two-column-layout">
+          
+          <!-- Materials & Tools Section -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Materials Panel -->
+            <div class="panel">
+              <h3><i class="fa-solid fa-boxes-packing" style="color: var(--primary);"></i> Allocated Materials</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Material</th>
+                    <th>Required</th>
+                    <th>Used</th>
+                    <th>Unit</th>
+                  </tr>
+                </thead>
+                <tbody id="materials-table-body">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Equipment Panel -->
+            <div class="panel">
+              <h3><i class="fa-solid fa-screws-tilting-wrench" style="color: var(--primary);"></i> Equipment & Tools</h3>
+              <div class="equipment-list" id="equipment-container">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Photos & Inspection Panel -->
+            <div class="panel">
+              <h3><i class="fa-solid fa-clipboard-check" style="color: var(--primary);"></i> Quality Inspection & Photos</h3>
+              <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <div class="meta-box" style="flex: 1;">
+                  <label>Inspection Status</label>
+                  <div class="val" id="inspection-status">Pending</div>
+                </div>
+                <div class="meta-box" style="flex: 1;">
+                  <label>Before Work Photo</label>
+                  <div class="val" style="color: var(--success);" id="before-photo-status"><i class="fa-solid fa-check-circle"></i> Uploaded</div>
+                </div>
+                <div class="meta-box" style="flex: 1;">
+                  <label>After Work Photo</label>
+                  <div class="val" style="color: var(--danger);" id="after-photo-status"><i class="fa-solid fa-times-circle"></i> Not Uploaded</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Side Panel: Safety & Remarks -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- Safety Compliance -->
+            <div class="panel">
+              <h3><i class="fa-solid fa-shield-halved" style="color: var(--primary);"></i> Safety Checklist</h3>
+              <div class="safety-item">
+                <span><i class="fa-solid fa-hard-hat"></i> Helmet</span>
+                <span class="check-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <div class="safety-item">
+                <span><i class="fa-solid fa-boot"></i> Safety Shoes</span>
+                <span class="check-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <div class="safety-item">
+                <span><i class="fa-solid fa-mitten"></i> Gloves</span>
+                <span class="check-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <div class="safety-item">
+                <span><i class="fa-solid fa-vest"></i> Reflective Jacket</span>
+                <span class="check-icon"><i class="fa-solid fa-circle-check"></i></span>
+              </div>
+              <div style="margin-top: 10px; text-align: center; font-weight: 700; color: var(--success);" id="safety-status">
+                Status: Compliant
+              </div>
+            </div>
+
+            <!-- Remarks Panel -->
+            <div class="panel">
+              <h3><i class="fa-solid fa-comments" style="color: var(--primary);"></i> Notes & Remarks</h3>
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-light);">CONTRACTOR REMARK</label>
+                <div class="remark-box" id="contractor-remark">
+                  Good progress. Complete remaining wall before checkout.
+                </div>
+              </div>
+              <div>
+                <label style="font-size: 0.75rem; font-weight: 700; color: var(--text-light);">MY REMARK</label>
+                <div class="remark-box" style="border-left-color: var(--info);" id="labour-remark">
+                  Need 80 more bricks to finish the work.
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+     
+
+    </main>
+  </div>
+
+  <!-- JavaScript Application Logic -->
+  <script>
+    // JSON DATA SOURCE INTEGRATION
+    const todayWorkData = {
+      "page": {
+        "title": "Today's Work",
+        "description": "Daily assigned work and progress."
+      },
+      "labour": {
+        "labourId": "LAB001",
+        "name": "Ramesh Kumar",
+        "employeeId": "EMP1001",
+        "role": "Mason",
+        "skill": "Brick Mason"
+      },
+      "project": {
+        "projectId": "PROJ001",
+        "projectName": "Sunrise Residency",
+        "company": "ABC Construction Pvt. Ltd.",
+        "contractor": "Rajesh Sharma",
+        "siteName": "Tower A",
+        "siteAddress": "Satna, Madhya Pradesh"
+      },
+      "workSchedule": {
+        "date": "2026-07-31",
+        "shift": "Morning",
+        "startTime": "09:00 AM",
+        "endTime": "05:30 PM",
+        "breakTime": "01:00 PM - 01:30 PM",
+        "expectedWorkingHours": 8
+      },
+      "assignedWork": {
+        "taskId": "TASK101",
+        "title": "Brick Wall Construction",
+        "category": "Masonry",
+        "floor": "Ground Floor",
+        "block": "Block A",
+        "priority": "High",
+        "description": "Construct the east-side brick wall according to the approved drawing."
+      },
+      "materials": [
+        { "name": "Bricks", "required": 500, "used": 420, "unit": "Pieces" },
+        { "name": "Cement", "required": 10, "used": 8, "unit": "Bags" },
+        { "name": "Sand", "required": 1.5, "used": 1.2, "unit": "Ton" }
+      ],
+      "equipment": [
+        "Trowel", "Spirit Level", "Safety Helmet", "Safety Shoes", "Gloves"
+      ],
+      "progress": {
+        "status": "In Progress",
+        "completion": 75,
+        "completedWork": "15 meters of wall completed.",
+        "remainingWork": "5 meters remaining."
+      },
+      "qualityCheck": {
+        "inspectionRequired": true,
+        "inspectionStatus": "Pending",
+        "approvedBy": "",
+        "remarks": ""
+      },
+      "safetyChecklist": {
+        "helmet": true,
+        "safetyShoes": true,
+        "gloves": true,
+        "reflectiveJacket": true,
+        "safetyStatus": "Compliant"
+      },
+      "todayPerformance": {
+        "workingHours": 6,
+        "overtimeHours": 0,
+        "efficiency": "Good",
+        "rating": 4.8
+      },
+      "dailyEarning": {
+        "baseWage": 700,
+        "overtime": 0,
+        "bonus": 0,
+        "deduction": 0,
+        "estimatedTotal": 700
+      },
+      "remarks": {
+        "contractorRemark": "Good progress. Complete remaining wall before checkout.",
+        "labourRemark": "Need 80 more bricks to finish the work."
+      },
+      "attachments": [
+        { "type": "Before Work Photo", "uploaded": true },
+        { "type": "After Work Photo", "uploaded": false }
+      ]
+    };
+
+    // Populate Dynamic Interface Data
+    function renderWorkData() {
+      // User Profile Header
+      document.getElementById('user-name').innerText = todayWorkData.labour.name;
+      document.getElementById('avatar-initial').innerText = todayWorkData.labour.name.charAt(0);
+      document.getElementById('user-role').innerText = `${todayWorkData.labour.role} (${todayWorkData.labour.employeeId})`;
+
+      // Task & Project Info
+      document.getElementById('page-title').innerText = todayWorkData.page.title;
+      document.getElementById('page-desc').innerText = todayWorkData.page.description;
+      
+      document.getElementById('task-title').innerText = todayWorkData.assignedWork.title;
+      document.getElementById('task-desc').innerText = todayWorkData.assignedWork.description;
+      document.getElementById('task-priority').innerText = `${todayWorkData.assignedWork.priority} Priority`;
+      document.getElementById('task-status-badge').innerText = todayWorkData.progress.status;
+
+      document.getElementById('proj-name').innerText = todayWorkData.project.projectName;
+      document.getElementById('site-name').innerText = `${todayWorkData.project.siteName}, ${todayWorkData.project.siteAddress}`;
+      document.getElementById('contractor-name').innerText = todayWorkData.project.contractor;
+      
+      document.getElementById('task-location').innerText = todayWorkData.assignedWork.floor;
+      document.getElementById('task-block').innerText = todayWorkData.assignedWork.block;
+      document.getElementById('work-shift').innerText = todayWorkData.workSchedule.shift;
+      document.getElementById('work-hours').innerText = `${todayWorkData.workSchedule.startTime} - ${todayWorkData.workSchedule.endTime}`;
+      document.getElementById('daily-wage').innerText = `₹${todayWorkData.dailyEarning.estimatedTotal}`;
+
+      // Progress Updates
+      updateProgressUI();
+
+      // Render Materials Table
+      const materialsTbody = document.getElementById('materials-table-body');
+      materialsTbody.innerHTML = '';
+      todayWorkData.materials.forEach(mat => {
+        const row = `
+          <tr>
+            <td><strong>${mat.name}</strong></td>
+            <td>${mat.required}</td>
+            <td>${mat.used}</td>
+            <td>${mat.unit}</td>
+          </tr>
+        `;
+        materialsTbody.innerHTML += row;
+      });
+
+      // Render Equipment
+      const equipContainer = document.getElementById('equipment-container');
+      equipContainer.innerHTML = '';
+      todayWorkData.equipment.forEach(item => {
+        equipContainer.innerHTML += `<span class="equip-tag"><i class="fa-solid fa-wrench"></i> ${item}</span>`;
+      });
+
+      // Remarks
+      document.getElementById('contractor-remark').innerText = todayWorkData.remarks.contractorRemark;
+      document.getElementById('labour-remark').innerText = todayWorkData.remarks.labourRemark;
+
+      // Quality & Photos
+      document.getElementById('inspection-status').innerText = todayWorkData.qualityCheck.inspectionStatus;
+    }
+
+    function updateProgressUI() {
+      const pct = todayWorkData.progress.completion;
+      document.getElementById('completion-pct').innerText = `${pct}%`;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+      document.getElementById('completed-text').innerText = todayWorkData.progress.completedWork;
+      document.getElementById('remaining-text').innerText = todayWorkData.progress.remainingWork;
+
+      if(pct >= 100) {
+        document.getElementById('task-status-badge').innerText = "Completed";
+        document.getElementById('task-status-badge').className = "badge badge-completed";
+      }
+    }
+
+    // Real-time Clock
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', options);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Navigation Switch
+    function switchTab(sectionId, element) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+      document.getElementById(sectionId).classList.add('active');
+      if (element) {
+        element.classList.add('active');
+      }
+    }
+
+    // Quick Actions
+    function markTaskComplete() {
+      if(!todayWorkData.attachments[1].uploaded) {
+        if(!confirm("You haven't uploaded an 'After Work Photo'. Do you want to submit and complete anyway?")) {
+          return;
+        }
+      }
+
+      todayWorkData.progress.completion = 100;
+      todayWorkData.progress.status = "Completed";
+      todayWorkData.progress.completedWork = "20 meters of wall fully completed.";
+      todayWorkData.progress.remainingWork = "0 meters remaining.";
+      todayWorkData.qualityCheck.inspectionStatus = "Awaiting Verification";
+
+      // Update Used Materials to match full target
+      todayWorkData.materials[0].used = 500;
+      todayWorkData.materials[1].used = 10;
+      todayWorkData.materials[2].used = 1.5;
+
+      renderWorkData();
+
+      document.getElementById('btn-complete').disabled = true;
+      document.getElementById('btn-complete').style.opacity = '0.6';
+
+      alert("🎉 Task Submitted Successfully!\n\nProgress set to 100%. Supervisor Rajesh Sharma has been notified for site verification.");
+    }
+
+    function triggerPhotoUpload() {
+      todayWorkData.attachments[1].uploaded = true;
+      document.getElementById('after-photo-status').innerHTML = '<i class="fa-solid fa-check-circle"></i> Uploaded';
+      document.getElementById('after-photo-status').style.color = 'var(--success)';
+      alert("📷 After Work Photo captured and uploaded successfully!");
+    }
+
+    function requestMaterial() {
+      const extraMat = prompt("Enter additional material required:", "80 Bricks");
+      if(extraMat) {
+        alert(`Request sent to Contractor Rajesh Sharma for: ${extraMat}`);
+      }
+    }
+
+    function reportIssue() {
+      const issue = prompt("Describe the site issue or delay reason:", "Water leakage near Block A wall");
+      if(issue) {
+        alert(`Issue reported to Safety & Site Supervisor.`);
+      }
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT!\n\nYour live location and emergency alert have been transmitted to the Site Supervisor.');
+    }
+
+    function logout() {
+      if(confirm('Are you sure you want to log out?')) {
+        alert('Logged out successfully.');
+      }
+    }
+
+    // Run Initial Load
+    window.onload = renderWorkData;
+
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Today's Work Workflow</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 700;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      margin-bottom: 24px;
+    }
+
+    /* ================= TODAY'S WORK WORKFLOW UI ================= */
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .task-status-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .st-assigned { background: #e0f2fe; color: var(--info); }
+    .st-inprogress { background: #fef3c7; color: var(--warning); }
+    .st-pending-verify { background: #fae8ff; color: #a21caf; }
+    .st-verified { background: #dcfce7; color: var(--success); }
+
+    /* WORKFLOW PIPELINE TRACKER */
+    .pipeline-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .pipeline-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .step-node {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      border: 2px solid var(--border-color);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px auto;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+    }
+
+    .step-node.active .step-icon {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 0 0 6px rgba(255, 107, 0, 0.15);
+    }
+
+    .step-node.done .step-icon {
+      border-color: var(--success);
+      background: var(--success);
+      color: white;
+    }
+
+    .step-node h5 {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .step-node p {
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    .pipeline-line {
+      position: absolute;
+      top: 22px;
+      left: 10%;
+      width: 80%;
+      height: 3px;
+      background: var(--border-color);
+      z-index: 0;
+    }
+
+    .pipeline-line-progress {
+      height: 100%;
+      width: 0%;
+      background: var(--success);
+      transition: width 0.4s ease;
+    }
+
+    /* GRID FOR TASK DETAILS AND ACTION PANEL */
+    .task-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .assignment-details-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .data-table td {
+      padding: 14px 10px;
+      font-size: 0.95rem;
+    }
+
+    .td-label {
+      width: 35%;
+      color: var(--text-light);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .td-label i {
+      color: var(--primary);
+      width: 18px;
+    }
+
+    .td-value {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ACTION CONTROL PANEL */
+    .action-control-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .task-timer-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .timer-display {
+      font-size: 2.2rem;
+      font-weight: 800;
+      font-family: monospace;
+      color: var(--primary);
+      margin: 8px 0;
+    }
+
+    .btn-action-task {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .btn-start {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-start:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-complete {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-complete:hover {
+      background: #15803d;
+    }
+
+    .btn-disabled {
+      background: #cbd5e1;
+      color: #64748b;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .supervisor-verify-box {
+      margin-top: 16px;
+      padding: 16px;
+      background: #fdf4ff;
+      border: 1px solid #f5d0fe;
+      border-radius: 8px;
+      display: none;
+    }
+
+    .supervisor-verify-box.show {
+      display: block;
+    }
+
+    .btn-verify-sim {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      background: #a21caf;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-verify-sim:hover {
+      background: #86198f;
+    }
+
+    /* TOAST NOTIFICATION */
+    .toast-notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:--</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- PAGE TITLE HEADER -->
+      <div class="page-header">
+        <h2><i class="fa-solid fa-clipboard-check" style="color: var(--primary);"></i> 3. Today's Work Assignment</h2>
+        <div class="task-status-banner st-assigned" id="statusBanner">
+          <i class="fa-solid fa-circle-dot"></i> <span id="statusBannerText">Work Assigned</span>
+        </div>
+      </div>
+
+      <!-- WORKFLOW PROGRESS PIPELINE -->
+      <div class="pipeline-card">
+        <div class="pipeline-steps">
+          <div class="pipeline-line">
+            <div class="pipeline-line-progress" id="pipelineProgress"></div>
+          </div>
+
+          <!-- Step 1 -->
+          <div class="step-node active" id="pStep1">
+            <div class="step-icon"><i class="fa-solid fa-user-check"></i></div>
+            <h5>Assigned</h5>
+            <p>By Contractor</p>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-node" id="pStep2">
+            <div class="step-icon"><i class="fa-solid fa-person-digging"></i></div>
+            <h5>In Progress</h5>
+            <p>Ramesh Working</p>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-node" id="pStep3">
+            <div class="step-icon"><i class="fa-solid fa-paper-plane"></i></div>
+            <h5>Completed</h5>
+            <p>Awaiting Verification</p>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-node" id="pStep4">
+            <div class="step-icon"><i class="fa-solid fa-certificate"></i></div>
+            <h5>Verified</h5>
+            <p>Mr. Sharma Approved</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TASK DATA GRID -->
+      <div class="task-grid">
+        
+        <!-- ASSIGNED TASK DETAILS TABLE -->
+        <div class="assignment-details-card">
+          <div class="card-title">
+            <span><i class="fa-solid fa-list-check" style="color: var(--primary); margin-right: 8px;"></i> Assignment Data Sheet</span>
+            <span style="font-size: 0.8rem; background: var(--bg-page); padding: 4px 10px; border-radius: 12px; color: var(--text-light); border: 1px solid var(--border-color);">
+              ID: TSK-2026-8804
+            </span>
+          </div>
+
+          <table class="data-table">
+            <tbody>
+              <tr>
+                <td class="td-label"><i class="fa-solid fa-building"></i> Project</td>
+                <td class="td-value">Sunrise Residency</td>
+              </tr>
+              <tr>
+                <td class="td-label"><i class="fa-solid fa-layer-group"></i> Floor</td>
+                <td class="td-value">5th Floor (Block B)</td>
+              </tr>
+              <tr>
+                <td class="td-label"><i class="fa-solid fa-trowel"></i> Task</td>
+                <td class="td-value">Brick Wall Construction</td>
+              </tr>
+              <tr>
+                <td class="td-label"><i class="fa-solid fa-user-tie"></i> Supervisor</td>
+                <td class="td-value">Mr. Sharma (Site Engineer)</td>
+              </tr>
+              <tr>
+                <td class="td-label"><i class="fa-solid fa-bullseye"></i> Target</td>
+                <td class="td-value">Complete 40 feet wall</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ACTION CONTROL PANEL -->
+        <div class="action-control-card">
+          <div>
+            <div class="card-title">
+              <span><i class="fa-solid fa-stopwatch" style="color: var(--primary); margin-right: 8px;"></i> Execution Control</span>
+            </div>
+
+            <div class="task-timer-box">
+              <span style="font-size: 0.85rem; color: var(--text-light); font-weight: 600;">ACTIVE TASK DURATION</span>
+              <div class="timer-display" id="timerDisplay">00:00:00</div>
+              <p style="font-size: 0.8rem; color: var(--text-light);" id="timerSubtext">Press "Start Work" to begin task timer</p>
+            </div>
+          </div>
+
+          <div>
+            <!-- MAIN ACTION BUTTON -->
+            <button type="button" class="btn-action-task btn-start" id="mainTaskBtn" onclick="handleTaskButtonAction()">
+              <i class="fa-solid fa-play"></i> Start Work
+            </button>
+
+            <!-- SUPERVISOR SIMULATOR BOX -->
+            <div class="supervisor-verify-box" id="supervisorBox">
+              <div style="font-size: 0.85rem; font-weight: 700; color: #701a75; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid fa-user-shield"></i> Supervisor Verification Portal (Mr. Sharma)
+              </div>
+              <p style="font-size: 0.78rem; color: #86198f; margin-top: 4px;">Ramesh has submitted the task. Review work for 40ft brick wall on 5th floor.</p>
+              <button type="button" class="btn-verify-sim" onclick="simulateSupervisorApproval()">
+                <i class="fa-solid fa-circle-check"></i> Verify & Approve Task
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-notification" id="toast">
+    <i class="fa-solid fa-circle-info"></i>
+    <span id="toastMsg">Notification message</span>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    // TASK STATE MACHINE LOGIC
+    // States: 'ASSIGNED' -> 'IN_PROGRESS' -> 'SUBMITTED' -> 'VERIFIED'
+    let currentState = 'ASSIGNED';
+    let timerInterval = null;
+    let secondsElapsed = 0;
+
+    function formatTimer(sec) {
+      const hrs = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const secs = String(sec % 60).padStart(2, '0');
+      return `${hrs}:${mins}:${secs}`;
+    }
+
+    function handleTaskButtonAction() {
+      if (currentState === 'ASSIGNED') {
+        // START WORK
+        currentState = 'IN_PROGRESS';
+        
+        // Update Pipeline
+        document.getElementById('pStep1').classList.add('done');
+        document.getElementById('pStep2').classList.add('active');
+        document.getElementById('pipelineProgress').style.width = '33%';
+
+        // Update Status Banner
+        const banner = document.getElementById('statusBanner');
+        banner.className = 'task-status-banner st-inprogress';
+        document.getElementById('statusBannerText').textContent = 'In Progress';
+
+        // Update Button
+        const btn = document.getElementById('mainTaskBtn');
+        btn.className = 'btn-action-task btn-complete';
+        btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Complete Task';
+
+        // Start Timer
+        document.getElementById('timerSubtext').textContent = 'Task currently active';
+        timerInterval = setInterval(() => {
+          secondsElapsed++;
+          document.getElementById('timerDisplay').textContent = formatTimer(secondsElapsed);
+        }, 1000);
+
+        showToast("Ramesh started work on 5th Floor Brick Wall Construction.");
+
+      } else if (currentState === 'IN_PROGRESS') {
+        // COMPLETE TASK
+        currentState = 'SUBMITTED';
+        clearInterval(timerInterval);
+
+        // Update Pipeline
+        document.getElementById('pStep2').classList.remove('active');
+        document.getElementById('pStep2').classList.add('done');
+        document.getElementById('pStep3').classList.add('active');
+        document.getElementById('pipelineProgress').style.width = '66%';
+
+        // Update Status Banner
+        const banner = document.getElementById('statusBanner');
+        banner.className = 'task-status-banner st-pending-verify';
+        document.getElementById('statusBannerText').textContent = 'Pending Supervisor Verification';
+
+        // Update Button
+        const btn = document.getElementById('mainTaskBtn');
+        btn.className = 'btn-action-task btn-disabled';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Submitted for Verification';
+
+        document.getElementById('timerSubtext').textContent = 'Task completed & timer stopped';
+        
+        // Show Supervisor Portal Simulation Box
+        document.getElementById('supervisorBox').classList.add('show');
+
+        showToast("Task marked complete! Sent to Supervisor Mr. Sharma for verification.");
+      }
+    }
+
+    // SUPERVISOR SIMULATED APPROVAL
+    function simulateSupervisorApproval() {
+      currentState = 'VERIFIED';
+
+      // Update Pipeline
+      document.getElementById('pStep3').classList.remove('active');
+      document.getElementById('pStep3').classList.add('done');
+      document.getElementById('pStep4').classList.add('done', 'active');
+      document.getElementById('pipelineProgress').style.width = '100%';
+
+      // Update Status Banner
+      const banner = document.getElementById('statusBanner');
+      banner.className = 'task-status-banner st-verified';
+      document.getElementById('statusBannerText').textContent = 'Task Verified & Approved';
+
+      // Update Button
+      const btn = document.getElementById('mainTaskBtn');
+      btn.className = 'btn-action-task btn-disabled';
+      btn.innerHTML = '<i class="fa-solid fa-circle-check" style="color: var(--success);"></i> Verified by Mr. Sharma';
+
+      // Hide Supervisor Simulation Box
+      document.getElementById('supervisorBox').classList.remove('show');
+
+      showToast("Mr. Sharma verified and approved Ramesh's task!");
+    }
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

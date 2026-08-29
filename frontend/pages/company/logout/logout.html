@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Logging Out...</title>
+
+  <!-- Prevent using the browser BACK button to view protected pages -->
+  <script>
+    window.history.pushState(null, "", window.location.href);
+    window.onpopstate = function () {
+      window.history.pushState(null, "", window.location.href);
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #1e2738;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .logout-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      padding: 40px 30px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .icon {
+      font-size: 50px;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    h2 {
+      color: #2c3e50;
+      margin-bottom: 10px;
+      font-size: 22px;
+    }
+
+    p {
+      color: #7f8c8d;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    .timer {
+      font-weight: bold;
+      color: #ff6b00;
+    }
+
+    .login-btn {
+      display: inline-block;
+      width: 100%;
+      padding: 12px;
+      background-color: #ff6b00;
+      color: #ffffff;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .login-btn:hover {
+      background-color: #e05d00;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="logout-card">
+    <div class="icon">👋</div>
+    <h2>Logged Out Successfully</h2>
+    <p>Your session has ended safely.</p>
+    
+    <p>Redirecting to login page in <span class="timer" id="count">3</span> seconds...</p>
+
+    <a href="login.html" class="login-btn">Log In Now</a>
+  </div>
+
+  <script>
+    // 1. Clear all browser session data
+    localStorage.clear();
+    sessionStorage.clear();
+
+    // Clear cookies if any exist
+    document.cookie.split(";").forEach((c) => {
+      document.cookie = c
+        .replace(/^ +/, "")
+        .replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
+    });
+
+    // 2. Countdown timer to auto-redirect
+    let secondsLeft = 3;
+    const countElement = document.getElementById("count");
+
+    const timer = setInterval(() => {
+      secondsLeft--;
+      countElement.innerText = secondsLeft;
+
+      if (secondsLeft <= 0) {
+        clearInterval(timer);
+        window.location.href = "frontend/index.html"; // Redirects to login page
+      }
+    }, 1000);
+  </script>
+
+</body>
+</html>

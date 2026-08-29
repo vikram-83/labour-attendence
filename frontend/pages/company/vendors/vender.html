@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vendor Management - Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .page-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ================= KPI STATS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .kpi-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .kpi-value {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ================= TABS ================= */
+    .tab-navigation {
+      display: flex;
+      gap: 10px;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ================= FILTER BAR ================= */
+    .filter-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+    }
+
+    .select-filter {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      font-size: 0.88rem;
+      background-color: #fff;
+    }
+
+    /* ================= DATA TABLES ================= */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .data-table th {
+      background-color: #f8fafc;
+      padding: 12px 16px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table td {
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* BADGES */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    .rating-stars {
+      color: #f59e0b;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-icon {
+      background: none;
+      border: 1px solid var(--border-color);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-page);
+    }
+
+    /* ================= MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 550px;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      outline: none;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+       <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:--</span>
+        <span class="clock-date" id="live-date">-- --- ----</span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <div style="width: 38px; height: 38px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold;">
+          CA
+        </div>
+        <div>
+          <h4 style="font-size: 0.88rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.75rem; color: var(--text-light);">Supply Chain Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div class="page-title-bar">
+        <div class="page-title">
+          <i class="fa-solid fa-truck-ramp-box" style="color: var(--primary);"></i>
+          <span>Vendor & Procurement Management</span>
+        </div>
+        <button class="btn-primary" onclick="openVendorModal()">
+          <i class="fa-solid fa-plus"></i> Add New Vendor
+        </button>
+      </div>
+
+      <!-- KPI STATS CARDS -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background: #e0f2fe; color: var(--info);">
+            <i class="fa-solid fa-store"></i>
+          </div>
+          <div>
+            <div class="kpi-value" id="kpi-total-vendors">0</div>
+            <div class="kpi-label">Total Vendors</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background: #dcfce7; color: var(--success);">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div>
+            <div class="kpi-value" id="kpi-active-vendors">0</div>
+            <div class="kpi-label">Active Vendors</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background: #fef3c7; color: var(--warning);">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+          </div>
+          <div>
+            <div class="kpi-value" id="kpi-pending-orders">0</div>
+            <div class="kpi-label">Pending Orders</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background: #fee2e2; color: var(--danger);">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+          <div>
+            <div class="kpi-value" id="kpi-pending-payments">₹0</div>
+            <div class="kpi-label">Pending Payments</div>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background: #f3e8ff; color: #9333ea;">
+            <i class="fa-solid fa-truck-fast"></i>
+          </div>
+          <div>
+            <div class="kpi-value" id="kpi-today-deliveries">0</div>
+            <div class="kpi-label">Today's Deliveries</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- NAVIGATION TABS -->
+      <div class="tab-navigation">
+        <button class="tab-btn active" onclick="switchTab('vendors-tab', this)">
+          <i class="fa-solid fa-address-book"></i> Vendor Directory
+        </button>
+        <button class="tab-btn" onclick="switchTab('orders-tab', this)">
+          <i class="fa-solid fa-file-invoice-dollar"></i> Purchase Orders
+        </button>
+        <button class="tab-btn" onclick="switchTab('deliveries-tab', this)">
+          <i class="fa-solid fa-boxes-packing"></i> Deliveries
+        </button>
+        <button class="tab-btn" onclick="switchTab('payments-tab', this)">
+          <i class="fa-solid fa-receipt"></i> Payment Records
+        </button>
+      </div>
+
+      <!-- TAB 1: VENDORS DIRECTORY -->
+      <div id="vendors-tab" class="tab-content active">
+        <div class="filter-card">
+          <div class="filter-controls">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="search-vendor" placeholder="Search vendor name, owner, ID..." oninput="renderVendors()" />
+            </div>
+
+            <select class="select-filter" id="filter-type" onchange="renderVendors()">
+              <option value="All">All Vendor Types</option>
+              <option value="Cement Supplier">Cement Supplier</option>
+              <option value="Steel Supplier">Steel Supplier</option>
+            </select>
+
+            <select class="select-filter" id="filter-status" onchange="renderVendors()">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+
+            <select class="select-filter" id="filter-payment" onchange="renderVendors()">
+              <option value="All">All Payment Statuses</option>
+              <option value="Paid">Paid</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vendor Info</th>
+                <th>Contact Details</th>
+                <th>GST / Address</th>
+                <th>Rating</th>
+                <th>Orders (Completed/Pending)</th>
+                <th>Payment Status</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vendor-table-body">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 2: PURCHASE ORDERS -->
+      <div id="orders-tab" class="tab-content">
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Vendor Name</th>
+                <th>Project</th>
+                <th>Order Date</th>
+                <th>Delivery Date</th>
+                <th>Items</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 3: DELIVERIES -->
+      <div id="deliveries-tab" class="tab-content">
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Delivery ID</th>
+                <th>Vendor Name</th>
+                <th>Project</th>
+                <th>Expected Delivery</th>
+                <th>Status</th>
+                <th>Received By</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="deliveries-table-body">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TAB 4: PAYMENTS -->
+      <div id="payments-tab" class="tab-content">
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>Vendor Name</th>
+                <th>Invoice No.</th>
+                <th>Invoice Amount</th>
+                <th>Paid Amount</th>
+                <th>Pending Amount</th>
+                <th>Payment Mode</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="payments-table-body">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ADD VENDOR MODAL -->
+  <div class="modal-overlay" id="vendor-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size: 1.1rem; font-weight: 700;">Add New Vendor</h3>
+        <button class="btn-icon" onclick="closeVendorModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddVendor(event)">
+        <div class="form-group">
+          <label class="form-label">Vendor Company Name</label>
+          <input type="text" class="form-control" id="new-vendor-name" required />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Owner Name</label>
+            <input type="text" class="form-control" id="new-owner-name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Vendor Type</label>
+            <select class="form-control" id="new-vendor-type">
+              <option value="Cement Supplier">Cement Supplier</option>
+              <option value="Steel Supplier">Steel Supplier</option>
+              <option value="Hardware Supplier">Hardware Supplier</option>
+              <option value="Aggregate & Sand">Aggregate & Sand</option>
+            </select>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label class="form-label">Mobile</label>
+            <input type="text" class="form-control" id="new-mobile" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">GST Number</label>
+            <input type="text" class="form-control" id="new-gst" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Address</label>
+          <input type="text" class="form-control" id="new-address" required />
+        </div>
+        <div style="margin-top: 20px; text-align: right;">
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Save Vendor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT INTEGRATION -->
+  <script>
+    // JSON Dataset Source
+    let vendorData = {
+      "success": true,
+      "message": "Vendor data fetched successfully",
+      "summary": {
+        "totalVendors": 35,
+        "activeVendors": 30,
+        "inactiveVendors": 5,
+        "pendingOrders": 12,
+        "completedOrders": 156,
+        "pendingPayments": 450000,
+        "todayDeliveries": 8
+      },
+      "vendors": [
+        {
+          "vendorId": "VEN001",
+          "vendorName": "ABC Cement Suppliers",
+          "ownerName": "Rajesh Sharma",
+          "vendorType": "Cement Supplier",
+          "mobile": "9876543210",
+          "email": "abc@gmail.com",
+          "gstNumber": "23ABCDE1234F1Z5",
+          "address": "Industrial Area, Satna",
+          "rating": 4.8,
+          "status": "Active",
+          "totalOrders": 52,
+          "completedOrders": 49,
+          "pendingOrders": 3,
+          "paymentStatus": "Pending",
+          "pendingAmount": 85000
+        },
+        {
+          "vendorId": "VEN002",
+          "vendorName": "Steel India",
+          "ownerName": "Vijay Patel",
+          "vendorType": "Steel Supplier",
+          "mobile": "9988776655",
+          "email": "steel@gmail.com",
+          "gstNumber": "23PQRS1234A1Z2",
+          "address": "Rewa Road, Satna",
+          "rating": 4.6,
+          "status": "Active",
+          "totalOrders": 40,
+          "completedOrders": 38,
+          "pendingOrders": 2,
+          "paymentStatus": "Paid",
+          "pendingAmount": 0
+        }
+      ],
+      "purchaseOrders": [
+        {
+          "orderId": "PO001",
+          "vendorName": "ABC Cement Suppliers",
+          "projectName": "Highway Construction",
+          "orderDate": "2026-08-06",
+          "deliveryDate": "2026-08-08",
+          "items": [
+            { "itemName": "Cement", "quantity": 500, "unit": "Bag", "price": 380 },
+            { "itemName": "Sand", "quantity": 25, "unit": "Ton", "price": 2200 }
+          ],
+          "totalAmount": 245000,
+          "orderStatus": "Pending",
+          "paymentStatus": "Pending"
+        }
+      ],
+      "deliveries": [
+        {
+          "deliveryId": "DEL001",
+          "vendorName": "ABC Cement Suppliers",
+          "projectName": "Highway Construction",
+          "deliveryDate": "2026-08-08",
+          "deliveryStatus": "In Transit",
+          "receivedBy": "--",
+          "remarks": "On Schedule"
+        }
+      ],
+      "payments": [
+        {
+          "paymentId": "PAY001",
+          "vendorName": "ABC Cement Suppliers",
+          "invoiceNumber": "INV001",
+          "invoiceAmount": 245000,
+          "paidAmount": 160000,
+          "pendingAmount": 85000,
+          "paymentMode": "Bank Transfer",
+          "paymentStatus": "Partial",
+          "paymentDate": "2026-08-06"
+        }
+      ]
+    };
+
+    // Render KPI Metrics
+    function initKPIs() {
+      const summary = vendorData.summary;
+      document.getElementById('kpi-total-vendors').innerText = summary.totalVendors;
+      document.getElementById('kpi-active-vendors').innerText = summary.activeVendors;
+      document.getElementById('kpi-pending-orders').innerText = summary.pendingOrders;
+      document.getElementById('kpi-pending-payments').innerText = `₹${summary.pendingPayments.toLocaleString('en-IN')}`;
+      document.getElementById('kpi-today-deliveries').innerText = summary.todayDeliveries;
+    }
+
+    // Render Vendors Table with Filters
+    function renderVendors() {
+      const searchVal = document.getElementById('search-vendor').value.toLowerCase();
+      const typeFilter = document.getElementById('filter-type').value;
+      const statusFilter = document.getElementById('filter-status').value;
+      const paymentFilter = document.getElementById('filter-payment').value;
+
+      const tbody = document.getElementById('vendor-table-body');
+      tbody.innerHTML = '';
+
+      const filtered = vendorData.vendors.filter(v => {
+        const matchesSearch = v.vendorName.toLowerCase().includes(searchVal) || 
+                              v.ownerName.toLowerCase().includes(searchVal) ||
+                              v.vendorId.toLowerCase().includes(searchVal);
+        const matchesType = typeFilter === 'All' || v.vendorType === typeFilter;
+        const matchesStatus = statusFilter === 'All' || v.status === statusFilter;
+        const matchesPayment = paymentFilter === 'All' || v.paymentStatus === paymentFilter;
+
+        return matchesSearch && matchesType && matchesStatus && matchesPayment;
+      });
+
+      if(filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 20px; color: var(--text-light);">No vendors matching filters.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(v => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <div style="font-weight: 700; color: var(--text-main);">${v.vendorName}</div>
+            <div style="font-size: 0.78rem; color: var(--text-light);">${v.vendorId} • ${v.vendorType}</div>
+          </td>
+          <td>
+            <div><i class="fa-solid fa-user" style="font-size: 0.75rem; color: var(--text-light);"></i> ${v.ownerName}</div>
+            <div style="font-size: 0.8rem; color: var(--text-light);"><i class="fa-solid fa-phone" style="font-size: 0.75rem;"></i> ${v.mobile}</div>
+          </td>
+          <td>
+            <div style="font-size: 0.82rem; font-family: monospace;">${v.gstNumber}</div>
+            <div style="font-size: 0.78rem; color: var(--text-light);">${v.address}</div>
+          </td>
+          <td>
+            <span class="rating-stars"><i class="fa-solid fa-star"></i> ${v.rating}</span>
+          </td>
+          <td>
+            <span style="font-weight: 600; color: var(--success);">${v.completedOrders}</span> / 
+            <span style="font-weight: 600; color: var(--warning);">${v.pendingOrders}</span>
+          </td>
+          <td>
+            <span class="badge ${v.paymentStatus === 'Paid' ? 'badge-success' : 'badge-danger'}">${v.paymentStatus}</span>
+            ${v.pendingAmount > 0 ? `<div style="font-size: 0.75rem; color: var(--danger); font-weight: 600;">₹${v.pendingAmount.toLocaleString('en-IN')}</div>` : ''}
+          </td>
+          <td>
+            <span class="badge ${v.status === 'Active' ? 'badge-success' : 'badge-danger'}">${v.status}</span>
+          </td>
+          <td>
+            <button class="btn-icon" title="View Details"><i class="fa-solid fa-eye"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Purchase Orders Table
+    function renderOrders() {
+      const tbody = document.getElementById('orders-table-body');
+      tbody.innerHTML = '';
+
+      vendorData.purchaseOrders.forEach(o => {
+        const itemsSummary = o.items.map(i => `${i.itemName} (${i.quantity} ${i.unit})`).join(', ');
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 700;">${o.orderId}</td>
+          <td>${o.vendorName}</td>
+          <td>${o.projectName}</td>
+          <td>${o.orderDate}</td>
+          <td>${o.deliveryDate}</td>
+          <td style="font-size: 0.82rem;">${itemsSummary}</td>
+          <td style="font-weight: 700;">₹${o.totalAmount.toLocaleString('en-IN')}</td>
+          <td><span class="badge badge-warning">${o.orderStatus}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Deliveries Table
+    function renderDeliveries() {
+      const tbody = document.getElementById('deliveries-table-body');
+      tbody.innerHTML = '';
+
+      vendorData.deliveries.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 700;">${d.deliveryId}</td>
+          <td>${d.vendorName}</td>
+          <td>${d.projectName}</td>
+          <td>${d.deliveryDate}</td>
+          <td><span class="badge badge-info">${d.deliveryStatus}</span></td>
+          <td>${d.receivedBy}</td>
+          <td style="font-size: 0.82rem; color: var(--text-light);">${d.remarks || '--'}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Payments Table
+    function renderPayments() {
+      const tbody = document.getElementById('payments-table-body');
+      tbody.innerHTML = '';
+
+      vendorData.payments.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight: 700;">${p.paymentId}</td>
+          <td>${p.vendorName}</td>
+          <td>${p.invoiceNumber}</td>
+          <td>₹${p.invoiceAmount.toLocaleString('en-IN')}</td>
+          <td style="color: var(--success); font-weight: 600;">₹${p.paidAmount.toLocaleString('en-IN')}</td>
+          <td style="color: var(--danger); font-weight: 600;">₹${p.pendingAmount.toLocaleString('en-IN')}</td>
+          <td>${p.paymentMode}</td>
+          <td><span class="badge badge-warning">${p.paymentStatus}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Tab Switch Logic
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+
+    // Modal Handlers
+    function openVendorModal() {
+      document.getElementById('vendor-modal').style.display = 'flex';
+    }
+
+    function closeVendorModal() {
+      document.getElementById('vendor-modal').style.display = 'none';
+    }
+
+    function handleAddVendor(e) {
+      e.preventDefault();
+      const newV = {
+        vendorId: `VEN00${vendorData.vendors.length + 1}`,
+        vendorName: document.getElementById('new-vendor-name').value,
+        ownerName: document.getElementById('new-owner-name').value,
+        vendorType: document.getElementById('new-vendor-type').value,
+        mobile: document.getElementById('new-mobile').value,
+        email: "contact@vendor.com",
+        gstNumber: document.getElementById('new-gst').value,
+        address: document.getElementById('new-address').value,
+        rating: 5.0,
+        status: "Active",
+        totalOrders: 0,
+        completedOrders: 0,
+        pendingOrders: 0,
+        paymentStatus: "Paid",
+        pendingAmount: 0
+      };
+
+      vendorData.vendors.unshift(newV);
+      vendorData.summary.totalVendors++;
+      vendorData.summary.activeVendors++;
+
+      initKPIs();
+      renderVendors();
+      closeVendorModal();
+      alert('New Vendor created successfully!');
+    }
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    // Page Load Init
+    window.onload = () => {
+      initKPIs();
+      renderVendors();
+      renderOrders();
+      renderDeliveries();
+      renderPayments();
+      setInterval(updateClock, 1000);
+      updateClock();
+    };
+  </script>
+</body>
+</html>

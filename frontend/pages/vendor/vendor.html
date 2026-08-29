@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Dashboard</title>
+  <!-- Material Icons for sidebar/cards -->
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;    
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #334155;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 250px;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.3s;
+    }
+
+    .sidebar-header {
+      padding: 20px 16px;
+      background-color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-header .logo-icon {
+      font-size: 28px;
+      color: #38bdf8;
+    }
+
+    .sidebar-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 10px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu li {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: all 0.2s;
+    }
+
+    .sidebar-menu li:hover,
+    .sidebar-menu li.active {
+      background-color: #1e293b;
+      color: #38bdf8;
+      border-left: 4px solid #38bdf8;
+    }
+
+    .sidebar-menu li .material-icons {
+      font-size: 20px;
+    }
+
+    /* Main Section */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Header Bar */
+    .top-header {
+      background-color: #ffffff;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 12px;
+      width: 300px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      margin-left: 8px;
+      width: 100%;
+      font-size: 14px;
+    }
+
+    .header-user-info {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notification-btn {
+      position: relative;
+      cursor: pointer;
+      color: #64748b;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background-color: #ef4444;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 5px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: #2563eb;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    /* Content Area */
+    .content-area {
+      padding: 25px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 20px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background-color: #ffffff;
+      padding: 18px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+
+    .stat-card .info h4 {
+      font-size: 12px;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .info p {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 6px;
+    }
+
+    .stat-card .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background-color: #eff6ff;
+      color: #2563eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    /* Tables & Cards */
+    .dashboard-section {
+      background-color: #ffffff;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      padding: 20px;
+      margin-bottom: 25px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .section-header h3 {
+      font-size: 16px;
+      color: #0f172a;
+    }
+
+    .table-container {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background-color: #f8fafc;
+    }
+
+    /* Status Badges */
+    .badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .badge-pending { background-color: #fef3c7; color: #d97706; }
+    .badge-success { background-color: #dcfce7; color: #16a34a; }
+    .badge-shipping { background-color: #e0f2fe; color: #0284c7; }
+    .badge-failed { background-color: #fee2e2; color: #dc2626; }
+
+    /* Hidden Tab Content */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .search-box { width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <span class="material-icons logo-icon">storefront</span>
+      <h2>Vendor Hub</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="active" onclick="switchTab('dashboard', this)"><span class="material-icons">dashboard</span> Dashboard</li>
+      <li onclick="switchTab('products', this)"><span class="material-icons">inventory</span> Products</li>
+      <li onclick="switchTab('orders', this)"><span class="material-icons">shopping_cart</span> Orders</li>
+      <li onclick="switchTab('deliveries', this)"><span class="material-icons">local_shipping</span> Deliveries</li>
+      <li onclick="switchTab('invoices', this)"><span class="material-icons">receipt_long</span> Invoices</li>
+      <li onclick="switchTab('payments', this)"><span class="material-icons">payments</span> Payments</li>
+      <li onclick="switchTab('reports', this)"><span class="material-icons">analytics</span> Reports</li>
+      <li onclick="switchTab('profile', this)"><span class="material-icons">person</span> Profile</li>
+      <li onclick="switchTab('settings', this)"><span class="material-icons">settings</span> Settings</li>
+      <li onclick="alert('Logging out...')"><span class="material-icons">logout</span> Logout</li>
+    </ul>
+  </div>
+
+  <!-- Main Wrapper -->
+  <div class="main-wrapper">
+    
+    <!-- Top Header Bar -->
+    <div class="top-header">
+      <div class="search-box">
+        <span class="material-icons" style="font-size:18px; color:#94a3b8;">search</span>
+        <input type="text" placeholder="Search orders, materials...">
+      </div>
+
+      <div class="header-user-info">
+        <div class="notification-btn" onclick="switchTab('notifications', null)">
+          <span class="material-icons">notifications</span>
+          <span class="notification-badge">3</span>
+        </div>
+        <div class="user-profile">
+          <div class="avatar">VS</div>
+          <div>
+            <div style="font-size:13px; font-weight:bold;" id="vendorBusinessName">BuildPro Supplies</div>
+            <div style="font-size:11px; color:#64748b;">Vendor Partner</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+
+      <!-- DASHBOARD TAB -->
+      <div id="tab-dashboard" class="tab-content active">
+        <div class="page-title">Vendor Dashboard</div>
+
+        <!-- Quick Stats Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="info">
+              <h4>Total Orders</h4>
+              <p id="statTotalOrders">128</p>
+            </div>
+            <div class="card-icon"><span class="material-icons">shopping_cart</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="info">
+              <h4>Pending Orders</h4>
+              <p id="statPendingOrders">5</p>
+            </div>
+            <div class="card-icon" style="background:#fffbeb; color:#d97706;"><span class="material-icons">pending</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="info">
+              <h4>Today's Sales</h4>
+              <p id="statTodaySales">₹45,200</p>
+            </div>
+            <div class="card-icon" style="background:#f0fdf4; color:#16a34a;"><span class="material-icons">currency_rupee</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="info">
+              <h4>Monthly Revenue</h4>
+              <p id="statMonthlyRevenue">₹8,50,000</p>
+            </div>
+            <div class="card-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons">analytics</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="info">
+              <h4>Pending Payments</h4>
+              <p id="statPendingPayments">₹1,12,000</p>
+            </div>
+            <div class="card-icon" style="background:#fef2f2; color:#dc2626;"><span class="material-icons">payments</span></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="info">
+              <h4>Available Products</h4>
+              <p id="statAvailableProducts">34</p>
+            </div>
+            <div class="card-icon"><span class="material-icons">inventory</span></div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+          <button class="action-btn" onclick="switchTab('products', null)"><span class="material-icons" style="font-size:16px;">add</span> Add Product</button>
+          <button class="action-btn" onclick="switchTab('orders', null)"><span class="material-icons" style="font-size:16px;">visibility</span> View Orders</button>
+          <button class="action-btn" onclick="switchTab('invoices', null)"><span class="material-icons" style="font-size:16px;">receipt</span> Generate Invoice</button>
+          <button class="action-btn" onclick="switchTab('deliveries', null)"><span class="material-icons" style="font-size:16px;">local_shipping</span> Track Deliveries</button>
+        </div>
+
+        <!-- Recent Orders Table -->
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Recent Purchase Orders</h3>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Contractor / Company</th>
+                  <th>Material</th>
+                  <th>Quantity</th>
+                  <th>Total Amount</th>
+                  <th>Status</th>
+                  <th>Payment</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody id="recentOrdersTable">
+                <tr>
+                  <td><b>#ORD-8821</b></td>
+                  <td>Rajesh Sharma <br><small style="color:#64748b;">Apex Infra Pvt Ltd</small></td>
+                  <td>Ultratech Cement (PPC)</td>
+                  <td>200 Bags</td>
+                  <td>₹76,000</td>
+                  <td><span class="badge badge-shipping">Out for Delivery</span></td>
+                  <td><span class="badge badge-success">Paid</span></td>
+                  <td>2026-07-28</td>
+                </tr>
+                <tr>
+                  <td><b>#ORD-8820</b></td>
+                  <td>Vikram Singh <br><small style="color:#64748b;">BuildWell Constructions</small></td>
+                  <td>TMT Steel Bars (12mm)</td>
+                  <td>3 Tons</td>
+                  <td>₹1,80,000</td>
+                  <td><span class="badge badge-pending">Pending</span></td>
+                  <td><span class="badge badge-pending">Unpaid</span></td>
+                  <td>2026-07-28</td>
+                </tr>
+                <tr>
+                  <td><b>#ORD-8818</b></td>
+                  <td>Anil Kumar <br><small style="color:#64748b;">Metro City Projects</small></td>
+                  <td>River Sand</td>
+                  <td>1000 Cu.Ft</td>
+                  <td>₹45,000</td>
+                  <td><span class="badge badge-success">Delivered</span></td>
+                  <td><span class="badge badge-success">Paid</span></td>
+                  <td>2026-07-27</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS TAB -->
+      <div id="tab-products" class="tab-content">
+        <div class="page-title">Product & Stock Management</div>
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Material Inventory</h3>
+            <button class="action-btn" onclick="alert('Add New Product Dialog')"><span class="material-icons" style="font-size:16px;">add</span> Add New Item</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product ID</th>
+                  <th>Product Name</th>
+                  <th>Category</th>
+                  <th>Unit Price</th>
+                  <th>Stock Available</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>PRD-101</td>
+                  <td>Ultratech Cement 50kg</td>
+                  <td>Cement</td>
+                  <td>₹380 / Bag</td>
+                  <td>450 Bags</td>
+                  <td><span class="badge badge-success">Available</span></td>
+                </tr>
+                <tr>
+                  <td>PRD-102</td>
+                  <td>TMT Steel Bars 12mm</td>
+                  <td>Steel</td>
+                  <td>₹60,000 / Ton</td>
+                  <td>12 Tons</td>
+                  <td><span class="badge badge-success">Available</span></td>
+                </tr>
+                <tr>
+                  <td>PRD-103</td>
+                  <td>Red Clay Bricks</td>
+                  <td>Bricks</td>
+                  <td>₹9 / Piece</td>
+                  <td>250 Pieces</td>
+                  <td><span class="badge badge-pending">Low Stock</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS TAB -->
+      <div id="tab-orders" class="tab-content">
+        <div class="page-title">Order Management</div>
+        <div class="dashboard-section">
+          <h3>All Received Orders</h3>
+          <p style="font-size:13px; color:#64748b; margin-top:5px;">Manage incoming site orders and update supply fulfillment statuses.</p>
+        </div>
+      </div>
+
+      <!-- DELIVERIES TAB -->
+      <div id="tab-deliveries" class="tab-content">
+        <div class="page-title">Delivery & Dispatch Tracking</div>
+        <div class="dashboard-section">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Delivery ID</th>
+                  <th>Order ID</th>
+                  <th>Driver Name</th>
+                  <th>Vehicle No.</th>
+                  <th>Status</th>
+                  <th>Estimated Arrival</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>DEL-501</td>
+                  <td>#ORD-8821</td>
+                  <td>Ramesh Kumar</td>
+                  <td>KA-05-EJ-4321 (Mini Truck)</td>
+                  <td><span class="badge badge-shipping">In Transit</span></td>
+                  <td>Today, 5:30 PM</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVOICES TAB -->
+      <div id="tab-invoices" class="tab-content">
+        <div class="page-title">Invoices & GST Billing</div>
+        <div class="dashboard-section">
+          <div class="section-header">
+            <h3>Generated Invoices</h3>
+            <button class="action-btn" onclick="alert('Creating Invoice...')"><span class="material-icons" style="font-size:16px;">receipt</span> Create New Invoice</button>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Invoice No.</th>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Taxable Amount</th>
+                  <th>GST (18%)</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>INV-2026-004</td>
+                  <td>#ORD-8821</td>
+                  <td>2026-07-28</td>
+                  <td>₹64,406</td>
+                  <td>₹11,594</td>
+                  <td><b>₹76,000</b></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAYMENTS TAB -->
+      <div id="tab-payments" class="tab-content">
+        <div class="page-title">Payment Settlement</div>
+        <div class="dashboard-section">
+          <h3>Transaction History</h3>
+        </div>
+      </div>
+
+      <!-- REPORTS TAB -->
+      <div id="tab-reports" class="tab-content">
+        <div class="page-title">Business Analytics & Growth</div>
+        <div class="dashboard-section">
+          <h3>Sales Analytics</h3>
+          <p style="font-size:13px; color:#64748b; margin-top:5px;">Order volume growth rate: <b>+14.5%</b> this month.</p>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS TAB -->
+      <div id="tab-notifications" class="tab-content">
+        <div class="page-title">Notifications</div>
+        <div class="dashboard-section">
+          <p><b>• New Order Received:</b> #ORD-8820 requires confirmation.</p>
+          <hr style="margin: 10px 0; border:0; border-top:1px solid #e2e8f0;">
+          <p><b>• Payment Credited:</b> ₹76,000 received for order #ORD-8821.</p>
+        </div>
+      </div>
+
+      <!-- PROFILE TAB -->
+      <div id="tab-profile" class="tab-content">
+        <div class="page-title">Vendor Business Profile</div>
+        <div class="dashboard-section">
+          <p><b>Business Name:</b> BuildPro Supplies</p>
+          <p><b>Vendor ID:</b> VND-9842</p>
+          <p><b>GSTIN:</b> 29ABCDE1234F1Z5</p>
+          <p><b>Primary Category:</b> Cement & Steel Supplier</p>
+        </div>
+      </div>
+
+      <!-- SETTINGS TAB -->
+      <div id="tab-settings" class="tab-content">
+        <div class="page-title">Account Settings</div>
+        <div class="dashboard-section">
+          <p>Manage passwords, SMS/Email order alerts, and 2FA authentication.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId, element) {
+      // Hide all tabs
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      // Show targeted tab
+      const target = document.getElementById('tab-' + tabId);
+      if (target) {
+        target.classList.add('active');
+      }
+
+      // Update sidebar active menu highlight
+      if (element) {
+        const menuItems = document.querySelectorAll('.sidebar-menu li');
+        menuItems.forEach(item => item.classList.remove('active'));
+        element.classList.add('active');
+      }
+    }
+  </script>
+</body>
+</html>

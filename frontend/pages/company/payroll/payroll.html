@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payroll & Salary - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= DASHBOARD & PAYROLL COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">12:45:00 PM</span>
+        <span class="clock-date" id="live-date">Thursday, Aug 6, 2026</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">AD</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Admin User</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">Payroll Manager</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Payroll & Salary Management</h1>
+          <p>Manage monthly wages, site allowances, deductions, and payment processing.</p>
+        </div>
+        <button class="btn-primary" onclick="alert('Processing Batch Payroll...')">
+          <i class="fa-solid fa-paper-plane"></i> Run Payroll
+        </button>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Payroll Budget</div>
+          <div class="value">₹ 12,45,000</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Disbursed This Month</div>
+          <div class="value" style="color: var(--success);">₹ 9,20,000</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Pending Payments</div>
+          <div class="value" style="color: var(--warning);">₹ 3,25,000</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Beneficiaries</div>
+          <div class="value">148 Workers</div>
+        </div>
+      </div>
+
+      <!-- Payroll Records Panel -->
+      <div class="card-panel">
+        <div class="card-title">
+          <span><i class="fa-solid fa-file-invoice-dollar" style="color: var(--primary); margin-right: 8px;"></i> Employee & Labour Salary Records</span>
+          <div class="filter-controls">
+            <select class="form-control">
+              <option>August 2026</option>
+              <option>July 2026</option>
+              <option>June 2026</option>
+            </select>
+            <select class="form-control">
+              <option value="">All Roles</option>
+              <option value="Contractor">Contractor</option>
+              <option value="Labour">Labour</option>
+              <option value="Site Manager">Site Manager</option>
+            </select>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Days Worked</th>
+              <th>Base Pay</th>
+              <th>Allowances</th>
+              <th>Net Salary</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>#PAY-101</td>
+              <td><b>Ramesh Kumar</b></td>
+              <td>Mason Lead</td>
+              <td>26 Days</td>
+              <td>₹ 26,000</td>
+              <td>₹ 2,000</td>
+              <td><b>₹ 28,000</b></td>
+              <td><span class="status-badge badge-success">Paid</span></td>
+              <td><button class="btn-secondary"><i class="fa-solid fa-download"></i> Slip</button></td>
+            </tr>
+            <tr>
+              <td>#PAY-102</td>
+              <td><b>Suresh Patel</b></td>
+              <td>Electrician</td>
+              <td>24 Days</td>
+              <td>₹ 24,000</td>
+              <td>₹ 1,500</td>
+              <td><b>₹ 25,500</b></td>
+              <td><span class="status-badge badge-warning">Pending</span></td>
+              <td><button class="btn-primary" style="padding: 4px 10px; font-size: 0.78rem;">Pay Now</button></td>
+            </tr>
+            <tr>
+              <td>#PAY-103</td>
+              <td><b>Vikram Sharma</b></td>
+              <td>Site Engineer</td>
+              <td>28 Days</td>
+              <td>₹ 45,000</td>
+              <td>₹ 5,000</td>
+              <td><b>₹ 50,000</b></td>
+              <td><span class="status-badge badge-success">Paid</span></td>
+              <td><button class="btn-secondary"><i class="fa-solid fa-download"></i> Slip</button></td>
+            </tr>
+            <tr>
+              <td>#PAY-104</td>
+              <td><b>Anita Devi</b></td>
+              <td>Labourer</td>
+              <td>22 Days</td>
+              <td>₹ 15,400</td>
+              <td>₹ 500</td>
+              <td><b>₹ 15,900</b></td>
+              <td><span class="status-badge badge-danger">On Hold</span></td>
+              <td><button class="btn-secondary">Review</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Clock Script -->
+  <script>
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>

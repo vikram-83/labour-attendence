@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Dashboard</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-light: #f8fafc;
+      --card-bg: #ffffff;
+      --text-dark: #334155;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .dashboard-container {
+      display: flex;
+      width: 100%;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      overflow-y: auto;
+      max-height: 100vh;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: var(--bg-dark);
+      text-align: center;
+      font-size: 18px;
+      font-weight: bold;
+      border-bottom: 1px solid #334155;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 15px 0;
+      flex: 1;
+    }
+
+    .menu-item {
+      padding: 12px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: #cbd5e1;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      font-weight: bold;
+    }
+
+    .submenu {
+      list-style: none;
+      background-color: #0f172a;
+      display: none;
+    }
+
+    .submenu.open {
+      display: block;
+    }
+
+    .submenu-item {
+      padding: 10px 20px 10px 40px;
+      font-size: 13px;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+
+    .submenu-item:hover {
+      color: #ffffff;
+      background-color: #334155;
+    }
+
+    /* Main Content Area */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .top-navbar {
+      background-color: #ffffff;
+      height: 60px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 25px;
+    }
+
+    .user-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .content-area {
+      padding: 25px;
+      overflow-y: auto;
+      max-height: calc(100vh - 60px);
+    }
+
+    /* Views Framework */
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Metric Cards Grid */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .metric-card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .metric-card h4 {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .metric-card .number {
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--bg-dark);
+    }
+
+    /* Quick Action Buttons */
+    .quick-actions-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    /* Card Panels & Forms */
+    .panel {
+      background: var(--card-bg);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .panel-header {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--primary);
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Form Layouts */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--text-muted);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 9px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-dark); }
+    .btn-success { background-color: var(--success); color: white; }
+    .btn-danger { background-color: var(--danger); color: white; }
+    .btn-warning { background-color: var(--warning); color: white; }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      display: inline-block;
+    }
+
+    .badge-success { background-color: #dcfce7; color: #15803d; }
+    .badge-warning { background-color: #fef3c7; color: #b45309; }
+    .badge-danger { background-color: #fee2e2; color: #b91c1c; }
+
+    @media (max-width: 768px) {
+      .dashboard-container { flex-direction: column; }
+      .sidebar { width: 100%; max-height: none; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+  <!-- SIDEBAR NAVIGATION -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      🏢 Company Hub
+    </div>
+    <ul class="sidebar-menu">
+      <li class="menu-item active" onclick="switchTab('dashboard-view', this)">
+        <span>📊 Dashboard</span>
+      </li>
+
+      <!-- Projects Group -->
+      <li class="menu-item" onclick="toggleSubmenu('projects-sub')">
+        <span>🏗️ Projects</span> <span>▼</span>
+      </li>
+      <ul id="projects-sub" class="submenu">
+        <li class="submenu-item" onclick="switchTab('create-project-view', this)">Create Project</li>
+        <li class="submenu-item" onclick="switchTab('active-projects-view', this)">Active Projects</li>
+        <li class="submenu-item" onclick="switchTab('completed-projects-view', this)">Completed Projects</li>
+      </ul>
+
+      <!-- Contractors Group -->
+      <li class="menu-item" onclick="toggleSubmenu('contractors-sub')">
+        <span>👷 Contractors</span> <span>▼</span>
+      </li>
+      <ul id="contractors-sub" class="submenu">
+        <li class="submenu-item" onclick="switchTab('add-contractor-view', this)">Add Contractor</li>
+        <li class="submenu-item" onclick="switchTab('manage-contractors-view', this)">Manage Contractors</li>
+      </ul>
+
+      <!-- Labours Group -->
+      <li class="menu-item" onclick="toggleSubmenu('labours-sub')">
+        <span>🛠️ Labours</span> <span>▼</span>
+      </li>
+      <ul id="labours-sub" class="submenu">
+        <li class="submenu-item" onclick="switchTab('view-labour-view', this)">View All Labour</li>
+        <li class="submenu-item" onclick="switchTab('labour-attendance-view', this)">Attendance</li>
+      </ul>
+
+      <!-- Payroll Group -->
+      <li class="menu-item" onclick="toggleSubmenu('payroll-sub')">
+        <span>💰 Payroll</span> <span>▼</span>
+      </li>
+      <ul id="payroll-sub" class="submenu">
+        <li class="submenu-item" onclick="switchTab('pending-payroll-view', this)">Pending Payroll</li>
+        <li class="submenu-item" onclick="switchTab('approved-payroll-view', this)">Approved Payroll</li>
+      </ul>
+
+      <!-- Vendors Group -->
+      <li class="menu-item" onclick="toggleSubmenu('vendors-sub')">
+        <span>🚚 Vendors</span> <span>▼</span>
+      </li>
+      <ul id="vendors-sub" class="submenu">
+        <li class="submenu-item" onclick="switchTab('vendor-list-view', this)">Vendor List</li>
+        <li class="submenu-item" onclick="switchTab('material-orders-view', this)">Material Orders</li>
+      </ul>
+
+      <!-- Reports Group -->
+      <li class="menu-item" onclick="switchTab('reports-view', this)">
+        <span>📈 Reports</span>
+      </li>
+
+      <!-- Analytics -->
+      <li class="menu-item" onclick="switchTab('analytics-view', this)">
+        <span>📉 Analytics</span>
+      </li>
+
+      <!-- Notifications -->
+      <li class="menu-item" onclick="switchTab('notifications-view', this)">
+        <span>🔔 Notifications</span>
+      </li>
+
+      <!-- Settings & Logout -->
+      <li class="menu-item" onclick="switchTab('settings-view', this)">
+        <span>⚙️ Settings</span>
+      </li>
+      <li class="menu-item" onclick="alert('Logging out of Company Portal...')">
+        <span>🚪 Logout</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="main-wrapper">
+    
+    <!-- TOP NAVIGATION -->
+    <div class="top-navbar">
+      <h3 id="page-title">Company Dashboard</h3>
+      <div class="user-profile">
+        <span>🏢 Company: <strong>Apex Infrastructure Ltd.</strong></span>
+      </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- 1. DASHBOARD VIEW -->
+      <div id="dashboard-view" class="view-section active">
+        
+        <!-- Summary Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <h4>Total Projects</h4>
+            <div class="number">12</div>
+          </div>
+          <div class="metric-card">
+            <h4>Active Projects</h4>
+            <div class="number" style="color: var(--primary);">8</div>
+          </div>
+          <div class="metric-card">
+            <h4>Total Contractors</h4>
+            <div class="number">15</div>
+          </div>
+          <div class="metric-card">
+            <h4>Total Labour</h4>
+            <div class="number">240</div>
+          </div>
+          <div class="metric-card">
+            <h4>Present Today</h4>
+            <div class="number" style="color: var(--success);">215</div>
+          </div>
+          <div class="metric-card">
+            <h4>Absent Today</h4>
+            <div class="number" style="color: var(--danger);">25</div>
+          </div>
+          <div class="metric-card">
+            <h4>Pending Payroll</h4>
+            <div class="number" style="color: var(--warning);">₹4,85,000</div>
+          </div>
+          <div class="metric-card">
+            <h4>Monthly Expense</h4>
+            <div class="number">₹18,50,000</div>
+          </div>
+        </div>
+
+        <!-- Quick Actions Bar -->
+        <div class="panel">
+          <div class="panel-header">Quick Actions</div>
+          <div class="quick-actions-bar">
+            <button class="btn btn-primary" onclick="switchTab('create-project-view', this)">+ Create New Project</button>
+            <button class="btn btn-primary" onclick="switchTab('add-contractor-view', this)">+ Add Contractor</button>
+            <button class="btn btn-primary" onclick="switchTab('labour-attendance-view', this)">View Attendance</button>
+            <button class="btn btn-success" onclick="switchTab('pending-payroll-view', this)">Approve Payroll</button>
+            <button class="btn btn-primary" onclick="switchTab('reports-view', this)">Generate Report</button>
+            <button class="btn btn-primary" onclick="switchTab('vendor-list-view', this)">Add Vendor</button>
+          </div>
+        </div>
+
+        <!-- Active Projects Summary -->
+        <div class="panel">
+          <div class="panel-header">Active Project Overview</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project Name</th>
+                  <th>Assigned Contractor</th>
+                  <th>Total Labour</th>
+                  <th>Progress</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Satna Apartment Complex</td>
+                  <td>Rajesh Verma</td>
+                  <td>45</td>
+                  <td>62%</td>
+                  <td><span class="badge badge-success">In Progress</span></td>
+                </tr>
+                <tr>
+                  <td>Metro Flyover Phase 2</td>
+                  <td>Vikram Singh</td>
+                  <td>80</td>
+                  <td>35%</td>
+                  <td><span class="badge badge-success">In Progress</span></td>
+                </tr>
+                <tr>
+                  <td>City Mall Renovation</td>
+                  <td>Suresh Mehta</td>
+                  <td>30</td>
+                  <td>90%</td>
+                  <td><span class="badge badge-warning">Finalizing</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. CREATE PROJECT VIEW -->
+      <div id="create-project-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Create New Project</div>
+          <form onsubmit="event.preventDefault(); alert('Project Created Successfully!');">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Project Name *</label>
+                <input type="text" required placeholder="Enter project title">
+              </div>
+              <div class="form-group">
+                <label>Project Site Location *</label>
+                <input type="text" required placeholder="City / District">
+              </div>
+              <div class="form-group">
+                <label>Estimated Budget (₹) *</label>
+                <input type="number" required placeholder="Total Budget">
+              </div>
+              <div class="form-group">
+                <label>Assign Primary Contractor</label>
+                <select>
+                  <option>Select Contractor</option>
+                  <option>Rajesh Verma</option>
+                  <option>Vikram Singh</option>
+                  <option>Suresh Mehta</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Start Date *</label>
+                <input type="date" required>
+              </div>
+              <div class="form-group">
+                <label>Expected Completion Date *</label>
+                <input type="date" required>
+              </div>
+            </div>
+            <br>
+            <button type="submit" class="btn btn-primary">Create Project</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 3. ACTIVE PROJECTS VIEW -->
+      <div id="active-projects-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">All Active Projects</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Project Name</th>
+                  <th>Location</th>
+                  <th>Contractor</th>
+                  <th>Budget</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Satna Apartment Complex</td>
+                  <td>Satna, MP</td>
+                  <td>Rajesh Verma</td>
+                  <td>₹1.2 Cr</td>
+                  <td><button class="btn btn-primary" onclick="alert('Viewing Details')">View</button></td>
+                </tr>
+                <tr>
+                  <td>Metro Flyover Phase 2</td>
+                  <td>Indore, MP</td>
+                  <td>Vikram Singh</td>
+                  <td>₹4.5 Cr</td>
+                  <td><button class="btn btn-primary" onclick="alert('Viewing Details')">View</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. ADD CONTRACTOR VIEW -->
+      <div id="add-contractor-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Add New Contractor</div>
+          <form onsubmit="event.preventDefault(); alert('Contractor Added and Assigned!');">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Contractor Name *</label>
+                <input type="text" required placeholder="Full Name">
+              </div>
+              <div class="form-group">
+                <label>Mobile Number *</label>
+                <input type="tel" required placeholder="Mobile Number">
+              </div>
+              <div class="form-group">
+                <label>Company / Agency Name</label>
+                <input type="text" placeholder="Agency Name">
+              </div>
+              <div class="form-group">
+                <label>Assign to Project</label>
+                <select>
+                  <option>Satna Apartment Complex</option>
+                  <option>Metro Flyover Phase 2</option>
+                </select>
+              </div>
+            </div>
+            <br>
+            <button type="submit" class="btn btn-primary">Register & Assign Contractor</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 5. MANAGE CONTRACTORS VIEW -->
+      <div id="manage-contractors-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Registered Contractors</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Mobile</th>
+                  <th>Assigned Project</th>
+                  <th>Workers Managed</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rajesh Verma</td>
+                  <td>9876543210</td>
+                  <td>Satna Apartment</td>
+                  <td>45</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                </tr>
+                <tr>
+                  <td>Vikram Singh</td>
+                  <td>9876543211</td>
+                  <td>Metro Flyover</td>
+                  <td>80</td>
+                  <td><span class="badge badge-success">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. VIEW LABOUR VIEW -->
+      <div id="view-labour-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">All Company Labour Workforce</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Labour Name</th>
+                  <th>Skill / Trade</th>
+                  <th>Assigned Contractor</th>
+                  <th>Daily Wage</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rahul Sharma</td>
+                  <td>Mason</td>
+                  <td>Rajesh Verma</td>
+                  <td>₹700/day</td>
+                </tr>
+                <tr>
+                  <td>Aman Gupta</td>
+                  <td>Painter</td>
+                  <td>Rajesh Verma</td>
+                  <td>₹650/day</td>
+                </tr>
+                <tr>
+                  <td>Ramesh Kumar</td>
+                  <td>Electrician</td>
+                  <td>Vikram Singh</td>
+                  <td>₹800/day</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7. LABOUR ATTENDANCE VIEW -->
+      <div id="labour-attendance-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Overall Attendance Records</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Labour Name</th>
+                  <th>Project</th>
+                  <th>Contractor</th>
+                  <th>Status Today</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rahul Sharma</td>
+                  <td>Satna Apartment</td>
+                  <td>Rajesh Verma</td>
+                  <td><span class="badge badge-success">Present</span></td>
+                </tr>
+                <tr>
+                  <td>Aman Gupta</td>
+                  <td>Satna Apartment</td>
+                  <td>Rajesh Verma</td>
+                  <td><span class="badge badge-danger">Absent</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. PENDING PAYROLL VIEW -->
+      <div id="pending-payroll-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Pending Contractor Payroll Approval</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Contractor</th>
+                  <th>Project</th>
+                  <th>Total Claim</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Rajesh Verma</td>
+                  <td>Satna Apartment</td>
+                  <td>₹1,85,000</td>
+                  <td><button class="btn btn-success" onclick="alert('Payroll Approved!')">Approve & Release</button></td>
+                </tr>
+                <tr>
+                  <td>Vikram Singh</td>
+                  <td>Metro Flyover</td>
+                  <td>₹3,00,000</td>
+                  <td><button class="btn btn-success" onclick="alert('Payroll Approved!')">Approve & Release</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 9. VENDOR LIST VIEW -->
+      <div id="vendor-list-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Registered Suppliers & Vendors</div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vendor Name</th>
+                  <th>Material Supplied</th>
+                  <th>Contact</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>UltraTech Building Supplies</td>
+                  <td>Cement & Bricks</td>
+                  <td>9811223344</td>
+                  <td><span class="badge badge-success">Verified</span></td>
+                </tr>
+                <tr>
+                  <td>Tata Tiscon Dealers</td>
+                  <td>Steel Rods</td>
+                  <td>9811223355</td>
+                  <td><span class="badge badge-success">Verified</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10. REPORTS VIEW -->
+      <div id="reports-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Company Consolidated Reports</div>
+          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="alert('Exporting Attendance Report...')">📄 Consolidated Attendance Report</button>
+            <button class="btn btn-primary" onclick="alert('Exporting Project Progress Report...')">🏗️ Master Project Report</button>
+            <button class="btn btn-primary" onclick="alert('Exporting Financial Audit Report...')">💰 Company Payroll & Expense Audit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 11. ANALYTICS VIEW -->
+      <div id="analytics-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Company Analytics</div>
+          <p style="color: var(--text-muted);">Overall efficiency rate across projects: <strong>88.4%</strong></p>
+          <p style="color: var(--text-muted); margin-top: 5px;">Labour retention rate: <strong>92%</strong></p>
+        </div>
+      </div>
+
+      <!-- 12. NOTIFICATIONS VIEW -->
+      <div id="notifications-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Notifications</div>
+          <ul style="line-height: 2; font-size: 14px; list-style: none;">
+            <li>🔔 Rajesh Verma submitted material request for 300 Cement Bags.</li>
+            <li>🔔 New Contractor Registration pending approval.</li>
+            <li>🔔 Monthly Payroll summary generated for Satna Apartment.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 13. SETTINGS VIEW -->
+      <div id="settings-view" class="view-section">
+        <div class="panel">
+          <div class="panel-header">Company Profile & System Settings</div>
+          <form onsubmit="event.preventDefault(); alert('Company Profile Settings Updated!');">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Company Name</label>
+                <input type="text" value="Apex Infrastructure Ltd.">
+              </div>
+              <div class="form-group">
+                <label>Official Email</label>
+                <input type="email" value="contact@apexinfra.com">
+              </div>
+            </div>
+            <br>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </form>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Submenu Toggle Handler
+  function toggleSubmenu(id) {
+    const el = document.getElementById(id);
+    if (el.classList.contains('open')) {
+      el.classList.remove('open');
+    } else {
+      el.classList.add('open');
+    }
+  }
+
+  // View Switching Mechanism
+  function switchTab(viewId, element) {
+    // Hide all view sections
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    
+    // Deactivate active states on menus
+    document.querySelectorAll('.menu-item').forEach(el => el.classList.remove('active'));
+
+    // Show target section
+    const targetSection = document.getElementById(viewId);
+    if (targetSection) {
+      targetSection.classList.add('active');
+    }
+
+    // Set Active Menu Style
+    if (element) {
+      element.classList.add('active');
+      // Update Navbar Title
+      const text = element.innerText.replace(/[^\w\s]/gi, '').trim();
+      if (text) {
+        document.getElementById('page-title').innerText = text;
+      }
+    }
+  }
+</script>
+</body>
+</html>

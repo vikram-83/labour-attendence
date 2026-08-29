@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Logout & Session Closure</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item.logout-item {
+      color: #fca5a5;
+      margin-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .menu-item.logout-item:hover {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #ffffff;
+      border-left-color: var(--danger);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      margin-bottom: 24px;
+    }
+
+    /* FLOW VISUALIZATION PIPELINE */
+    .flow-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flow-pipeline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      position: relative;
+    }
+
+    .flow-node {
+      flex: 1;
+      background: var(--bg-page);
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .flow-node.active-step {
+      border-color: var(--primary);
+      background: #fff7ed;
+      box-shadow: 0 4px 15px rgba(255, 107, 0, 0.15);
+    }
+
+    .flow-node.completed-step {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .flow-node-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px auto;
+      font-size: 1.1rem;
+    }
+
+    .flow-node.active-step .flow-node-icon {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .flow-node.completed-step .flow-node-icon {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .flow-node h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .flow-node p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .flow-arrow {
+      color: var(--text-light);
+      font-size: 1.2rem;
+      font-weight: bold;
+    }
+
+    .btn-action-logout {
+      background: var(--danger);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-action-logout:hover {
+      background: #b91c1c;
+    }
+
+    /* STORAGE DEBUGGER TABLE */
+    .storage-status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .storage-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .storage-table th, .storage-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.9rem;
+    }
+
+    .storage-table th {
+      background: var(--bg-page);
+      color: var(--text-light);
+      font-weight: 700;
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-active { background: #dcfce7; color: var(--success); }
+    .badge-cleared { background: #fee2e2; color: var(--danger); }
+
+    /* ================= LOGIN SCREEN OVERLAY ================= */
+    .login-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .login-modal-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .login-box {
+      background: var(--bg-card);
+      width: 420px;
+      padding: 36px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .login-box-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 107, 0, 0.1);
+      color: var(--primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 16px auto;
+    }
+
+    .login-box h3 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .login-box p {
+      font-size: 0.9rem;
+      color: var(--text-light);
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .btn-login-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-login-submit:hover {
+      background: var(--primary-dark);
+    }
+
+    .toast-notification {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1e293b;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .toast-notification.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+     <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:--</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- LOGOUT WORKFLOW VISUALIZER PANEL -->
+      <div class="panel">
+        <div class="flow-title">
+          <i class="fa-solid fa-arrows-spin" style="color: var(--primary);"></i>
+          Section 5: End-of-Day Logout Lifecycle Workflow
+        </div>
+
+        <div class="flow-pipeline">
+          
+          <!-- Step 1: Trigger -->
+          <div class="flow-node active-step" id="node-step1">
+            <div class="flow-node-icon"><i class="fa-solid fa-right-from-bracket"></i></div>
+            <h4>1. Logout Clicked</h4>
+            <p>End-of-day trigger initiated</p>
+          </div>
+
+          <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <!-- Step 2: JWT Cleared -->
+          <div class="flow-node" id="node-step2">
+            <div class="flow-node-icon"><i class="fa-solid fa-key"></i></div>
+            <h4>2. JWT Removed</h4>
+            <p>Auth token erased from Storage</p>
+          </div>
+
+          <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <!-- Step 3: Session Closed -->
+          <div class="flow-node" id="node-step3">
+            <div class="flow-node-icon"><i class="fa-solid fa-lock"></i></div>
+            <h4>3. Session Closed</h4>
+            <p>Active user state destroyed</p>
+          </div>
+
+          <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+
+          <!-- Step 4: Login Screen -->
+          <div class="flow-node" id="node-step4">
+            <div class="flow-node-icon"><i class="fa-solid fa-display"></i></div>
+            <h4>4. Back to Login</h4>
+            <p>Redirected to authentication portal</p>
+          </div>
+
+        </div>
+
+        <button type="button" class="btn-action-logout" onclick="initiateLogoutSequence()">
+          <i class="fa-solid fa-power-off"></i> Perform End-of-Day Logout
+        </button>
+      </div>
+
+      <!-- AUTH & SESSION STORAGE MONITOR -->
+      <div class="storage-status-card">
+        <h3><i class="fa-solid fa-database" style="color: var(--primary);"></i> Client Session & Token Monitor</h3>
+        <p style="font-size: 0.85rem; color: var(--text-light); margin-top: 4px;">Monitors client-side storage states during the session closure workflow.</p>
+
+        <table class="storage-table">
+          <thead>
+            <tr>
+              <th>Storage Type</th>
+              <th>Key Name</th>
+              <th>Current Value</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>LocalStorage</strong></td>
+              <td><code>jwt_auth_token</code></td>
+              <td id="tokenVal"><code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code></td>
+              <td><span class="badge-status badge-active" id="tokenBadge">Active Token</span></td>
+            </tr>
+            <tr>
+              <td><strong>SessionStorage</strong></td>
+              <td><code>user_session_state</code></td>
+              <td id="sessionVal"><code>{ "userId": "EMP1001", "role": "Labour", "active": true }</code></td>
+              <td><span class="badge-status badge-active" id="sessionBadge">Session Open</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ================= LOGIN SCREEN (AFTER LOGOUT) ================= -->
+  <div class="login-modal-overlay" id="loginModal">
+    <div class="login-box">
+      <div class="login-box-icon">
+        <i class="fa-solid fa-helmet-safety"></i>
+      </div>
+      <h3>Labour Portal</h3>
+      <p>Your session has ended. Please sign in to resume.</p>
+
+      <form onsubmit="handleRelogin(event)">
+        <div class="input-group">
+          <label>Labour ID / Phone</label>
+          <input type="text" value="EMP1001" required placeholder="Enter ID">
+        </div>
+        <div class="input-group">
+          <label>Password / PIN</label>
+          <input type="password" value="••••••••" required placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn-login-submit">
+          <i class="fa-solid fa-right-to-bracket"></i> Log In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-notification" id="toast">
+    <i class="fa-solid fa-circle-info" id="toastIcon"></i>
+    <span id="toastMsg">Notification message</span>
+  </div>
+
+  <script>
+    // INITIALIZE MOCK SESSION IN BROWSER STORAGE
+    localStorage.setItem('jwt_auth_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFTVAxMDAxIiwiaWF0IjoxNzE3MTcwMDAwfQ.mock_token_signature');
+    sessionStorage.setItem('user_session_state', JSON.stringify({ userId: 'EMP1001', name: 'Ramesh Kumar', role: 'Labour' }));
+
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function showToast(msg, type = 'info') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // AUTOMATED LOGOUT LIFECYCLE SEQUENCE
+    function initiateLogoutSequence() {
+      showToast("Starting Logout Sequence...", "info");
+
+      // Step 1: User click registered (Highlight Node 1)
+      setStepActive(1);
+
+      // Step 2: Remove JWT Token (400ms delay)
+      setTimeout(() => {
+        setStepActive(2);
+        localStorage.removeItem('jwt_auth_token');
+        document.getElementById('tokenVal').innerHTML = '<code>null</code>';
+        const badge = document.getElementById('tokenBadge');
+        badge.className = 'badge-status badge-cleared';
+        badge.textContent = 'Token Cleared';
+        showToast("JWT Token removed from client storage.", "warning");
+      }, 700);
+
+      // Step 3: Destroy Session (800ms delay)
+      setTimeout(() => {
+        setStepActive(3);
+        sessionStorage.removeItem('user_session_state');
+        document.getElementById('sessionVal').innerHTML = '<code>null</code>';
+        const badge = document.getElementById('sessionBadge');
+        badge.className = 'badge-status badge-cleared';
+        badge.textContent = 'Session Closed';
+        showToast("Session state invalidated.", "warning");
+      }, 1400);
+
+      // Step 4: Redirect to Login Screen (2100ms delay)
+      setTimeout(() => {
+        setStepActive(4);
+        showToast("Redirecting to Login Screen...", "success");
+        setTimeout(() => {
+          document.getElementById('loginModal').classList.add('show');
+        }, 500);
+      }, 2100);
+    }
+
+    function setStepActive(stepNum) {
+      for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById(`node-step${i}`);
+        node.classList.remove('active-step', 'completed-step');
+        if (i < stepNum) {
+          node.classList.add('completed-step');
+        } else if (i === stepNum) {
+          node.classList.add('active-step');
+        }
+      }
+    }
+
+    // RE-LOGIN HANDLER TO RESTORE SYSTEM STATE
+    function handleRelogin(e) {
+      e.preventDefault();
+      
+      // Restore storage
+      localStorage.setItem('jwt_auth_token', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJFTVAxMDAxIiwiaWF0IjoxNzE3MTcwMDAwfQ.mock_token_signature');
+      sessionStorage.setItem('user_session_state', JSON.stringify({ userId: 'EMP1001', name: 'Ramesh Kumar', role: 'Labour' }));
+
+      // Reset Table Display
+      document.getElementById('tokenVal').innerHTML = '<code>eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</code>';
+      const tBadge = document.getElementById('tokenBadge');
+      tBadge.className = 'badge-status badge-active';
+      tBadge.textContent = 'Active Token';
+
+      document.getElementById('sessionVal').innerHTML = '<code>{ "userId": "EMP1001", "role": "Labour", "active": true }</code>';
+      const sBadge = document.getElementById('sessionBadge');
+      sBadge.className = 'badge-status badge-active';
+      sBadge.textContent = 'Session Open';
+
+      // Reset Pipeline Nodes
+      setStepActive(1);
+
+      // Hide Modal
+      document.getElementById('loginModal').classList.remove('show');
+      showToast("Logged in successfully! Session restored.", "success");
+    }
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

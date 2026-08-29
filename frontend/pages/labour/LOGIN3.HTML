@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Registration & Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.25);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --error: #f43f5e;
+      --success: #10b981;
+      --input-bg: #0f172a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #1e1b4b 0%, var(--bg-dark) 70%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .portal-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px var(--accent-glow);
+      overflow: hidden;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Header & Modern Tabs */
+    .portal-header {
+      padding: 32px 32px 0 32px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    .portal-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .portal-header p {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .tab-bar {
+      display: flex;
+      background: var(--input-bg);
+      margin: 24px 32px 0 32px;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .content-body {
+      padding: 32px;
+    }
+
+    /* Step Progress Indicator */
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+      flex: 1;
+    }
+
+    .step-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--input-bg);
+      border: 2px solid var(--card-border);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      transition: all 0.3s ease;
+    }
+
+    .step-item.active .step-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .step-item.done .step-dot {
+      border-color: var(--success);
+      background: var(--success);
+      color: white;
+    }
+
+    .step-title {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .optional-tag {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    textarea.input-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* React-style OTP Boxes */
+    .otp-container {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 16px 0;
+    }
+
+    .otp-digit {
+      width: 48px;
+      height: 54px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .otp-digit:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Buttons & Actions */
+    .btn-action {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-action:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-inline {
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    /* Notifications & Banners */
+    .toast {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .toast-error {
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid var(--error);
+      color: #fca5a5;
+    }
+
+    .toast-success {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid var(--success);
+      color: #6ee7b7;
+    }
+
+    /* Dashboard UI */
+    .profile-card-modern {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 12px auto;
+    }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent);
+    }
+
+    .status-ring {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      background: var(--success);
+      border: 2px solid var(--card-bg);
+      border-radius: 50%;
+    }
+
+    .grid-info {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .info-tile {
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: left;
+    }
+
+    .info-tile label {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .info-tile p {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+<div class="portal-card">
+  <div class="portal-header">
+    <span class="badge">LABOUR REGISTRATION PORTAL</span>
+    <h1 id="headerTitle">Create Account</h1>
+    <p id="headerSub">Complete registration to access worker benefits</p>
+  </div>
+
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" id="tabRegisterBtn" onclick="switchView('register')">Register</button>
+    <button class="tab-btn" id="tabLoginBtn" onclick="switchView('login')">Login</button>
+  </div>
+
+  <div class="content-body">
+    <div id="toastBox" class="toast"></div>
+
+    <!-- REGISTER VIEW -->
+    <div id="registerView">
+      <div class="stepper" id="stepper"></div>
+
+      <form id="multiStepForm" onsubmit="event.preventDefault();">
+        <div id="stepContainer"></div>
+
+        <div class="button-row">
+          <button type="button" class="btn-action btn-secondary" id="backBtn" onclick="changeStep(-1)" style="display:none;">Back</button>
+          <button type="button" class="btn-action" id="nextBtn" onclick="changeStep(1)">Continue</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="hidden">
+      <form onsubmit="handleLoginSubmit(event)">
+        <div class="form-group">
+          <label>Email or Mobile Number</label>
+          <input type="text" id="loginIdentifier" class="input-control" placeholder="Enter registered email or mobile" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="input-control" placeholder="Enter your password" required>
+        </div>
+        <button type="submit" class="btn-action" style="margin-top: 10px;">Sign In</button>
+      </form>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="dashboardView" class="hidden">
+      <div class="profile-card-modern">
+        <div class="avatar-wrapper">
+          <img id="dashAvatar" src="https://via.placeholder.com/90" alt="Worker Profile" class="avatar-img">
+          <div class="status-ring"></div>
+        </div>
+        <h2 id="dashWorkerName" style="font-size: 1.25rem;">Worker Name</h2>
+        <p id="dashWorkerEmail" style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 2px;"></p>
+      </div>
+
+      <div class="grid-info">
+        <div class="info-tile">
+          <label>Mobile</label>
+          <p id="dashWorkerMobile">-</p>
+        </div>
+        <div class="info-tile">
+          <label>Identity / Aadhaar</label>
+          <p id="dashWorkerIdentity">[Aadhaar Redacted]</p>
+        </div>
+        <div class="info-tile" style="grid-column: span 2;">
+          <label>Registered Address</label>
+          <p id="dashWorkerAddress">-</p>
+        </div>
+      </div>
+
+      <button onclick="logout()" class="btn-action btn-secondary" style="margin-top: 24px;">Sign Out</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Dynamic Form Configuration
+  const formSchema = [
+    {
+      step: 1,
+      title: "Basic Details",
+      fields: [
+        { name: "fullName", label: "Full Name", type: "text", required: true, placeholder: "e.g. Ramesh Kumar" },
+        { name: "mobileNumber", label: "Mobile Number", type: "tel", required: true, placeholder: "10-digit mobile number" },
+        { name: "email", label: "Email Address", type: "email", required: true, placeholder: "name@example.com" }
+      ]
+    },
+    {
+      step: 2,
+      title: "OTP Verification",
+      type: "otp",
+      fields: [] // Clean separation: Only OTP UI renders here
+    },
+    {
+      step: 3,
+      title: "Security",
+      fields: [
+        { name: "password", label: "Password", type: "password", required: true, placeholder: "Create a strong password" },
+        { name: "confirmPassword", label: "Confirm Password", type: "password", required: true, placeholder: "Re-enter password" }
+      ]
+    },
+    {
+      step: 4,
+      title: "Profile Photo",
+      fields: [
+        { name: "profilePhoto", label: "Upload Profile Photo", type: "file", required: true, accept: "image/*" }
+      ]
+    },
+    {
+      step: 5,
+      title: "Identity",
+      fields: [
+        { name: "aadhaarNumber", label: "Aadhaar Number", type: "text", required: true, placeholder: "12-digit Aadhaar Number" }
+      ]
+    },
+    {
+      step: 6,
+      title: "Address",
+      fields: [
+        { name: "address", label: "Complete Address", type: "textarea", required: true, placeholder: "Village, Town, District, Pincode" }
+      ]
+    }
+  ];
+
+  let currentStepIdx = 0;
+  let formData = {};
+  let generatedOtp = "123456"; // Default simulated OTP
+  let isOtpVerified = false;
+  let timerInterval = null;
+
+  document.addEventListener("DOMContentLoaded", () => {
+    checkSession();
+  });
+
+  function showToast(msg, type = "error") {
+    const box = document.getElementById("toastBox");
+    box.className = `toast toast-${type}`;
+    box.innerText = msg;
+    box.style.display = "block";
+  }
+
+  function clearToast() {
+    document.getElementById("toastBox").style.display = "none";
+  }
+
+  function switchView(view) {
+    clearToast();
+    document.getElementById("tabRegisterBtn").classList.toggle("active", view === "register");
+    document.getElementById("tabLoginBtn").classList.toggle("active", view === "login");
+
+    document.getElementById("registerView").classList.toggle("hidden", view !== "register");
+    document.getElementById("loginView").classList.toggle("hidden", view !== "login");
+    document.getElementById("dashboardView").classList.add("hidden");
+
+    if (view === "register") {
+      document.getElementById("headerTitle").innerText = "Create Account";
+      document.getElementById("headerSub").innerText = "Complete registration to access worker benefits";
+      renderStep();
+    } else {
+      document.getElementById("headerTitle").innerText = "Welcome Back";
+      document.getElementById("headerSub").innerText = "Enter credentials to access your dashboard";
+    }
+  }
+
+  function renderStepper() {
+    const el = document.getElementById("stepper");
+    el.innerHTML = formSchema.map((s, idx) => `
+      <div class="step-item ${idx === currentStepIdx ? 'active' : ''} ${idx < currentStepIdx ? 'done' : ''}">
+        <div class="step-dot">${idx < currentStepIdx ? '✓' : s.step}</div>
+        <div class="step-title">${s.title}</div>
+      </div>
+    `).join('');
+  }
+
+  function renderStep() {
+    renderStepper();
+    const container = document.getElementById("stepContainer");
+    const stepObj = formSchema[currentStepIdx];
+
+    let html = `<h3 style="font-size: 1.1rem; margin-bottom: 16px;">${stepObj.title}</h3>`;
+
+    // Dedicated React-Style OTP UI
+    if (stepObj.type === "otp") {
+      html += `
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+          Enter the 6-digit verification code sent to <strong style="color: var(--text-primary);">${formData.email || 'your email'}</strong>.
+        </p>
+        <div class="otp-container">
+          ${[1, 2, 3, 4, 5, 6].map(i => `<input type="text" maxlength="1" class="otp-digit" id="otp_${i}" onkeyup="handleOtpFocus(event, ${i})">`).join('')}
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: center; margin-top: 16px;">
+          <button type="button" class="btn-action btn-secondary btn-inline" onclick="sendOtp()">Send OTP</button>
+          <button type="button" class="btn-action btn-inline" onclick="verifyOtp()">Verify OTP</button>
+        </div>
+        <p id="timerText" style="text-align: center; font-size: 0.8rem; color: var(--text-secondary); margin-top: 12px;"></p>
+      `;
+    } else {
+      // Normal Field Rendering
+      stepObj.fields.forEach(f => {
+        const value = formData[f.name] || '';
+        const reqBadge = f.required ? '*' : '<span class="optional-tag">(Optional)</span>';
+        
+        if (f.type === 'textarea') {
+          html += `
+            <div class="form-group">
+              <label>${f.label} ${reqBadge}</label>
+              <textarea id="${f.name}" class="input-control" placeholder="${f.placeholder || ''}">${value}</textarea>
+            </div>`;
+        } else if (f.type === 'file') {
+          html += `
+            <div class="form-group">
+              <label>${f.label} ${reqBadge}</label>
+              <input type="file" id="${f.name}" class="input-control" accept="${f.accept}" onchange="handleFile(event)">
+            </div>`;
+        } else {
+          html += `
+            <div class="form-group">
+              <label>${f.label} ${reqBadge}</label>
+              <input type="${f.type}" id="${f.name}" class="input-control" value="${value}" placeholder="${f.placeholder || ''}">
+            </div>`;
+        }
+      });
+    }
+
+    container.innerHTML = html;
+
+    // Controls
+    document.getElementById("backBtn").style.display = currentStepIdx === 0 ? "none" : "block";
+    document.getElementById("nextBtn").innerText = currentStepIdx === formSchema.length - 1 ? "Submit Registration" : "Continue";
+  }
+
+  function handleOtpFocus(e, index) {
+    if (e.target.value.length === 1 && index < 6) {
+      document.getElementById(`otp_${index + 1}`)?.focus();
+    } else if (e.key === "Backspace" && index > 1) {
+      document.getElementById(`otp_${index - 1}`)?.focus();
+    }
+  }
+
+  function sendOtp() {
+    showToast(`Verification code sent! Default OTP: ${generatedOtp}`, "success");
+    startTimer(30);
+  }
+
+  function startTimer(seconds) {
+    clearInterval(timerInterval);
+    let left = seconds;
+    const timerEl = document.getElementById("timerText");
+    
+    timerInterval = setInterval(() => {
+      if (left <= 0) {
+        clearInterval(timerInterval);
+        if (timerEl) timerEl.innerText = "Didn't receive code? Click 'Send OTP' to resend.";
+      } else {
+        if (timerEl) timerEl.innerText = `Resend OTP available in ${left}s`;
+        left--;
+      }
+    }, 1000);
+  }
+
+  function verifyOtp() {
+    let entered = "";
+    for (let i = 1; i <= 6; i++) {
+      entered += document.getElementById(`otp_${i}`)?.value || "";
+    }
+
+    if (entered === generatedOtp) {
+      isOtpVerified = true;
+      showToast("OTP Verified successfully!", "success");
+    } else {
+      showToast("Invalid verification code. Please check and retry.");
+    }
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        formData["profilePhoto"] = evt.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
+  function saveCurrentValues() {
+    const stepObj = formSchema[currentStepIdx];
+    if (stepObj.fields) {
+      stepObj.fields.forEach(f => {
+        if (f.type !== 'file') {
+          const el = document.getElementById(f.name);
+          if (el) formData[f.name] = el.value.trim();
+        }
+      });
+    }
+  }
+
+  function validateStep() {
+    saveCurrentValues();
+    clearToast();
+    const stepObj = formSchema[currentStepIdx];
+
+    // Check required fields
+    if (stepObj.fields) {
+      for (let f of stepObj.fields) {
+        if (f.required && !formData[f.name]) {
+          showToast(`Please complete '${f.label}' to continue.`);
+          return false;
+        }
+      }
+    }
+
+    // Step 1 Duplicate User Check
+    if (currentStepIdx === 0) {
+      const registeredUsers = JSON.parse(localStorage.getItem("labourDB") || "[]");
+      const exists = registeredUsers.some(u => u.email === formData.email || u.mobileNumber === formData.mobileNumber);
+      if (exists) {
+        showToast("An account already exists with this Email/Phone. Redirecting to Login...", "error");
+        setTimeout(() => switchView("login"), 1800);
+        return false;
+      }
+    }
+
+    // OTP Validation Step
+    if (stepObj.type === "otp" && !isOtpVerified) {
+      showToast("Please enter and verify your OTP before proceeding.");
+      return false;
+    }
+
+    // Password Match Check
+    if (currentStepIdx === 2) {
+      if (formData.password !== formData.confirmPassword) {
+        showToast("Passwords do not match.");
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function changeStep(dir) {
+    if (dir === 1 && !validateStep()) return;
+
+    currentStepIdx += dir;
+
+    if (currentStepIdx >= formSchema.length) {
+      finalizeRegistration();
+    } else {
+      renderStep();
+    }
+  }
+
+  function finalizeRegistration() {
+    let db = JSON.parse(localStorage.getItem("labourDB") || "[]");
+    db.push(formData);
+    localStorage.setItem("labourDB", JSON.stringify(db));
+    localStorage.setItem("activeLabourSession", JSON.stringify(formData));
+
+    showToast("Registration Complete! Loading Dashboard...", "success");
+    setTimeout(() => loadDashboard(formData), 1200);
+  }
+
+  function handleLoginSubmit(e) {
+    e.preventDefault();
+    clearToast();
+
+    const id = document.getElementById("loginIdentifier").value.trim();
+    const pass = document.getElementById("loginPassword").value.trim();
+
+    const db = JSON.parse(localStorage.getItem("labourDB") || "[]");
+    const user = db.find(u => (u.email === id || u.mobileNumber === id) && u.password === pass);
+
+    if (user) {
+      localStorage.setItem("activeLabourSession", JSON.stringify(user));
+      showToast("Signed in successfully!", "success");
+      setTimeout(() => loadDashboard(user), 1000);
+    } else {
+      showToast("Invalid credentials or account non-existent.");
+    }
+  }
+
+  function checkSession() {
+    const session = JSON.parse(localStorage.getItem("activeLabourSession"));
+    if (session) {
+      loadDashboard(session);
+    } else {
+      switchView("register");
+    }
+  }
+
+  function loadDashboard(user) {
+    clearToast();
+    document.getElementById("tabBar").style.display = "none";
+    document.getElementById("registerView").classList.add("hidden");
+    document.getElementById("loginView").classList.add("hidden");
+    document.getElementById("dashboardView").classList.remove("hidden");
+
+    document.getElementById("headerTitle").innerText = "Labour Dashboard";
+    document.getElementById("headerSub").innerText = "Official Registered Profile";
+
+    document.getElementById("dashWorkerName").innerText = user.fullName || "Worker Profile";
+    document.getElementById("dashWorkerEmail").innerText = user.email || "No email";
+    document.getElementById("dashWorkerMobile").innerText = user.mobileNumber || "N/A";
+    document.getElementById("dashWorkerIdentity").innerText = user.aadhaarNumber ? "[Aadhaar Redacted]" : "N/A";
+    document.getElementById("dashWorkerAddress").innerText = user.address || "N/A";
+
+    if (user.profilePhoto) {
+      document.getElementById("dashAvatar").src = user.profilePhoto;
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem("activeLabourSession");
+    document.getElementById("tabBar").style.display = "flex";
+    switchView("login");
+  }
+</script>
+</body>
+</html>

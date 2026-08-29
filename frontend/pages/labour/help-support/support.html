@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Help & Support</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+    }
+
+    body.dark-theme {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --text-main: #f8fafc;
+      --text-light: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      margin-bottom: 24px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 10px;
+    }
+
+    .panel-title i {
+      color: var(--primary);
+    }
+
+    /* ================= QUICK PROBLEM CARDS ================= */
+    .quick-issues-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .issue-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 18px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .issue-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+    }
+
+    .issue-card.featured {
+      border: 2px solid var(--danger);
+      background: rgba(231, 76, 60, 0.03);
+    }
+
+    .issue-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .issue-icon.danger-bg { background: rgba(231, 76, 60, 0.15); color: var(--danger); }
+    .issue-icon.warning-bg { background: rgba(241, 196, 15, 0.15); color: #d69e2e; }
+    .issue-icon.info-bg { background: rgba(52, 152, 219, 0.15); color: var(--info); }
+    .issue-icon.primary-bg { background: rgba(255, 107, 0, 0.15); color: var(--primary); }
+
+    .issue-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-main);
+    }
+
+    .issue-desc {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .btn-raise-quick {
+      margin-top: 5px;
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+    }
+
+    /* ================= COMPLAINT FORM ================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .btn-submit-complaint {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .btn-submit-complaint:hover {
+      background: var(--primary-dark);
+    }
+
+    /* ================= TICKET LIST ================= */
+    .ticket-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+
+    .ticket-table th, .ticket-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .ticket-table th {
+      background: var(--bg-page);
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .status-open { background: #fee2e2; color: #dc2626; }
+    .status-progress { background: #fef3c7; color: #d97706; }
+    .status-resolved { background: #dcfce7; color: #16a34a; }
+
+    .toast-msg {
+      display: none;
+      background: #2ecc71;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+     <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- HELP & SUPPORT VIEW -->
+      <section id="help" class="view-section active">
+        
+        <div id="toastSuccess" class="toast-msg">
+          <i class="fa-solid fa-circle-check"></i> <span id="toastText">Complaint submitted successfully! Ticket ID generated.</span>
+        </div>
+
+        <!-- QUICK PROBLEM SELECTOR -->
+        <h3 style="margin-bottom: 14px;">Select Common Problem</h3>
+        <div class="quick-issues-grid">
+          
+          <!-- SALARY NOT RECEIVED (PRIMARY FEATURED) -->
+          <div class="issue-card featured" onclick="selectQuickIssue('Salary Not Received for Current Month', 'High Priority - Wage Delay')">
+            <div class="issue-icon danger-bg">
+              <i class="fa-solid fa-sack-xmark"></i>
+            </div>
+            <div class="issue-title">Salary Not Received</div>
+            <div class="issue-desc">Pending wages, missing bank payout, or delayed monthly salary transfer.</div>
+            <button type="button" class="btn-raise-quick">
+              <i class="fa-solid fa-circle-exclamation"></i> Raise Complaint Now
+            </button>
+          </div>
+
+          <!-- ATTENDANCE DISCREPANCY -->
+          <div class="issue-card" onclick="selectQuickIssue('Incorrect Attendance / Marked Absent', 'Medium Priority - Attendance Discrepancy')">
+            <div class="issue-icon warning-bg">
+              <i class="fa-solid fa-user-clock"></i>
+            </div>
+            <div class="issue-title">Attendance Issue</div>
+            <div class="issue-desc">Marked absent on a working day or facial recognition failed at site entrance.</div>
+            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">Click to autofill →</span>
+          </div>
+
+          <!-- OVERTIME NOT CALCULATED -->
+          <div class="issue-card" onclick="selectQuickIssue('Overtime Payment Missing', 'High Priority - Overtime Wages')">
+            <div class="issue-icon info-bg">
+              <i class="fa-solid fa-business-time"></i>
+            </div>
+            <div class="issue-title">Overtime Pay Missing</div>
+            <div class="issue-desc">Extra hours worked at site were not added to daily wages summary.</div>
+            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">Click to autofill →</span>
+          </div>
+
+          <!-- SAFETY & SITE ISSUES -->
+          <div class="issue-card" onclick="selectQuickIssue('Safety Gear / Site Hazard Issue', 'Urgent - Site Safety')">
+            <div class="issue-icon primary-bg">
+              <i class="fa-solid fa-hard-hat"></i>
+            </div>
+            <div class="issue-title">Safety & Equipment</div>
+            <div class="issue-desc">Damaged safety helmet, boots, harness, or unsafe work environment.</div>
+            <span style="font-size: 0.8rem; color: var(--primary); font-weight: 600;">Click to autofill →</span>
+          </div>
+
+        </div>
+
+        <!-- FORM PANEL -->
+        <div class="panel" id="complaintFormPanel">
+          <div class="panel-title">
+            <i class="fa-solid fa-headset"></i> Raise Official Complaint / Support Ticket
+          </div>
+
+          <form id="complaintForm" onsubmit="submitComplaint(event)">
+            <div class="form-grid">
+              
+              <div class="form-group">
+                <label class="form-label">Worker Name & ID</label>
+                <input type="text" class="form-control" value="Ramesh Kumar (EMP1001)" readonly>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Issue Category</label>
+                <select id="issueCategory" class="form-control" required>
+                  <option value="Salary Not Received" selected>💰 Salary Not Received</option>
+                  <option value="Attendance Discrepancy">📅 Attendance Discrepancy</option>
+                  <option value="Overtime Wage Issue">⏰ Overtime Wage Issue</option>
+                  <option value="PF / ESI Inquiry">📑 PF / ESI Inquiry</option>
+                  <option value="Safety Gear Request">🦺 Safety Gear Request</option>
+                  <option value="Other Technical Issue">⚙️ Other Technical Issue</option>
+                </select>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">Subject / Short Summary</label>
+                <input type="text" id="issueSubject" class="form-control" value="Salary Not Received for Current Month" required>
+              </div>
+
+              <div class="form-group full-width">
+                <label class="form-label">Detailed Problem Description</label>
+                <textarea id="issueDesc" class="form-control" placeholder="Please describe the issue in detail (e.g., worked 26 days this month, expected ₹18,200 but payment not credited to SBI bank account)..." required>My salary for the previous month has not been credited to my SBI account yet. Please review my attendance and process the pending payment.</textarea>
+              </div>
+
+            </div>
+
+            <button type="submit" class="btn-submit-complaint">
+              <i class="fa-solid fa-paper-plane"></i> Submit Complaint Now
+            </button>
+          </form>
+        </div>
+
+        <!-- RECENT TICKETS PANEL -->
+        <div class="panel">
+          <div class="panel-title">
+            <i class="fa-solid fa-clock-rotate-left"></i> My Complaint History & Status
+          </div>
+
+          <table class="ticket-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Category</th>
+                <th>Subject</th>
+                <th>Date Raised</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ticketList">
+              <tr>
+                <td><strong>#TK-8821</strong></td>
+                <td>Salary Issue</td>
+                <td>Salary Not Received for July 2026</td>
+                <td>31 Jul 2026</td>
+                <td><span class="status-badge status-open"><i class="fa-solid fa-hourglass-start"></i> Open</span></td>
+              </tr>
+              <tr>
+                <td>#TK-7412</td>
+                <td>Safety Gear</td>
+                <td>Replacement helmet requested at Site A</td>
+                <td>12 Jun 2026</td>
+                <td><span class="status-badge status-resolved"><i class="fa-solid fa-circle-check"></i> Resolved</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // LIVE CLOCK
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchTab(id) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(id);
+      if(target) target.classList.add('active');
+    }
+
+    // AUTOFILL QUICK ISSUE
+    function selectQuickIssue(subjectText, descPrefix) {
+      document.getElementById('issueSubject').value = subjectText;
+      document.getElementById('issueDesc').value = `[${descPrefix}]: Ramesh Kumar reporting '${subjectText}'. Please look into this urgently.`;
+      
+      if(subjectText.includes('Salary')) {
+        document.getElementById('issueCategory').value = 'Salary Not Received';
+      } else if(subjectText.includes('Attendance')) {
+        document.getElementById('issueCategory').value = 'Attendance Discrepancy';
+      } else if(subjectText.includes('Overtime')) {
+        document.getElementById('issueCategory').value = 'Overtime Wage Issue';
+      } else if(subjectText.includes('Safety')) {
+        document.getElementById('issueCategory').value = 'Safety Gear Request';
+      }
+
+      // Scroll to form
+      document.getElementById('complaintFormPanel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // SUBMIT COMPLAINT
+    function submitComplaint(e) {
+      e.preventDefault();
+
+      const category = document.getElementById('issueCategory').value;
+      const subject = document.getElementById('issueSubject').value;
+      const ticketId = '#TK-' + Math.floor(1000 + Math.random() * 9000);
+      const today = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Add to table
+      const tbody = document.getElementById('ticketList');
+      const newRow = document.createElement('tr');
+      newRow.innerHTML = `
+        <td><strong>${ticketId}</strong></td>
+        <td>${category}</td>
+        <td>${subject}</td>
+        <td>${today}</td>
+        <td><span class="status-badge status-open"><i class="fa-solid fa-hourglass-start"></i> Open</span></td>
+      `;
+      tbody.insertBefore(newRow, tbody.firstChild);
+
+      // Show toast
+      const toast = document.getElementById('toastSuccess');
+      document.getElementById('toastText').textContent = `Complaint submitted! Ticket ID ${ticketId} created successfully.`;
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.display = 'none'; }, 4000);
+
+      // Clear subject and description
+      document.getElementById('issueSubject').value = '';
+      document.getElementById('issueDesc').value = '';
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT! Site Supervisor and Emergency Services Notified.');
+    }
+
+    function logout() {
+      if(confirm('Log out from Ramesh Kumar\'s portal?')) alert('Logged out.');
+    }
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

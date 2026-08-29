@@ -1,0 +1,1 @@
+window.showNotification = function (message) { window.dispatchEvent(new CustomEvent("labour:notification", { detail: message })); };

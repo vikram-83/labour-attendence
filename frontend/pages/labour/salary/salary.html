@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Salary Calculation</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f4f7f6;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* ================= SALARY CALCULATION PAGE STYLES ================= */
+    .salary-summary-hero {
+      background: linear-gradient(135deg, #1e2738 0%, #0f172a 100%);
+      color: white;
+      border-radius: 16px;
+      padding: 25px 30px;
+      margin-bottom: 25px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .hero-amount {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #2ecc71;
+      margin-top: 5px;
+    }
+
+    .month-selector {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .salary-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 25px;
+    }
+
+    @media (max-width: 900px) {
+      .salary-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .panel h3 {
+      font-size: 1.1rem;
+      margin-bottom: 18px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Calculation Table */
+    .calc-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .calc-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .calc-table td {
+      padding: 14px 10px;
+      font-size: 0.95rem;
+    }
+
+    .calc-table .label {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .calc-table .subtext {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .calc-table .val {
+      text-align: right;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .calc-table .add { color: var(--success); }
+    .calc-table .minus { color: var(--danger); }
+    
+    .calc-table tr.total-row {
+      background: #f8fafc;
+      border-top: 2px solid var(--primary);
+      border-bottom: none;
+    }
+
+    .calc-table tr.total-row td {
+      font-size: 1.2rem;
+      font-weight: 800;
+      padding: 18px 10px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stat-box .title {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .stat-box .num {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .action-btn {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn.btn-primary { background: var(--primary); color: white; border: none; }
+    .action-btn.btn-primary:hover { background: var(--primary-dark); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- SALARY CALCULATION VIEW -->
+      <section id="salary" class="view-section active">
+        
+        <!-- Summary Header Card -->
+        <div class="salary-summary-hero">
+          <div>
+            <span style="text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; opacity: 0.8;">Estimated Net Earnings</span>
+            <div class="hero-amount" id="net-total">₹17,000</div>
+            <p style="font-size: 0.85rem; opacity: 0.85; margin-top: 5px;">
+              <i class="fa-solid fa-circle-check" style="color: #2ecc71;"></i> Every attendance automatically contributes to salary calculations.
+            </p>
+          </div>
+          <select class="month-selector" onchange="changeSalaryMonth(this.value)">
+            <option value="jul2026">July 2026 (Current)</option>
+            <option value="jun2026">June 2026</option>
+            <option value="may2026">May 2026</option>
+          </select>
+        </div>
+
+        <div class="salary-grid">
+          
+          <!-- Detailed Breakdown Table -->
+          <div class="panel">
+            <h3><i class="fa-solid fa-calculator" style="color: var(--primary);"></i> Transparent Salary Breakdown</h3>
+            <table class="calc-table">
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="label">Daily Wage Rate</span>
+                    <span class="subtext">Fixed rate per full working shift</span>
+                  </td>
+                  <td class="val" id="daily-wage-rate">₹700</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="label">Working Days Attended</span>
+                    <span class="subtext" id="working-days-sub">24 Days Verified Attendance</span>
+                  </td>
+                  <td class="val" id="working-days-count">24 Days</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="label">Base Earned Wage</span>
+                    <span class="subtext">Calculated as: Daily Wage × Working Days (₹700 × 24)</span>
+                  </td>
+                  <td class="val add" id="base-salary">₹16,800</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="label">Performance & Site Bonus</span>
+                    <span class="subtext">High quality work reward at Sunrise Residency</span>
+                  </td>
+                  <td class="val add" id="bonus-amount">+ ₹500</td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="label">Deductions / Advance</span>
+                    <span class="subtext">Site canteen advance / Safety gear deduction</span>
+                  </td>
+                  <td class="val minus" id="deduction-amount">- ₹300</td>
+                </tr>
+                <tr class="total-row">
+                  <td>
+                    <span style="color: var(--text-main);">Total Payable Salary</span>
+                    <span class="subtext">Base Salary + Bonus - Deductions</span>
+                  </td>
+                  <td class="val add" style="color: var(--primary);" id="total-salary">₹17,000</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="margin-top: 20px; display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 0.85rem; color: var(--text-light);">
+                <i class="fa-solid fa-building-columns"></i> Direct Payout to Account **** 4821
+              </span>
+              <button class="action-btn btn-primary" onclick="downloadPayslip()">
+                <i class="fa-solid fa-file-pdf"></i> Download Payslip
+              </button>
+            </div>
+          </div>
+
+          <!-- Attendance & Rates Info Side Card -->
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="panel">
+              <h3><i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i> Attendance Log</h3>
+              
+              <div class="stat-box">
+                <span class="title">Total Days in Month</span>
+                <span class="num">31 Days</span>
+              </div>
+              <div class="stat-box">
+                <span class="title">Days Present</span>
+                <span class="num" style="color: var(--success);">24 Days</span>
+              </div>
+              <div class="stat-box">
+                <span class="title">Paid Leaves</span>
+                <span class="num" style="color: var(--info);">2 Days</span>
+              </div>
+              <div class="stat-box">
+                <span class="title">Absent / Unpaid</span>
+                <span class="num" style="color: var(--danger);">5 Days</span>
+              </div>
+            </div>
+
+            <div class="panel" style="background: #fff7f2; border-color: #ffd8bf;">
+              <h3 style="color: var(--primary-dark);"><i class="fa-solid fa-lightbulb"></i> How It Works</h3>
+              <p style="font-size: 0.85rem; line-height: 1.5; color: #7c3a1d;">
+                Every time Ramesh marks attendance at the site entrance, the app logs a full day credit. Supervisors verify the output at end of shift, making the payout 100% transparent.
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- OTHER VIEWS (Dashboard, Today's Work, Projects, etc.) -->
+      <section id="today-work" class="view-section">
+        <div class="panel"><h2>🔨 Today's Work View</h2></div>
+      </section>
+      <section id="projects" class="view-section">
+        <div class="panel"><h2>🏗️ Projects History View</h2></div>
+      </section>
+      <section id="dashboard" class="view-section"><div class="panel"><h2>🏠 Dashboard View</h2></div></section>
+      <section id="attendance" class="view-section"><div class="panel"><h2>📅 Attendance View</h2></div></section>
+      <section id="history" class="view-section"><div class="panel"><h2>🧾 Payment History View</h2></div></section>
+
+    </main>
+  </div>
+
+  <script>
+    // SALARY DATA PER MONTH
+    const salaryDataMap = {
+      jul2026: {
+        dailyWage: 700,
+        workingDays: 24,
+        bonus: 500,
+        deduction: 300,
+        paidLeaves: 2,
+        absentDays: 5
+      },
+      jun2026: {
+        dailyWage: 700,
+        workingDays: 26,
+        bonus: 800,
+        deduction: 200,
+        paidLeaves: 1,
+        absentDays: 3
+      },
+      may2026: {
+        dailyWage: 680,
+        workingDays: 25,
+        bonus: 300,
+        deduction: 500,
+        paidLeaves: 2,
+        absentDays: 4
+      }
+    };
+
+    function renderSalary(monthKey) {
+      const data = salaryDataMap[monthKey] || salaryDataMap.jul2026;
+      
+      const baseSalary = data.dailyWage * data.workingDays;
+      const totalSalary = baseSalary + data.bonus - data.deduction;
+
+      document.getElementById('daily-wage-rate').innerText = `₹${data.dailyWage}`;
+      document.getElementById('working-days-count').innerText = `${data.workingDays} Days`;
+      document.getElementById('working-days-sub').innerText = `${data.workingDays} Days Verified Attendance`;
+      
+      document.getElementById('base-salary').innerText = `₹${baseSalary.toLocaleString('en-IN')}`;
+      document.getElementById('bonus-amount').innerText = `+ ₹${data.bonus.toLocaleString('en-IN')}`;
+      document.getElementById('deduction-amount').innerText = `- ₹${data.deduction.toLocaleString('en-IN')}`;
+      
+      document.getElementById('total-salary').innerText = `₹${totalSalary.toLocaleString('en-IN')}`;
+      document.getElementById('net-total').innerText = `₹${totalSalary.toLocaleString('en-IN')}`;
+    }
+
+    function changeSalaryMonth(selectedMonth) {
+      renderSalary(selectedMonth);
+    }
+
+    function downloadPayslip() {
+      alert("📥 Payslip PDF downloaded successfully for Ramesh Kumar!");
+    }
+
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // NAVIGATION
+    function switchTab(sectionId, element) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+      document.getElementById(sectionId).classList.add('active');
+      if (element) element.classList.add('active');
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT!');
+    }
+
+    function logout() {
+      if(confirm('Log out from Ramesh Kumar\'s portal?')) alert('Logged out.');
+    }
+
+    window.onload = function() {
+      renderSalary('jul2026');
+    };
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - SOS Emergency Dispatch</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --danger-dark: #b91c1c;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(220, 38, 38, 0.2);
+      color: #fca5a5;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 700;
+      animation: pulse-border 2s infinite;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    @keyframes pulse-border {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+      margin-bottom: 24px;
+    }
+
+    /* ================= SOS PANIC & DISPATCH UI ================= */
+    .sos-trigger-banner {
+      background: linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%);
+      color: white;
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(220, 38, 38, 0.3);
+      margin-bottom: 24px;
+    }
+
+    .sos-banner-info h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sos-banner-info p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .btn-panic-trigger {
+      background: #ffffff;
+      color: var(--danger);
+      border: none;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      transition: all 0.2s;
+    }
+
+    .btn-panic-trigger:hover {
+      transform: scale(1.05);
+      background: #fef2f2;
+    }
+
+    /* EMERGENCY CARD DISPATCH LAYOUT */
+    .sos-dispatch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .alert-details-card {
+      background: var(--bg-card);
+      border: 2px solid var(--danger);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.08);
+    }
+
+    .alert-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .alert-title-tag {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .payload-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .payload-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px;
+      background: var(--bg-page);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .payload-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .payload-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .payload-label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .payload-value {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* RECIPIENTS PANEL */
+    .recipients-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    .recipients-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .recipient-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .recipient-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      transition: all 0.3s ease;
+    }
+
+    .recipient-item.dispatched {
+      border-color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .recipient-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .recipient-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .dispatched .recipient-icon {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .recipient-details h5 {
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .recipient-details p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .dispatch-status-badge {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-pending { background: #fef3c7; color: var(--warning); }
+    .status-sent { background: #dcfce7; color: var(--success); }
+
+    .timer-alert-box {
+      margin-top: 20px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1e40af;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+     <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">10:35:00 AM</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- SOS EMERGENCY VIEW -->
+      <section id="sos" class="view-section active">
+        
+        <!-- TRIGGER BANNER SIMULATION -->
+        <div class="sos-trigger-banner">
+          <div class="sos-banner-info">
+            <h2><i class="fa-solid fa-person-falling-burst"></i> Emergency SOS Trigger System</h2>
+            <p>Scenario: Coworker presses the SOS button following an incident at scaffolding (Block B).</p>
+          </div>
+          <button type="button" class="btn-panic-trigger" onclick="triggerSOSSequence()">
+            <i class="fa-solid fa-bell"></i> PRESS SOS BUTTON
+          </button>
+        </div>
+
+        <div class="sos-dispatch-grid">
+          
+          <!-- EMERGENCY ALERT PAYLOAD DATA -->
+          <div class="alert-details-card">
+            <div class="alert-card-header">
+              <h3>Emergency Alert Payload</h3>
+              <span class="alert-title-tag" id="alertBadge">
+                <i class="fa-solid fa-circle-dot"></i> REAL-TIME DISPATCH
+              </span>
+            </div>
+
+            <div class="payload-list">
+              
+              <!-- Labour -->
+              <div class="payload-item">
+                <div class="payload-icon"><i class="fa-solid fa-user-injured"></i></div>
+                <div class="payload-content">
+                  <span class="payload-label">Labour</span>
+                  <span class="payload-value">Ramesh Kumar (EMP1001)</span>
+                </div>
+              </div>
+
+              <!-- Project -->
+              <div class="payload-item">
+                <div class="payload-icon"><i class="fa-solid fa-building-flag"></i></div>
+                <div class="payload-content">
+                  <span class="payload-label">Project</span>
+                  <span class="payload-value">Sunrise Residency (Block B - Scaffolding Area)</span>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <div class="payload-item">
+                <div class="payload-icon"><i class="fa-solid fa-location-crosshairs"></i></div>
+                <div class="payload-content">
+                  <span class="payload-label">Location (GPS Coordinates)</span>
+                  <span class="payload-value" id="gpsVal">26.9124° N, 75.7873° E (Pinpoint Location)</span>
+                </div>
+              </div>
+
+              <!-- Time -->
+              <div class="payload-item">
+                <div class="payload-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="payload-content">
+                  <span class="payload-label">Time</span>
+                  <span class="payload-value" id="alertTimeVal">10:35 AM</span>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="timer-alert-box">
+              <i class="fa-solid fa-bolt" style="font-size: 1.2rem;"></i>
+              <span>High-speed priority pipeline reduces emergency medical & site team response time by up to 75%.</span>
+            </div>
+          </div>
+
+          <!-- RECIPIENTS MONITORING PANEL -->
+          <div class="recipients-card">
+            <div class="recipients-title">
+              <i class="fa-solid fa-paper-plane" style="color: var(--primary);"></i> Alert Distribution List (Automated Target Routing)
+            </div>
+
+            <div class="recipient-list">
+              
+              <!-- 1. Contractor -->
+              <div class="recipient-item" id="rec-contractor">
+                <div class="recipient-info">
+                  <div class="recipient-icon"><i class="fa-solid fa-user-gear"></i></div>
+                  <div class="recipient-details">
+                    <h5>1. Contractor</h5>
+                    <p>Rajesh Constructions (Site Head)</p>
+                  </div>
+                </div>
+                <span class="dispatch-status-badge status-pending" id="st-contractor">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Ready
+                </span>
+              </div>
+
+              <!-- 2. Company -->
+              <div class="recipient-item" id="rec-company">
+                <div class="recipient-info">
+                  <div class="recipient-icon"><i class="fa-solid fa-building"></i></div>
+                  <div class="recipient-details">
+                    <h5>2. Company</h5>
+                    <p>Sunrise Developers Central Desk</p>
+                  </div>
+                </div>
+                <span class="dispatch-status-badge status-pending" id="st-company">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Ready
+                </span>
+              </div>
+
+              <!-- 3. Emergency Contact -->
+              <div class="recipient-item" id="rec-emergency">
+                <div class="recipient-info">
+                  <div class="recipient-icon"><i class="fa-solid fa-truck-medical"></i></div>
+                  <div class="recipient-details">
+                    <h5>3. Emergency Contact</h5>
+                    <p>Suresh Kumar (Brother) - +91 91234 56789</p>
+                  </div>
+                </div>
+                <span class="dispatch-status-badge status-pending" id="st-emergency">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Ready
+                </span>
+              </div>
+
+              <!-- 4. Admin -->
+              <div class="recipient-item" id="rec-admin">
+                <div class="recipient-info">
+                  <div class="recipient-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                  <div class="recipient-details">
+                    <h5>4. Admin</h5>
+                    <p>Site Safety & Portal Super Admin</p>
+                  </div>
+                </div>
+                <span class="dispatch-status-badge status-pending" id="st-admin">
+                  <i class="fa-solid fa-spinner fa-spin"></i> Ready
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function switchTab(id) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById(id);
+      if(target) target.classList.add('active');
+    }
+
+    // AUTOMATED SOS DISPATCH SIMULATION
+    function triggerSOSSequence() {
+      // Set timestamp
+      document.getElementById('alertTimeVal').textContent = '10:35 AM';
+
+      const targets = ['contractor', 'company', 'emergency', 'admin'];
+      
+      targets.forEach((target, index) => {
+        setTimeout(() => {
+          const item = document.getElementById(`rec-${target}`);
+          const badge = document.getElementById(`st-${target}`);
+
+          item.classList.add('dispatched');
+          badge.className = 'dispatch-status-badge status-sent';
+          badge.innerHTML = '<i class="fa-solid fa-check-double"></i> Alert Sent';
+        }, (index + 1) * 400);
+      });
+    }
+
+    function logout() {
+      if(confirm('Log out from Ramesh Kumar\'s portal?')) alert('Logged out.');
+    }
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

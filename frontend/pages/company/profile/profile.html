@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Company Profile - Editable</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= PROFILE COMPONENTS ================= */
+    .company-header-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .company-logo {
+      width: 90px;
+      height: 90px;
+      border-radius: 12px;
+      background: var(--bg-sidebar);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      flex-shrink: 0;
+    }
+
+    .company-main-info {
+      flex: 1;
+    }
+
+    .company-tags {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .tag-badge {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ================= EDITABLE INPUTS STYLING ================= */
+    .editable-input {
+      background: transparent;
+      border: 1px solid transparent;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      padding: 4px 0;
+      width: 100%;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+    
+    textarea.editable-input {
+      resize: none;
+      font-family: inherit;
+    }
+
+    /* Header Specific Styling */
+    #header-company-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    
+    #header-description {
+      color: var(--text-light);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    /* When Edit Mode is Active */
+    .editable-input.edit-mode {
+      border: 1px solid var(--primary);
+      background: var(--bg-page);
+      padding: 6px 8px;
+      font-weight: 500;
+      box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.1);
+    }
+    
+    /* Locked input (ID) */
+    .editable-input.locked.edit-mode {
+      border: 1px solid var(--border-color);
+      background: #f1f5f9;
+      color: var(--text-light);
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* ================= BUTTONS ================= */
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+    
+    .btn-success {
+      background: var(--success);
+    }
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: #fff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Docs & Settings */
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: var(--bg-page);
+    }
+    .doc-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .doc-icon {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .toggle-setting {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .toggle-setting:last-child {
+      border-bottom: none;
+    }
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+       <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:--</span>
+        <span class="clock-date" id="live-date">-- --- ----</span>
+      </div>
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Company Header Card -->
+      <div class="company-header-card">
+        <div class="company-logo">
+          <i class="fa-solid fa-helmet-safety"></i>
+        </div>
+        <div class="company-main-info">
+          <input type="text" class="editable-input" id="header-company-name" readonly />
+          <textarea class="editable-input" id="header-description" readonly rows="2"></textarea>
+          
+          <div class="company-tags">
+            <span class="tag-badge" id="tag-industry"></span>
+            <span class="tag-badge" id="tag-type"></span>
+            <span class="tag-badge" id="tag-established"></span>
+            <span class="tag-badge" id="tag-strength"></span>
+          </div>
+        </div>
+        <button id="edit-btn" class="btn-primary" onclick="toggleEditMode()">
+          <i class="fa-solid fa-pen-to-square"></i> Edit Profile
+        </button>
+      </div>
+
+      <div class="profile-grid">
+        <!-- Left Panel: Profile & Legal Details -->
+        <div>
+          <!-- Company Details Card -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 8px;"></i> Organization Information</span>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="info-label">Owner / Founder</span>
+                <input type="text" class="editable-input" id="val-owner" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Official Email</span>
+                <input type="email" class="editable-input" id="val-email" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Phone Number</span>
+                <input type="text" class="editable-input" id="val-phone" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Alternate Phone</span>
+                <input type="text" class="editable-input" id="val-alt-phone" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Website</span>
+                <input type="text" class="editable-input" id="val-website" readonly style="color: var(--info);" />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Registered Address</span>
+                <textarea class="editable-input" id="val-address" readonly rows="3"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legal & Tax Registrations -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-scale-balanced" style="color: var(--primary); margin-right: 8px;"></i> Legal & Tax Identifiers</span>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="info-label">Registration Number</span>
+                <input type="text" class="editable-input" id="val-reg-num" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">GST Identification Number</span>
+                <input type="text" class="editable-input" id="val-gst-num" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">PAN Number</span>
+                <input type="text" class="editable-input" id="val-pan-num" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Company ID (Non-editable)</span>
+                <input type="text" class="editable-input locked" id="val-company-id" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Banking Information -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-building-columns" style="color: var(--primary); margin-right: 8px;"></i> Banking Details</span>
+            </div>
+            <div class="info-list">
+              <div class="info-item">
+                <span class="info-label">Account Holder</span>
+                <input type="text" class="editable-input" id="bank-holder" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Bank Name</span>
+                <input type="text" class="editable-input" id="bank-name" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">Account Number</span>
+                <input type="text" class="editable-input" id="bank-acc" readonly />
+              </div>
+              <div class="info-item">
+                <span class="info-label">IFSC Code & Branch</span>
+                <input type="text" class="editable-input" id="bank-ifsc" readonly />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Panel: Key Contact, Documents & Settings -->
+        <div>
+          <!-- Key Contact Person -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-user-shield" style="color: var(--primary); margin-right: 8px;"></i> Managing Officer</span>
+            </div>
+            <div style="display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px;">
+              <div style="width: 50px; height: 50px; border-radius: 50%; background: #e0f2fe; color: var(--info); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; flex-shrink: 0;">RS</div>
+              <div style="width: 100%;">
+                <input type="text" class="editable-input" id="contact-name" readonly style="font-size: 1rem; margin-bottom: 2px;" />
+                <input type="text" class="editable-input" id="contact-designation" readonly style="font-size: 0.82rem; color: var(--text-light); font-weight: 500;" />
+              </div>
+            </div>
+            <div style="font-size: 0.88rem; display: flex; flex-direction: column; gap: 8px;">
+              <div style="display: flex; align-items: center;">
+                <i class="fa-solid fa-phone" style="width: 20px; color: var(--text-light);"></i> 
+                <input type="text" class="editable-input" id="contact-mobile" readonly />
+              </div>
+              <div style="display: flex; align-items: center;">
+                <i class="fa-solid fa-envelope" style="width: 20px; color: var(--text-light);"></i> 
+                <input type="email" class="editable-input" id="contact-email" readonly />
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Attachments -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-folder-closed" style="color: var(--primary); margin-right: 8px;"></i> Verification Documents</span>
+            </div>
+            <div id="documents-container">
+              <!-- Handled in JS -->
+            </div>
+          </div>
+
+          <!-- Quick Portal Configuration -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-sliders" style="color: var(--primary); margin-right: 8px;"></i> Regional & Security Rules</span>
+            </div>
+            <div class="toggle-setting">
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 600;">Timezone & Currency</div>
+                <div style="font-size: 0.78rem; color: var(--text-light);" id="config-timezone">Asia/Kolkata (INR)</div>
+              </div>
+              <span class="badge-status badge-success">Active</span>
+            </div>
+            <div class="toggle-setting">
+              <div>
+                <div style="font-size: 0.88rem; font-weight: 600;">Two-Factor Auth</div>
+                <div style="font-size: 0.78rem; color: var(--text-light);" id="config-2fa">Disabled</div>
+              </div>
+              <span class="badge-status badge-warning" id="badge-2fa">Disabled</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Integration & Edit Script -->
+  <script>
+    // Embedded API Profile Dataset
+    let profileData = {
+      "companyProfile": {
+        "companyId": "CMP001",
+        "companyName": "ABC Construction Pvt Ltd",
+        "ownerName": "Rahul Sharma",
+        "email": "abcconstruction@gmail.com",
+        "phone": "+91-9876543210",
+        "alternatePhone": "+91-9123456789",
+        "website": "https://www.abcconstruction.com",
+        "industry": "Construction",
+        "companyType": "Private Limited",
+        "registrationNumber": "REG202600123",
+        "gstNumber": "23ABCDE1234F1Z5",
+        "panNumber": "ABCDE1234F",
+        "establishedYear": 2018,
+        "employeeStrength": 320,
+        "description": "ABC Construction Pvt Ltd specializes in road, bridge and commercial building construction projects.",
+        "address": {
+          "addressLine1": "Industrial Area",
+          "addressLine2": "Near Bus Stand",
+          "city": "Satna",
+          "state": "Madhya Pradesh",
+          "country": "India",
+          "pincode": "485001"
+        }
+      },
+      "contactPerson": {
+        "name": "Rahul Sharma",
+        "designation": "Managing Director",
+        "mobile": "9876543210",
+        "email": "rahul@abcconstruction.com"
+      },
+      "bankDetails": {
+        "accountHolderName": "ABC Construction Pvt Ltd",
+        "bankName": "State Bank of India",
+        "accountNumber": "XXXXXXXX1234",
+        "ifscCode": "SBIN0001234",
+        "branch": "Satna"
+      },
+      "documents": {
+        "gstCertificate": "gst.pdf",
+        "panCard": "pan.pdf",
+        "registrationCertificate": "company-registration.pdf"
+      }
+    };
+
+    let isEditing = false;
+
+    // Populate UI Fields on Load
+    function initProfile() {
+      const comp = profileData.companyProfile;
+      const addr = comp.address;
+
+      // Header Area
+      document.getElementById('header-company-name').value = comp.companyName;
+      document.getElementById('header-description').value = comp.description;
+      
+      document.getElementById('tag-industry').innerHTML = `<i class="fa-solid fa-industry"></i> ${comp.industry}`;
+      document.getElementById('tag-type').innerHTML = `<i class="fa-solid fa-file-contract"></i> ${comp.companyType}`;
+      document.getElementById('tag-established').innerHTML = `<i class="fa-solid fa-calendar"></i> Est. ${comp.establishedYear}`;
+      document.getElementById('tag-strength').innerHTML = `<i class="fa-solid fa-users"></i> ${comp.employeeStrength} Emp`;
+
+      // Main Info
+      document.getElementById('val-owner').value = comp.ownerName;
+      document.getElementById('val-email').value = comp.email;
+      document.getElementById('val-phone').value = comp.phone;
+      document.getElementById('val-alt-phone').value = comp.alternatePhone;
+      document.getElementById('val-website').value = comp.website;
+      document.getElementById('val-address').value = `${addr.addressLine1}, ${addr.addressLine2}, \n${addr.city}, ${addr.state}, ${addr.country} - ${addr.pincode}`;
+
+      // Legal Details
+      document.getElementById('val-reg-num').value = comp.registrationNumber;
+      document.getElementById('val-gst-num').value = comp.gstNumber;
+      document.getElementById('val-pan-num').value = comp.panNumber;
+      document.getElementById('val-company-id').value = comp.companyId;
+
+      // Bank Details
+      const bank = profileData.bankDetails;
+      document.getElementById('bank-holder').value = bank.accountHolderName;
+      document.getElementById('bank-name').value = bank.bankName;
+      document.getElementById('bank-acc').value = bank.accountNumber;
+      document.getElementById('bank-ifsc').value = `${bank.ifscCode} (${bank.branch})`;
+
+      // Contact Person
+      const contact = profileData.contactPerson;
+      document.getElementById('contact-name').value = contact.name;
+      document.getElementById('contact-designation').value = contact.designation;
+      document.getElementById('contact-mobile').value = contact.mobile;
+      document.getElementById('contact-email').value = contact.email;
+
+      renderDocuments(profileData.documents);
+    }
+
+    // Toggle Edit and Save logic
+    function toggleEditMode() {
+      const editBtn = document.getElementById('edit-btn');
+      const inputs = document.querySelectorAll('.editable-input');
+
+      if (!isEditing) {
+        // Switch to Edit Mode
+        inputs.forEach(input => {
+          if(!input.classList.contains('locked')) {
+            input.removeAttribute('readonly');
+          }
+          input.classList.add('edit-mode');
+        });
+        
+        editBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+        editBtn.classList.remove('btn-primary');
+        editBtn.classList.add('btn-success');
+        isEditing = true;
+      } else {
+        // Save & Switch to View Mode
+        inputs.forEach(input => {
+          input.setAttribute('readonly', true);
+          input.classList.remove('edit-mode');
+        });
+        
+        editBtn.innerHTML = '<i class="fa-solid fa-pen-to-square"></i> Edit Profile';
+        editBtn.classList.remove('btn-success');
+        editBtn.classList.add('btn-primary');
+        isEditing = false;
+
+        // Visual Feedback
+        alert("Profile Data Updated Successfully!");
+        // Note: In a real app, you would gather values here and send via API to your server.
+      }
+    }
+
+    function renderDocuments(docs) {
+      const docContainer = document.getElementById('documents-container');
+      docContainer.innerHTML = `
+        <div class="doc-item">
+          <div class="doc-info">
+            <i class="fa-solid fa-file-pdf doc-icon"></i>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;">GST Certificate</div>
+              <div style="font-size: 0.75rem; color: var(--text-light);">${docs.gstCertificate}</div>
+            </div>
+          </div>
+          <button class="btn-outline"><i class="fa-solid fa-download"></i></button>
+        </div>
+        <div class="doc-item">
+          <div class="doc-info">
+            <i class="fa-solid fa-file-pdf doc-icon"></i>
+            <div>
+              <div style="font-size: 0.88rem; font-weight: 700;">PAN Document</div>
+              <div style="font-size: 0.75rem; color: var(--text-light);">${docs.panCard}</div>
+            </div>
+          </div>
+          <button class="btn-outline"><i class="fa-solid fa-download"></i></button>
+        </div>
+      `;
+    }
+
+    // Live Clock Function
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initProfile;
+  </script>
+</body>
+</html>

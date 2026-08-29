@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Labour Portal - Notifications</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #e74c3c;
+      --success: #2ecc71;
+      --warning: #f1c40f;
+      --info: #3498db;
+      --purple: #9b59b6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f4f7f6;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(231, 76, 60, 0.15);
+      color: #ff6b6b;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f8fafc;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    /* ================= NOTIFICATIONS STYLES ================= */
+    .notif-header-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .notif-tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .mark-read-btn {
+      background: none;
+      border: none;
+      color: var(--info);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mark-read-btn:hover {
+      text-decoration: underline;
+    }
+
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .notif-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .notif-card.unread {
+      background: #fffcf8;
+      border-left: 4px solid var(--primary);
+    }
+
+    .notif-card:hover {
+      box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+      transform: translateY(-1px);
+    }
+
+    .notif-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .icon-salary { background: #e8f8f0; color: var(--success); }
+    .icon-holiday { background: #fef3c7; color: #d97706; }
+    .icon-project { background: #e0f2fe; color: var(--info); }
+    .icon-safety { background: #fee2e2; color: var(--danger); }
+    .icon-leave { background: #f3e8ff; color: var(--purple); }
+    .icon-attendance { background: #f1f5f9; color: var(--text-main); }
+
+    .notif-content {
+      flex: 1;
+    }
+
+    .notif-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .notif-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .notif-time {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .notif-body {
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.4;
+    }
+
+    .notif-badge {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-light);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-helmet-safety"></i>
+      <h2>Labour Portal</h2>
+    </div>
+    
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" onclick="goToSalary()"><i class="fa-solid fa-sack-dollar"></i> 💰 Salary</a></li>
+      <li><a class="menu-item" onclick="goToPaymentHistory()"><i class="fa-solid fa-receipt"></i> 🧾 Payment History</a></li>
+      <li><a class="menu-item" onclick="goToLeaveRequest()"><i class="fa-solid fa-pen-to-square"></i> 📝 Leave Request</a></li>
+      <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
+      <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar">R</div>
+        <div>
+          <h4>Ramesh Kumar</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Mason (EMP1001)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- NOTIFICATIONS VIEW -->
+      <section id="notifications" class="view-section active">
+        
+        <div class="panel">
+          <div class="notif-header-panel">
+            <div class="notif-tabs">
+              <button class="tab-btn active" onclick="filterNotifs('all')">All Updates</button>
+              <button class="tab-btn" onclick="filterNotifs('unread')">Unread (2)</button>
+              <button class="tab-btn" onclick="filterNotifs('urgent')">Urgent & Safety</button>
+            </div>
+            <button class="mark-read-btn" onclick="markAllRead()">
+              <i class="fa-solid fa-check-double"></i> Mark all as read
+            </button>
+          </div>
+
+          <div class="notif-list" id="notifContainer">
+            
+            <!-- 1. Salary Credited -->
+            <div class="notif-card unread" data-category="finance">
+              <div class="notif-icon icon-salary">
+                <i class="fa-solid fa-sack-dollar"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    <span class="unread-dot"></span> Salary Credited
+                  </div>
+                  <span class="notif-time">10 mins ago</span>
+                </div>
+                <div class="notif-body">
+                  Your weekly payout of <strong>₹5,950</strong> has been successfully credited via Direct Bank Transfer to State Bank of India account ending in 4321.
+                </div>
+                <span class="notif-badge" style="background: #e8f8f0; color: var(--success);">Payroll • Transaction Ref #TXN88231</span>
+              </div>
+            </div>
+
+            <!-- 2. Attendance Updated -->
+            <div class="notif-card unread" data-category="attendance">
+              <div class="notif-icon icon-attendance">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    <span class="unread-dot"></span> Attendance Updated
+                  </div>
+                  <span class="notif-time">Today, 08:05 AM</span>
+                </div>
+                <div class="notif-body">
+                  Face recognition punch-in confirmed at <strong>Sunrise Residency Site (Block B)</strong>. Shift status: Present.
+                </div>
+                <span class="notif-badge">Site Punch Log</span>
+              </div>
+            </div>
+
+            <!-- 3. Safety Meeting -->
+            <div class="notif-card" data-category="urgent">
+              <div class="notif-icon icon-safety">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    Mandatory Safety Briefing
+                  </div>
+                  <span class="notif-time">Yesterday, 05:00 PM</span>
+                </div>
+                <div class="notif-body">
+                  All workers must attend the <strong>Toolbox Safety Meeting</strong> tomorrow at 08:30 AM at the main gate. Helmet & safety harness inspections will be conducted.
+                </div>
+                <span class="notif-badge" style="background: #fee2e2; color: var(--danger);">High Priority</span>
+              </div>
+            </div>
+
+            <!-- 4. Leave Approved -->
+            <div class="notif-card" data-category="leave">
+              <div class="notif-icon icon-leave">
+                <i class="fa-solid fa-calendar-circle-check"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    Leave Request Approved
+                  </div>
+                  <span class="notif-time">28 Jul 2026</span>
+                </div>
+                <div class="notif-body">
+                  Your personal leave application for <strong>05 August 2026</strong> has been reviewed and approved by Supervisor Suresh Sharma.
+                </div>
+                <span class="notif-badge" style="background: #f3e8ff; color: var(--purple);">HR & Leave</span>
+              </div>
+            </div>
+
+            <!-- 5. Tomorrow Holiday -->
+            <div class="notif-card" data-category="general">
+              <div class="notif-icon icon-holiday">
+                <i class="fa-solid fa-mug-hot"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    Tomorrow Declared Holiday
+                  </div>
+                  <span class="notif-time">26 Jul 2026</span>
+                </div>
+                <div class="notif-body">
+                  Site operations will remain closed tomorrow due to scheduled power grid maintenance. Work will resume as normal the day after.
+                </div>
+                <span class="notif-badge" style="background: #fef3c7; color: #d97706;">Notice Board</span>
+              </div>
+            </div>
+
+            <!-- 6. New Project Assigned -->
+            <div class="notif-card" data-category="general">
+              <div class="notif-icon icon-project">
+                <i class="fa-solid fa-building-flag"></i>
+              </div>
+              <div class="notif-content">
+                <div class="notif-title-row">
+                  <div class="notif-title">
+                    New Project Assigned
+                  </div>
+                  <span class="notif-time">20 Jul 2026</span>
+                </div>
+                <div class="notif-body">
+                  You have been allocated as Lead Mason for <strong>Sunrise Residency (Block B Construction)</strong> under Main Contractor ABC Builders.
+                </div>
+                <span class="notif-badge" style="background: #e0f2fe; color: var(--info);">Assignment</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </section>
+
+      <!-- OTHER VIEWS PLACEHOLDERS -->
+      <section id="dashboard" class="view-section"><div class="panel"><h2>🏠 Dashboard View</h2></div></section>
+      <section id="attendance" class="view-section"><div class="panel"><h2>📅 Attendance View</h2></div></section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // NAVIGATION
+    function switchTab(sectionId, element) {
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+
+      const target = document.getElementById(sectionId);
+      if(target) target.classList.add('active');
+      if (element) element.classList.add('active');
+    }
+
+    // NOTIFICATION FILTERING
+    function filterNotifs(type) {
+      const cards = document.querySelectorAll('.notif-card');
+      const tabs = document.querySelectorAll('.tab-btn');
+      
+      tabs.forEach(t => t.classList.remove('active'));
+      event.target.classList.add('active');
+
+      cards.forEach(card => {
+        if (type === 'all') {
+          card.style.display = 'flex';
+        } else if (type === 'unread') {
+          card.style.display = card.classList.contains('unread') ? 'flex' : 'none';
+        } else if (type === 'urgent') {
+          card.style.display = (card.dataset.category === 'urgent') ? 'flex' : 'none';
+        }
+      });
+    }
+
+    // MARK ALL READ
+    function markAllRead() {
+      const unreadCards = document.querySelectorAll('.notif-card.unread');
+      unreadCards.forEach(card => {
+        card.classList.remove('unread');
+        const dot = card.querySelector('.unread-dot');
+        if (dot) dot.remove();
+      });
+      alert('All notifications marked as read.');
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY SOS SENT!');
+    }
+
+    function logout() {
+      if(confirm('Log out from Ramesh Kumar\'s portal?')) alert('Logged out.');
+    }
+
+    // NAVIGATION FUNCTIONS
+    function goToDashboard() {
+    window.location.href = "../dashboard/dashboard.html";
+}
+    function goToAttendance() {
+    window.location.href = "../attendance/attendance.html";
+}
+    function goToLeaveRequest() {
+    window.location.href = "../leave-request/leave-req.html";
+}
+    function goToTaskHistory() {
+    window.location.href = "../task-history/history.html";
+}
+    function goToDocuments() {
+    window.location.href = "../documents/document.html";
+}
+    function goToNotifications() {
+    window.location.href = "../notifications/notification.html";
+}
+    function goToProfile() {
+    window.location.href = "../profile/profile.html";
+}
+    function goToSettings() {
+    window.location.href = "../settings/setting.html";
+}
+    function goToHelp() {
+    window.location.href = "../help-support/support.html";
+}
+    function goToDashboard(){
+      window.location.href = "../dashboard/dashboard.html";
+    }
+    function goToTodaysWork(){
+      window.location.href = "../todays-work/today.html";
+    }
+    function goToProjects(){
+      window.location.href = "../my-projects/my-project.html";
+    }
+    function goToSalary(){
+      window.location.href = "../salary/salary.html";
+    }
+    function goToPaymentHistory(){
+      window.location.href = "../payment-history/payment.html";
+    }
+    function goToLogout(){
+      window.location.href = "../logout/log-out.html";
+    }
+    function triggerSOS(){
+      window.location.href = "../sos-emergency/sos.html";
+
+    }
+  </script>
+</body>
+</html>

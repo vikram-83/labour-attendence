@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Wage Attendance System</title>
+  <style>
+    :root {
+      --primary: #2a5298;
+      --primary-dark: #1e3c72;
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --hover-bg: #f8fafc;
+      --active-bg: #eff6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    /* Main Container - Responsive Layout */
+    .app-card {
+      background: var(--card-bg);
+      width: 100%;
+      max-width: 900px;
+      border-radius: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    /* Desktop Grid Split */
+    @media (min-width: 768px) {
+      .app-card {
+        flex-direction: row;
+        min-height: 550px;
+      }
+    }
+
+    /* Left Sidebar / Hero Banner */
+    .hero-section {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: white;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-section {
+        width: 42%;
+        text-align: left;
+        padding: 40px 32px;
+      }
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .hero-top {
+        align-items: flex-start;
+      }
+    }
+
+    .logo-box {
+      width: 64px;
+      height: 64px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero-section h1 {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-section p {
+      font-size: 14px;
+      opacity: 0.85;
+      line-height: 1.4;
+    }
+
+    .illustration {
+      font-size: 48px;
+      margin: 24px 0;
+      text-align: center;
+    }
+
+    /* Features List */
+    .features-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .feature-chip {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Right Main Content Panel */
+    .content-section {
+      padding: 32px 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 768px) {
+      .content-section {
+        padding: 40px;
+      }
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+
+    /* Role Cards Grid */
+    .role-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .role-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease-in-out;
+      user-select: none;
+    }
+
+    .role-card:hover {
+      border-color: var(--primary);
+      background-color: var(--hover-bg);
+      transform: translateY(-1px);
+    }
+
+    .role-card.selected {
+      border-color: var(--primary);
+      background-color: var(--active-bg);
+      box-shadow: 0 4px 12px rgba(42, 82, 152, 0.1);
+    }
+
+    .role-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .role-icon {
+      font-size: 22px;
+    }
+
+    .role-details h2 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .role-details p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .arrow {
+      font-size: 20px;
+      color: #94a3b8;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .role-card.selected .arrow {
+      color: var(--primary);
+      transform: translateX(4px);
+    }
+
+    /* Actions Bottom Area */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .btn-continue {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-continue:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-continue:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+    }
+
+    .login-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .lang-switcher span {
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .lang-switcher span.active {
+      color: var(--primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    
+    <!-- Left Panel: Branding & Features -->
+    <div class="hero-section">
+      <div class="hero-top">
+        <div class="logo-box">LOGO</div>
+        <h1 id="appTitle">DAILY WAGE ATTENDANCE SYSTEM</h1>
+        <p id="appSubtitle">Smart Attendance & Salary Management</p>
+      </div>
+
+      <div class="illustration">👷‍♂️ 🏗️ 🚚</div>
+
+      <div class="features-list">
+        <div class="feature-chip">✔ QR Attendance</div>
+        <div class="feature-chip">✔ Salary Tracking</div>
+        <div class="feature-chip">✔ GPS Tracking</div>
+        <div class="feature-chip">✔ Online Payment</div>
+      </div>
+    </div>
+
+    <!-- Right Panel: Role Selection -->
+    <div class="content-section">
+      <div>
+        <div class="section-title" id="chooseTitle">Choose Your Role</div>
+
+        <div class="role-grid">
+          <div class="role-card" onclick="selectRole(this, 'Labour')">
+            <div class="role-left">
+              <span class="role-icon">👷</span>
+              <div class="role-details">
+                <h2 class="role-labour-title">Labour</h2>
+                <p class="role-labour-desc">Find Work & Mark Attendance</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'Contractor')">
+            <div class="role-left">
+              <span class="role-icon">🏗️</span>
+              <div class="role-details">
+                <h2 class="role-contractor-title">Contractor</h2>
+                <p class="role-contractor-desc">Manage Workers & Payments</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'Vendor')">
+            <div class="role-left">
+              <span class="role-icon">🚚</span>
+              <div class="role-details">
+                <h2 class="role-vendor-title">Vendor</h2>
+                <p class="role-vendor-desc">Supply Materials</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'Company')">
+            <div class="role-left">
+              <span class="role-icon">🏢</span>
+              <div class="role-details">
+                <h2 class="role-company-title">Company</h2>
+                <p class="role-company-desc">Manage Projects</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="action-group">
+        <button id="continueBtn" class="btn-continue" disabled onclick="handleContinue()">
+          <span id="btnText">Continue</span> →
+        </button>
+
+        <div class="footer-links">
+          <div class="login-link">
+            <span id="hasAccountText">Already have account?</span> 
+            <a href="#" id="loginLinkText">Login</a>
+          </div>
+
+          <div class="lang-switcher">
+            <span id="langEn" class="active" onclick="setLanguage('en')">English</span> | 
+            <span id="langHi" onclick="setLanguage('hi')">हिन्दी</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let selectedRole = null;
+
+    // Translations Object
+    const i18n = {
+      en: {
+        appTitle: "DAILY WAGE ATTENDANCE SYSTEM",
+        appSubtitle: "Smart Attendance & Salary Management",
+        chooseTitle: "Choose Your Role",
+        labourTitle: "Labour",
+        labourDesc: "Find Work & Mark Attendance",
+        contractorTitle: "Contractor",
+        contractorDesc: "Manage Workers & Payments",
+        vendorTitle: "Vendor",
+        vendorDesc: "Supply Materials",
+        companyTitle: "Company",
+        companyDesc: "Manage Projects",
+        continueBtn: "Continue",
+        hasAccount: "Already have account?",
+        login: "Login"
+      },
+      hi: {
+        appTitle: "दैनिक वेतन उपस्थिति प्रणाली",
+        appSubtitle: "स्मार्ट उपस्थिति और वेतन प्रबंधन",
+        chooseTitle: "अपनी भूमिका चुनें",
+        labourTitle: "मजदूर (Labour)",
+        labourDesc: "काम खोजें और उपस्थिति दर्ज करें",
+        contractorTitle: "ठेकेदार (Contractor)",
+        contractorDesc: "कर्मचारियों और भुगतानों का प्रबंधन करें",
+        vendorTitle: "विक्रेता (Vendor)",
+        vendorDesc: "सामग्री की आपूर्ति करें",
+        companyTitle: "कंपनी (Company)",
+        companyDesc: "परियोजनाओं का प्रबंधन करें",
+        continueBtn: "आगे बढ़ें",
+        hasAccount: "क्या आपके पास पहले से खाता है?",
+        login: "लॉगिन करें"
+      }
+    };
+
+    function selectRole(element, role) {
+      document.querySelectorAll('.role-card').forEach(card => card.classList.remove('selected'));
+      element.classList.add('selected');
+      selectedRole = role;
+
+      const btn = document.getElementById('continueBtn');
+      btn.disabled = false;
+    }
+
+    function handleContinue() {
+      if (selectedRole) {
+        alert(`Role selected: ${selectedRole}`);
+      }
+    }
+
+    function setLanguage(lang) {
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.getElementById('langHi').classList.toggle('active', lang === 'hi');
+
+      const data = i18n[lang];
+      document.getElementById('appTitle').innerText = data.appTitle;
+      document.getElementById('appSubtitle').innerText = data.appSubtitle;
+      document.getElementById('chooseTitle').innerText = data.chooseTitle;
+      
+      document.querySelector('.role-labour-title').innerText = data.labourTitle;
+      document.querySelector('.role-labour-desc').innerText = data.labourDesc;
+
+      document.querySelector('.role-contractor-title').innerText = data.contractorTitle;
+      document.querySelector('.role-contractor-desc').innerText = data.contractorDesc;
+
+      document.querySelector('.role-vendor-title').innerText = data.vendorTitle;
+      document.querySelector('.role-vendor-desc').innerText = data.vendorDesc;
+
+      document.querySelector('.role-company-title').innerText = data.companyTitle;
+      document.querySelector('.role-company-desc').innerText = data.companyDesc;
+
+      document.getElementById('btnText').innerText = data.continueBtn;
+      document.getElementById('hasAccountText').innerText = data.hasAccount;
+      document.getElementById('loginLinkText').innerText = data.login;
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Dashboard</title>
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { display: flex; min-height: 100vh; background: #f4f7fb; color: #1e293b; }
+    .sidebar { width: 250px; background: #0f172a; color: #f8fafc; padding: 20px 0; }
+    .sidebar h2 { padding: 0 20px 20px; font-size: 20px; }
+    .sidebar ul { list-style: none; }
+    .sidebar li { padding: 12px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: #cbd5e1; }
+    .sidebar li:hover, .sidebar li.active { background: #1e293b; color: #38bdf8; }
+    .main { flex: 1; padding: 24px; }
+    .topbar { background: white; padding: 16px 20px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
+    .card h3 { font-size: 16px; margin-bottom: 8px; }
+    .card p { color: #64748b; }
+    @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Vendor Panel</h2>
+    <ul>
+      <li class="active"><span class="material-icons">dashboard</span> Dashboard</li>
+      <li><span class="material-icons">business</span> My Business</li>
+      <li><span class="material-icons">inventory_2</span> Products</li>
+      <li><span class="material-icons">shopping_cart</span> Orders</li>
+      <li><span class="material-icons">local_shipping</span> Deliveries</li>
+      <li><span class="material-icons">receipt_long</span> Invoices</li>
+      <li><span class="material-icons">payments</span> Payments</li>
+      <li><span class="material-icons">bar_chart</span> Reports</li>
+      <li><span class="material-icons">notifications</span> Notifications</li>
+      <li><span class="material-icons">person</span> Profile</li>
+      <li><span class="material-icons">settings</span> Settings</li>
+      <li><span class="material-icons">logout</span> Logout</li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Vendor Dashboard</h1>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <h3>Orders</h3>
+        <p>Track and manage incoming orders.</p>
+      </div>
+      <div class="card">
+        <h3>Products</h3>
+        <p>Manage your inventory and stock.</p>
+      </div>
+      <div class="card">
+        <h3>Payments</h3>
+        <p>Monitor invoices and settlement.</p>
+      </div>
+      <div class="card">
+        <h3>Deliveries</h3>
+        <p>Track shipment and dispatch status.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

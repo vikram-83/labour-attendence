@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reports - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= REPORTS COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-page);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    .recent-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .recent-item:last-child {
+      border-bottom: none;
+    }
+
+    .format-pill {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: bold;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+       <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">03:15:00 PM</span>
+        <span class="clock-date" id="live-date">Thursday, Aug 6, 2026</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Reports & Documentation</h1>
+          <p>Export operational data, worker logs, payroll breakdowns, and project analytics.</p>
+        </div>
+        <button class="btn-primary" onclick="alert('Generating new report payload...')">
+          <i class="fa-solid fa-arrows-rotate"></i> Refresh Reports
+        </button>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Reports Available</div>
+          <div class="value" id="stat-total">7</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Generated Today</div>
+          <div class="value" style="color: var(--success);" id="stat-today">5</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Last Generation Time</div>
+          <div class="value" style="font-size: 1.1rem;" id="stat-last-time">03:15 PM</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Labour Logs</div>
+          <div class="value" style="color: var(--info);" id="stat-labour-reports">320</div>
+        </div>
+      </div>
+
+      <!-- Main Layout Grid -->
+      <div class="dashboard-grid">
+        <!-- Left Panel: Available Reports -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-folder-open" style="color: var(--primary); margin-right: 8px;"></i> Available System Reports</span>
+          </div>
+
+          <!-- Dynamic Filters -->
+          <div class="filter-bar">
+            <select class="form-control" id="filter-category" onchange="filterReports()">
+              <option value="All">All Categories</option>
+              <option value="Attendance">Attendance</option>
+              <option value="Payroll">Payroll</option>
+              <option value="Contractor">Contractor</option>
+              <option value="Labour">Labour</option>
+              <option value="Project">Project</option>
+              <option value="Monthly">Monthly</option>
+              <option value="Yearly">Yearly</option>
+            </select>
+            <select class="form-control" id="filter-project">
+              <option>All Projects</option>
+            </select>
+            <input type="date" class="form-control" value="2026-08-01" />
+            <input type="date" class="form-control" value="2026-08-31" />
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Report Name</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Export Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reports-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Right Panel: Statistics & Recent Export Activity -->
+        <div>
+          <!-- Export Statistics Summary -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i> Generated Statistics</span>
+            </div>
+            <table class="data-table">
+              <tbody id="stats-table-body">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Recent Activity Log -->
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-clock-rotate-left" style="color: var(--primary); margin-right: 8px;"></i> Recent Exports</span>
+            </div>
+            <div id="recent-reports-container">
+              <!-- Dynamically populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Integration Script -->
+  <script>
+    // Embedded API Response JSON
+    const reportData = {
+      "success": true,
+      "message": "Reports data fetched successfully",
+      "reportDashboard": {
+        "totalReports": 7,
+        "generatedToday": 5,
+        "lastGenerated": "2026-08-06 03:15 PM",
+        "availableFormats": ["PDF", "Excel", "CSV"]
+      },
+      "reports": [
+        {
+          "reportId": "RPT001",
+          "reportName": "Attendance Report",
+          "category": "Attendance",
+          "description": "Daily and monthly labour attendance report.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT002",
+          "reportName": "Payroll Report",
+          "category": "Payroll",
+          "description": "Salary, overtime, bonus and deduction report.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT003",
+          "reportName": "Contractor Report",
+          "category": "Contractor",
+          "description": "Contractor details, assigned projects and payment summary.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT004",
+          "reportName": "Labour Report",
+          "category": "Labour",
+          "description": "Complete labour profile, attendance and salary details.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT005",
+          "reportName": "Project Report",
+          "category": "Project",
+          "description": "Project progress, budget, workers and completion status.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT006",
+          "reportName": "Monthly Report",
+          "category": "Monthly",
+          "description": "Monthly attendance, payroll and project summary.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        },
+        {
+          "reportId": "RPT007",
+          "reportName": "Yearly Report",
+          "category": "Yearly",
+          "description": "Yearly company performance and financial report.",
+          "status": "Available",
+          "generatedDate": "2026-08-06",
+          "exportFormats": ["PDF", "Excel", "CSV"]
+        }
+      ],
+      "statistics": {
+        "attendanceReports": 120,
+        "payrollReports": 75,
+        "contractorReports": 18,
+        "labourReports": 320,
+        "projectReports": 12,
+        "monthlyReports": 12,
+        "yearlyReports": 3
+      },
+      "recentReports": [
+        {
+          "reportName": "Attendance Report",
+          "generatedBy": "Company Admin",
+          "generatedOn": "2026-08-06 09:30 AM",
+          "format": "PDF"
+        },
+        {
+          "reportName": "Payroll Report",
+          "generatedBy": "Company Admin",
+          "generatedOn": "2026-08-06 11:45 AM",
+          "format": "Excel"
+        },
+        {
+          "reportName": "Project Report",
+          "generatedBy": "Company Admin",
+          "generatedOn": "2026-08-06 02:20 PM",
+          "format": "CSV"
+        }
+      ]
+    };
+
+    // Render Dashboard Metrics
+    function initDashboard() {
+      document.getElementById('stat-total').innerText = reportData.reportDashboard.totalReports;
+      document.getElementById('stat-today').innerText = reportData.reportDashboard.generatedToday;
+      document.getElementById('stat-last-time').innerText = reportData.reportDashboard.lastGenerated.split(' ')[1] + ' ' + reportData.reportDashboard.lastGenerated.split(' ')[2];
+      document.getElementById('stat-labour-reports').innerText = reportData.statistics.labourReports;
+
+      renderReports(reportData.reports);
+      renderStatistics(reportData.statistics);
+      renderRecentReports(reportData.recentReports);
+    }
+
+    // Render Table Rows
+    function renderReports(reportsList) {
+      const tbody = document.getElementById('reports-table-body');
+      tbody.innerHTML = '';
+
+      reportsList.forEach(rpt => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <b>${rpt.reportName}</b>
+            <div style="font-size: 0.78rem; color: var(--text-light);">${rpt.description}</div>
+          </td>
+          <td><span class="status-badge badge-info">${rpt.category}</span></td>
+          <td><span class="status-badge badge-success">${rpt.status}</span></td>
+          <td>
+            <div style="display: flex; gap: 4px;">
+              ${rpt.exportFormats.map(fmt => `<button class="btn-outline" onclick="downloadReport('${rpt.reportName}', '${fmt}')">${fmt}</button>`).join('')}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Render Category Statistics Table
+    function renderStatistics(stats) {
+      const tbody = document.getElementById('stats-table-body');
+      tbody.innerHTML = `
+        <tr><td>Attendance Logs</td><td><b>${stats.attendanceReports}</b></td></tr>
+        <tr><td>Payroll Records</td><td><b>${stats.payrollReports}</b></td></tr>
+        <tr><td>Contractor Summaries</td><td><b>${stats.contractorReports}</b></td></tr>
+        <tr><td>Labour Records</td><td><b>${stats.labourReports}</b></td></tr>
+        <tr><td>Project Overviews</td><td><b>${stats.projectReports}</b></td></tr>
+      `;
+    }
+
+    // Render Recent Exports List
+    function renderRecentReports(recentList) {
+      const container = document.getElementById('recent-reports-container');
+      container.innerHTML = '';
+
+      recentList.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'recent-item';
+        div.innerHTML = `
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">${item.reportName}</h5>
+            <p style="font-size: 0.78rem; color: var(--text-light);">${item.generatedBy} • ${item.generatedOn}</p>
+          </div>
+          <span class="format-pill">${item.format}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    // Dynamic Filter Handler
+    function filterReports() {
+      const selectedCategory = document.getElementById('filter-category').value;
+      if (selectedCategory === 'All') {
+        renderReports(reportData.reports);
+      } else {
+        const filtered = reportData.reports.filter(r => r.category === selectedCategory);
+        renderReports(filtered);
+      }
+    }
+
+    // Mock Download Function
+    function downloadReport(name, format) {
+      alert(`Downloading ${name} in ${format} format...`);
+    }
+
+    // Live Clock Script
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initDashboard;
+  </script>
+</body>
+</html>

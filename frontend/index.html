@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+         * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px 10px;
+    }
+
+    .container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 20px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+      padding: 28px;
+      text-align: center;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: white;
+      border-radius: 12px;
+      padding: 20px 15px;
+      margin-bottom: 24px;
+    }
+
+    .logo-box {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px auto;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .hero h1 {
+      font-size: 18px;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .hero p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .illustration {
+      margin-top: 15px;
+      font-size: 32px;
+    }
+
+    /* Role Selection */
+    .section-title {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .role-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 2px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      width: 100%;
+      background: #fff;
+    }
+
+    .role-card:hover {
+      border-color: #2a5298;
+      background-color: #f8fafc;
+    }
+
+    .role-card.selected {
+      border-color: #2a5298;
+      background-color: #ebf3fe;
+    }
+
+    .role-info h2 {
+      font-size: 15px;
+      color: #1e293b;
+      margin-bottom: 2px;
+    }
+
+    .role-info p {
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .arrow {
+      font-size: 18px;
+      color: #94a3b8;
+    }
+
+    .role-card.selected .arrow {
+      color: #2a5298;
+    }
+
+    /* Actions */
+    .btn-continue {
+      width: 100%;
+      padding: 14px;
+      background: #2a5298;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-continue:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .login-link {
+      margin-top: 16px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .login-link a {
+      color: #2a5298;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    hr {
+      margin: 20px 0;
+      border: none;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    /* Features List */
+    .features {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .feature-item span {
+      color: #16a34a;
+      font-weight: bold;
+    }
+
+    /* Language Footer */
+    .lang-switcher {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .lang-switcher span {
+      cursor: pointer;
+    }
+
+    .lang-switcher span.active {
+      color: #2a5298;
+      font-weight: bold;
+    }
+
+    /* Language Footer */
+    .lang-switcher {
+      margin-top: 20px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .lang-switcher span {
+      cursor: pointer;
+    }
+
+    .lang-switcher span.active {
+      color: #2a5298;
+      font-weight: bold;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        padding: 0;
+        align-items: stretch;
+      }
+
+      .container {
+        max-width: none;
+        width: 100%;
+        min-height: 100vh;
+        border-radius: 0;
+        padding: 40px 56px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .hero {
+        padding: 28px 24px;
+      }
+
+      .section-title {
+        font-size: 20px;
+        margin-bottom: 18px;
+      }
+
+      .role-card {
+        padding: 18px 20px;
+        margin-bottom: 14px;
+      }
+
+      .btn-continue {
+        max-width: 280px;
+        align-self: center;
+      }
+    }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="hero">
+            <div class="logo-box">logo</div>
+            <h1>DAILY WAGE ATTENDANCE SYSTEM</h1>
+            <p>Smart Attendance & Salary Management</p>
+            <div class="illustration">🏗️📊👷</div>
+        </div>
+
+        <div class="section-title">CHOOSE YOUR PROFILE</div>
+        <div class="role-card" onclick="selectRole(this, 'labour')">
+            <div class="role-info">
+                <h2>👷 Labour</h2>
+                <p>Find Work & Mark Attendance</p>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="role-card" onclick="selectRole(this, 'contractor')">
+            <div class="role-info">
+                <h2>🏗️ Contractor</h2>
+                <p>Manage Workers & Payments</p>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="role-card" onclick="selectRole(this, 'company')">
+            <div class="role-info">
+                <h2>🏢 Company</h2>
+                <p>Manage Projects</p>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <div class="role-card" onclick="selectRole(this, 'vendor')">
+            <div class="role-info">
+                <h2>🚚 Vendor</h2>
+                <p>Supply Materials</p>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <button id="btn-continue" class="btn-continue" type="button" onclick="handleContinue()">Continue →</button>
+    <div class="login-link">
+        Already have an account ? <a href="#">Login</a>
+    </div>
+    <hr>
+    <div class="features">
+        <div class="feature-item"><span>✔</span>QR Attendance</div>
+        <div class="feature-item"><span>✔</span>Salary Tracking</div>
+        <div class="feature-item"><span>✔</span>Attendance History</div>
+        <div class="feature-item"><span>✔</span>GPS Tracking</div>
+        <div class="feature-item" style="grid-column: span 2;"><span>✔</span>Online-Payment</div>
+    </div>
+
+    <!-- Language Selector -->
+    <div class="lang-switcher">
+      <span class="active" onclick="setLanguage('en')">English</span> | 
+      <span onclick="setLanguage('hi')">हिन्दी</span>
+    </div>
+  </div>
+
+<script>
+let selectedRole = null;
+const roleRoutes = {
+  labour: 'pages/labour/login.html',
+  contractor: 'pages/contractor/login.html',
+  company: 'pages/company/login.html',
+  vendor: 'pages/vendor/login.html'
+};
+
+    function selectRole(element, role) {
+      document.querySelectorAll('.role-card').forEach(card => {
+        card.classList.remove('selected');
+      });
+
+      element.classList.add('selected');
+      selectedRole = role;
+
+      const btn = document.getElementById('btn-continue');
+      if (btn) {
+        btn.disabled = false;
+      }
+
+      if (roleRoutes[role]) {
+        window.location.href = roleRoutes[role];
+      }
+    }
+
+    function handleContinue() {
+      if (selectedRole && roleRoutes[selectedRole]) {
+        window.location.href = roleRoutes[selectedRole];
+      } else {
+        alert('Please select a role first.');
+      }
+    }
+
+    function setLanguage(lang) {
+      if (lang === 'hi') {
+        alert('Language switched to Hindi');
+      } else {
+        alert('Language switched to English');
+      }
+    }
+</script>
+
+    
+</body>
+</html>

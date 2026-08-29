@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Dashboard - ABC Construction Pvt Ltd</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= DASHBOARD COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .quick-actions-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .action-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .action-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      border-color: var(--primary);
+    }
+
+    .action-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+
+    .progress-bar-container {
+      width: 100px;
+      background: var(--bg-page);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: inline-block;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+
+    .notification-item {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      gap: 12px;
+    }
+
+    .notification-item:last-child {
+      border-bottom: none;
+    }
+
+    .notification-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .notification-content h5 {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .notification-content p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item active" href="#"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:--</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">A</div>
+        <div>
+          <h4 id="navCompanyName">ABC Construction Pvt Ltd</h4>
+          <p style="font-size: 0.78rem; color: var(--text-light);" id="navCompanyCode">CMP001 | Satna, MP</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+      <!-- WELCOME BANNER -->
+      <div class="welcome-banner">
+        <div>
+          <h1 id="welcomeTitle">ABC Construction Pvt Ltd 👋</h1>
+          <p id="welcomeSubtitle">Owner: Rahul Sharma | Email: abc@gmail.com | Phone: 9876543210</p>
+        </div>
+        <div>
+          <span class="status-badge badge-success" style="font-size: 0.85rem; padding: 6px 14px;">
+            <i class="fa-solid fa-circle-check"></i> Authorized Enterprise
+          </span>
+        </div>
+      </div>
+
+      <!-- QUICK BUTTONS -->
+      <div class="quick-actions-bar">
+        <a class="action-card" href="../projects/add-project.html">
+          <div class="action-icon" style="background: #e0f2fe; color: #0284c7;"><i class="fa-solid fa-folder-plus"></i></div>
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">Add Project</h5>
+            <p style="font-size: 0.72rem; color: var(--text-light);">New Site</p>
+          </div>
+        </a>
+        <a class="action-card" href="../contractors/add-contractor.html">
+          <div class="action-icon" style="background: #fef3c7; color: #d97706;"><i class="fa-solid fa-user-plus"></i></div>
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">Add Contractor</h5>
+            <p style="font-size: 0.72rem; color: var(--text-light);">Assign Partner</p>
+          </div>
+        </a>
+        <a class="action-card" href="../reports/reports.html">
+          <div class="action-icon" style="background: #dcfce7; color: #16a34a;"><i class="fa-solid fa-file-export"></i></div>
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">View Reports</h5>
+            <p style="font-size: 0.72rem; color: var(--text-light);">Logs & Audits</p>
+          </div>
+        </a>
+        <a class="action-card" href="../payroll/payroll.html">
+          <div class="action-icon" style="background: #f3e8ff; color: #9333ea;"><i class="fa-solid fa-calculator"></i></div>
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">Payroll</h5>
+            <p style="font-size: 0.72rem; color: var(--text-light);">Manage Wages</p>
+          </div>
+        </a>
+        <a class="action-card" href="../analytics/analytics.html">
+          <div class="action-icon" style="background: #ffe4e6; color: #e11d48;"><i class="fa-solid fa-chart-pie"></i></div>
+          <div>
+            <h5 style="font-size: 0.88rem; font-weight: 700;">Analytics</h5>
+            <p style="font-size: 0.72rem; color: var(--text-light);">Performance</p>
+          </div>
+        </a>
+      </div>
+
+      <!-- DASHBOARD CARDS (9 CARDS) -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-diagram-project" style="color: var(--primary);"></i> Total Projects</div>
+          <div class="value" id="cardTotalProjects">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-person-digging" style="color: var(--info);"></i> Active Projects</div>
+          <div class="value" id="cardActiveProjects">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-circle-check" style="color: var(--success);"></i> Completed Projects</div>
+          <div class="value" id="cardCompletedProjects">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-user-tie" style="color: var(--warning);"></i> Total Contractors</div>
+          <div class="value" id="cardTotalContractors">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-users" style="color: #8b5cf6;"></i> Total Labour</div>
+          <div class="value" id="cardTotalLabours">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-user-check" style="color: var(--success);"></i> Present Labour Today</div>
+          <div class="value" id="cardPresentToday">0</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-user-xmark" style="color: var(--danger);"></i> Absent Labour Today</div>
+          <div class="value" id="cardAbsentToday">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-indian-rupee-sign" style="color: var(--primary);"></i> Today's Salary</div>
+          <div class="value" id="cardTodaySalary">₹ 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><i class="fa-solid fa-clock-rotate-left" style="color: var(--danger);"></i> Pending Payments</div>
+          <div class="value" id="cardPendingPayments">₹ 0</div>
+        </div>
+      </div>
+
+      <!-- DASHBOARD CHARTS -->
+      <div class="charts-grid">
+        <div class="card-panel">
+          <div class="card-title"><span><i class="fa-solid fa-chart-line" style="color: var(--primary);"></i> Monthly Attendance</span></div>
+          <canvas id="monthlyAttendanceChart" height="160"></canvas>
+        </div>
+        <div class="card-panel">
+          <div class="card-title"><span><i class="fa-solid fa-chart-column" style="color: var(--info);"></i> Monthly Salary Expense</span></div>
+          <canvas id="monthlySalaryChart" height="160"></canvas>
+        </div>
+        <div class="card-panel">
+          <div class="card-title"><span><i class="fa-solid fa-chart-pie" style="color: var(--success);"></i> Project Progress</span></div>
+          <canvas id="projectProgressChart" height="160"></canvas>
+        </div>
+        <div class="card-panel">
+          <div class="card-title"><span><i class="fa-solid fa-user-group" style="color: var(--warning);"></i> Labour Growth & Weekly Attendance</span></div>
+          <canvas id="labourWeeklyChart" height="160"></canvas>
+        </div>
+      </div>
+
+      <!-- TABLES & FINANCIALS -->
+      <div class="dashboard-grid">
+        <div>
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-list-check" style="color: var(--primary); margin-right: 8px;"></i> Project Overview</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Project ID</th>
+                  <th>Project Name</th>
+                  <th>Status</th>
+                  <th>Progress</th>
+                  <th>Workers</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-clock" style="color: var(--primary); margin-right: 8px;"></i> Recent Labour Attendance</span>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Labour Name</th>
+                  <th>Project</th>
+                  <th>Check In</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="card-panel" style="border-left: 4px solid var(--primary);">
+            <div class="card-title">
+              <span><i class="fa-solid fa-wallet" style="color: var(--primary); margin-right: 8px;"></i> Financial Overview</span>
+            </div>
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td style="color: var(--text-light); font-weight: 600;">Total Paid Salary</td>
+                  <td style="font-weight: 700; color: var(--success);" id="finPaid">₹ 0</td>
+                </tr>
+                <tr>
+                  <td style="color: var(--text-light); font-weight: 600;">Pending Salary</td>
+                  <td style="font-weight: 700; color: var(--danger);" id="finPending">₹ 0</td>
+                </tr>
+                <tr>
+                  <td style="color: var(--text-light); font-weight: 600;">Monthly Expense</td>
+                  <td style="font-weight: 700; color: var(--text-main);" id="finMonthly">₹ 0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-bell" style="color: var(--primary); margin-right: 8px;"></i> Notifications</span>
+            </div>
+            <div id="notificationsContainer"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // COMPANY JSON DATA
+    const dashboardData = {
+      "company": {
+        "companyName": "ABC Construction Pvt Ltd",
+        "companyCode": "CMP001",
+        "owner": "Rahul Sharma",
+        "email": "abc@gmail.com",
+        "phone": "9876543210",
+        "location": "Satna, MP"
+      },
+      "summary": {
+        "totalProjects": 12,
+        "activeProjects": 8,
+        "completedProjects": 4,
+        "totalContractors": 15,
+        "totalLabours": 320,
+        "presentToday": 285,
+        "absentToday": 35,
+        "todayExpense": 125000,
+        "monthlyExpense": 3500000,
+        "pendingPayments": 450000
+      },
+      "attendance": {
+        "todayAttendance": 89,
+        "weeklyAttendance": 92,
+        "monthlyAttendance": 90
+      },
+      "projects": [
+        {
+          "projectId": "P001",
+          "projectName": "Highway Construction",
+          "status": "Active",
+          "progress": 75,
+          "workers": 120
+        },
+        {
+          "projectId": "P002",
+          "projectName": "Bridge Project",
+          "status": "Completed",
+          "progress": 100,
+          "workers": 80
+        }
+      ],
+      "recentAttendance": [
+        {
+          "labourName": "Ramesh",
+          "project": "Highway",
+          "checkIn": "09:05 AM",
+          "status": "Present"
+        },
+        {
+          "labourName": "Suresh",
+          "project": "Bridge",
+          "checkIn": "09:12 AM",
+          "status": "Present"
+        }
+      ],
+      "salary": {
+        "paid": 3200000,
+        "pending": 450000,
+        "todayPaid": 125000
+      },
+      "notifications": [
+        {
+          "title": "Salary Pending",
+          "message": "15 labour salaries are pending."
+        },
+        {
+          "title": "Project Completed",
+          "message": "Bridge Project completed successfully."
+        }
+      ]
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      startClock();
+      populateCompanyInfo();
+      populateSummaryCards();
+      populateProjectsTable();
+      populateAttendanceTable();
+      populateNotifications();
+      renderCharts();
+    });
+
+    function startClock() {
+      function update() {
+        const now = new Date();
+        let hrs = now.getHours();
+        const mins = String(now.getMinutes()).padStart(2, '0');
+        const secs = String(now.getSeconds()).padStart(2, '0');
+        const ampm = hrs >= 12 ? 'PM' : 'AM';
+        hrs = hrs % 12 || 12;
+
+        document.getElementById('realtime-clock').textContent = `${String(hrs).padStart(2, '0')}:${mins}:${secs} ${ampm}`;
+        document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      }
+      setInterval(update, 1000);
+      update();
+    }
+
+    function populateCompanyInfo() {
+      const comp = dashboardData.company;
+      document.getElementById('navCompanyName').textContent = comp.companyName;
+      document.getElementById('navCompanyCode').textContent = `${comp.companyCode} | ${comp.location}`;
+      document.getElementById('welcomeTitle').textContent = `${comp.companyName} 👋`;
+      document.getElementById('welcomeSubtitle').textContent = `Owner: ${comp.owner} | Email: ${comp.email} | Phone: ${comp.phone}`;
+    }
+
+    function populateSummaryCards() {
+      const sum = dashboardData.summary;
+      const sal = dashboardData.salary;
+
+      document.getElementById('cardTotalProjects').textContent = sum.totalProjects;
+      document.getElementById('cardActiveProjects').textContent = sum.activeProjects;
+      document.getElementById('cardCompletedProjects').textContent = sum.completedProjects;
+      document.getElementById('cardTotalContractors').textContent = sum.totalContractors;
+      document.getElementById('cardTotalLabours').textContent = sum.totalLabours;
+      document.getElementById('cardPresentToday').textContent = sum.presentToday;
+      document.getElementById('cardAbsentToday').textContent = sum.absentToday;
+      document.getElementById('cardTodaySalary').textContent = `₹ ${sum.todayExpense.toLocaleString('en-IN')}`;
+      document.getElementById('cardPendingPayments').textContent = `₹ ${sum.pendingPayments.toLocaleString('en-IN')}`;
+
+      document.getElementById('finPaid').textContent = `₹ ${sal.paid.toLocaleString('en-IN')}`;
+      document.getElementById('finPending').textContent = `₹ ${sal.pending.toLocaleString('en-IN')}`;
+      document.getElementById('finMonthly').textContent = `₹ ${sum.monthlyExpense.toLocaleString('en-IN')}`;
+    }
+
+    function populateProjectsTable() {
+      const tbody = document.getElementById('projectsTableBody');
+      tbody.innerHTML = dashboardData.projects.map(p => `
+        <tr>
+          <td style="font-weight:700;">${p.projectId}</td>
+          <td>${p.projectName}</td>
+          <td>
+            <span class="status-badge ${p.status === 'Completed' ? 'badge-success' : 'badge-warning'}">
+              ${p.status}
+            </span>
+          </td>
+          <td>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" style="width: ${p.progress}%;"></div>
+            </div>
+            <span style="font-weight:700; font-size:0.8rem;">${p.progress}%</span>
+          </td>
+          <td style="font-weight:700;">${p.workers}</td>
+        </tr>
+      `).join('');
+    }
+
+    function populateAttendanceTable() {
+      const tbody = document.getElementById('attendanceTableBody');
+      tbody.innerHTML = dashboardData.recentAttendance.map(a => `
+        <tr>
+          <td style="font-weight:700;">${a.labourName}</td>
+          <td>${a.project}</td>
+          <td>${a.checkIn}</td>
+          <td><span class="status-badge badge-success">${a.status}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function populateNotifications() {
+      const container = document.getElementById('notificationsContainer');
+      container.innerHTML = dashboardData.notifications.map(n => `
+        <div class="notification-item">
+          <div class="notification-icon"><i class="fa-solid fa-bell"></i></div>
+          <div class="notification-content">
+            <h5>${n.title}</h5>
+            <p>${n.message}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCharts() {
+      new Chart(document.getElementById('monthlyAttendanceChart'), {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+          datasets: [{
+            label: 'Attendance Rate (%)',
+            data: [85, 88, 87, 91, 89, 93, 90, dashboardData.attendance.monthlyAttendance],
+            borderColor: '#ff6b00',
+            backgroundColor: 'rgba(255, 107, 0, 0.1)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById('monthlySalaryChart'), {
+        type: 'bar',
+        data: {
+          labels: ['May', 'Jun', 'Jul', 'Aug'],
+          datasets: [{
+            label: 'Expense (₹)',
+            data: [2800000, 3100000, 3300000, dashboardData.summary.monthlyExpense],
+            backgroundColor: '#0284c7'
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+
+      new Chart(document.getElementById('projectProgressChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed', 'Active'],
+          datasets: [{
+            data: [dashboardData.summary.completedProjects, dashboardData.summary.activeProjects],
+            backgroundColor: ['#16a34a', '#ff6b00']
+          }]
+        },
+        options: { responsive: true }
+      });
+
+      new Chart(document.getElementById('labourWeeklyChart'), {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          datasets: [{
+            label: 'Weekly Present Labour',
+            data: [270, 280, 290, 285, 295, dashboardData.summary.presentToday],
+            backgroundColor: '#d97706'
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+  </script>
+</body>
+</html>
