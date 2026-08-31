@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Portal - Site Emergency SOS & Broadcast</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: orange;
+      --primary-dark: #e69500;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(239, 68, 68, 0.25);
+      color: #fca5a5;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 700;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .menu-item.sos-btn:hover, .menu-item.sos-btn.active {
+      background-color: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f1f5f9;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= SOS EMERGENCY STYLES ================= */
+    .sos-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .sos-header-row h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--danger);
+    }
+
+    .sos-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 25px;
+    }
+
+    .sos-main-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .emergency-trigger-box {
+      background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+      border: 2px dashed #f87171;
+      border-radius: 12px;
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .big-sos-btn {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: white;
+      border: 5px solid #fca5a5;
+      font-size: 1.6rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px auto;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+      transition: all 0.2s;
+      animation: pulse-red 2s infinite;
+    }
+
+    @keyframes pulse-red {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(239, 68, 68, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .big-sos-btn:hover {
+      background: #dc2626;
+      transform: scale(1.08);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-control {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95ln;
+      font-size: 0.92rem;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .form-control:focus {
+      border-color: var(--danger);
+      background: #fff;
+    }
+
+    /* Side Panel Live Broadcast Status */
+    .sos-sidebar-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .status-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .status-card h4 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .broadcast-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .log-item {
+      font-size: 0.82rem;
+      padding: 10px;
+      background: #f8fafc;
+      border-left: 3px solid var(--info);
+      border-radius: 4px;
+    }
+
+    .log-item.alert {
+      border-left-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .log-time {
+      font-weight: 700;
+      color: var(--text-light);
+      display: block;
+      margin-bottom: 2px;
+      font-family: monospace;
+    }
+
+    .btn-broadcast {
+      background: var(--danger);
+      color: white;
+      border: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-broadcast:hover {
+      background: #dc2626;
+    }
+
+    .toast-msg {
+      display: none;
+      background: var(--danger);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-chart-line"></i> 📊 Admin Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToWorkforce()"><i class="fa-solid fa-users"></i> 👷 Workforce Directory</a></li>
+      <li><a class="menu-item" onclick="goToApprovals()"><i class="fa-solid fa-clipboard-check"></i> 📑 Attendance Approvals</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-city"></i> 🏗️ Site Operations</a></li>
+      <li><a class="menu-item" onclick="goToVendors()"><i class="fa-solid fa-store"></i> 🤝 Approved Vendors</a></li>
+      <li><a class="menu-item" onclick="goToDisbursement()"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Wage Disbursement</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications Hub</a></li>
+      <li><a class="menu-item" onclick="goToProfile()"><i class="fa-solid fa-id-badge"></i> 👤 Manager Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-sliders"></i> ⚙️ System Settings</a></li>
+      <li><a class="menu-item sos-btn active" onclick="triggerSOSView()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Site Emergency SOS</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">V</div>
+        <div>
+          <h4>Vikram Chaudhari</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Class-A Contractor (CTR-9082)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- ================= SOS EMERGENCY VIEW ================= -->
+      <section class="view-section active">
+
+        <div id="toastSuccess" class="toast-msg">
+          <i class="fa-solid fa-triangle-exclamation"></i> <span id="toastText">EMERGENCY BROADCAST TRANSMITTED ACROSS ALL ZONES!</span>
+        </div>
+
+        <div class="sos-header-row">
+          <h3><i class="fa-solid fa-triangle-exclamation"></i> Site Emergency SOS & Rapid Broadcast Control</h3>
+          <span style="font-size: 0.85rem; color: var(--danger); font-weight: 600;"><i class="fa-solid fa-tower-broadcast"></i> Direct Uplink to Site Supervisors & Local Authorities</span>
+        </div>
+
+        <div class="sos-grid">
+          
+          <!-- Left Configuration & Trigger Panel -->
+          <div class="sos-main-panel">
+            <h4 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">Initiate Emergency Protocol</h4>
+            <p style="font-size: 0.88rem; color: var(--text-light); margin-bottom: 20px;">Use this control during structural cave-ins, crane failures, heavy machinery accidents, or medical emergencies on site.</p>
+
+            <div class="emergency-trigger-box">
+              <button class="big-sos-btn" onclick="executeEmergencySOS()">
+                <i class="fa-solid fa-bell-slash" style="display:none;"></i>
+                SOS
+                <span style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.5px;">PRESS TO TRIGGER</span>
+              </button>
+              <h4 style="color: var(--danger); font-weight: 700; margin-bottom: 4px;">Instant Site-Wide Alarm Trigger</h4>
+              <p style="font-size: 0.82rem; color: var(--text-light);">Instantly sounds site sirens, locks gate access control, and blasts SMS alerts to all active workers.</p>
+            </div>
+
+            <form onsubmit="sendCustomSOSAlert(event)">
+              <div class="form-grid">
+                <div class="form-group">
+                  <label class="form-label">Emergency Category</label>
+                  <select class="form-control" id="emergencyType" required>
+                    <option value="Structural Hazard / Cave-in">Structural Hazard / Cave-in</option>
+                    <option value="Heavy Machinery Accident">Heavy Machinery Accident</option>
+                    <option value="Severe Medical Emergency">Severe Medical Emergency</option>
+                    <option value="Fire Outbreak / Electrical Hazard">Fire Outbreak / Electrical Hazard</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Affected Construction Zone</label>
+                  <select class="form-control" id="emergencyZone" required>
+                    <option value="Satna Municipal Highway - Lot 3">Satna Municipal Highway - Lot 3</option>
+                    <option value="Industrial Zone 4 Storage Yard">Industrial Zone 4 Storage Yard</option>
+                    <option value="Main Foundation Excavation Pit">Main Foundation Excavation Pit</option>
+                    <option value="Worker Housing Colony">Worker Housing Colony</option>
+                  </select>
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Emergency Directive / Incident Details</label>
+                  <textarea class="form-control" id="emergencyDetails" rows="3" placeholder="Describe the hazard and evacuation instructions..." required>Immediate evacuation required at sector bay. Emergency response team deployed.</textarea>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-broadcast">
+                <i class="fa-solid fa-paper-plane"></i> Broadcast Emergency Alert to All Supervisors
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Live Broadcast Activity & Contacts -->
+          <div class="sos-sidebar-panel">
+            
+            <div class="status-card">
+              <h4><i class="fa-solid fa-tower-broadcast" style="color: var(--danger);"></i> Broadcast Transmission Log</h4>
+              <div class="broadcast-log-list" id="broadcastLogs">
+                <div class="log-item alert">
+                  <span class="log-time">Today, 08:30 AM</span>
+                  <strong>System Ready:</strong> Uplink established with Satna District Emergency Response Network.
+                </div>
+                <div class="log-item">
+                  <span class="log-time">Yesterday, 04:15 PM</span>
+                  <strong>Drill Completed:</strong> Fire safety evacuation drill executed successfully for Zone-4.
+                </div>
+              </div>
+            </div>
+
+            <div class="status-card">
+              <h4><i class="fa-solid fa-phone-volume" style="color: var(--success);"></i> Emergency Contacts On-Call</h4>
+              <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8fafc; border-radius: 6px;">
+                  <span>🏥 District Hospital Satna</span>
+                  <strong style="color: var(--primary);">108 / 07672-225000</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8fafc; border-radius: 6px;">
+                  <span>🚒 Fire Station Control</span>
+                  <strong style="color: var(--primary);">101</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px; background: #f8fafc; border-radius: 6px;">
+                  <span>🛡️ Site Safety Officer (Rajesh)</span>
+                  <strong style="color: var(--primary);">+91 94251 88901</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // EXECUTE IMMEDIATE SOS
+    function executeEmergencySOS() {
+      if (confirm('🚨 CRITICAL WARNING: This will immediately sound all site sirens and dispatch emergency alerts to all registered supervisors and workers. Proceed?')) {
+        showToast('🚨 SITE EMERGENCY SIRENS ACTIVATED! BROADCASTING TO ALL UNITS...');
+        addLogItem('CRITICAL SOS', 'Immediate site-wide siren triggered manually by contractor.');
+      }
+    }
+
+    // CUSTOM SOS FORM SUBMIT
+    function sendCustomSOSAlert(event) {
+      event.preventDefault();
+      const type = document.getElementById('emergencyType').value;
+      const zone = document.getElementById('emergencyZone').value;
+      const details = document.getElementById('emergencyDetails').value;
+
+      showToast(`🚨 ALERT TRANSMITTED: ${type} at ${zone}!`);
+      addLogItem(type, `${zone}: ${details}`);
+    }
+
+    function addLogItem(title, desc) {
+      const container = document.getElementById('broadcastLogs');
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const item = document.createElement('div');
+      item.className = 'log-item alert';
+      item.innerHTML = `
+        <span class="log-time">Today, ${timeStr}</span>
+        <strong>${title}:</strong> ${desc}
+      `;
+      container.prepend(item);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastSuccess');
+      document.getElementById('toastText').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4000);
+    }
+
+    // NAVIGATION ROUTING PLACEHOLDERS
+    function goToDashboard() { window.location.href = "../dashboard/dashboard.html"; }
+    function goToWorkforce() { window.location.href = "../workforce/workforce.html"; }
+    function goToApprovals() { window.location.href = "../approvals/approvals.html"; }
+    function goToProjects() { window.location.href = "../projects/projects.html"; }
+    function goToVendors() { window.location.href = "../vendors/vendors.html"; }
+    function goToDisbursement() { window.location.href = "../disbursement/disbursement.html"; }
+    function goToNotifications() { window.location.href = "../notifications/notifications.html"; }
+    function goToProfile() { window.location.href = "../profile/profile.html"; }
+    function goToSettings() { window.location.href = "../settings/settings.html"; }
+    function goToLogout() { window.location.href = "../logout/logout.html"; }
+    function triggerSOSView() { /* Already on SOS view */ }
+  </script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Company Portal</title>
+  <title>Company Portal - Login & Register</title>
   <style>
     * {
       box-sizing: border-box;
@@ -47,7 +47,6 @@
       flex-wrap: wrap;
     }
 
-    /* Left Banner Sidebar */
     .sidebar {
       background-color: #0f172a;
       color: #ffffff;
@@ -99,13 +98,38 @@
       font-weight: bold;
     }
 
-    /* Main Form Area */
     .main-content {
       flex: 2;
       min-width: 320px;
       padding: 30px;
       max-height: 80vh;
       overflow-y: auto;
+    }
+
+    .tab-navigation {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      background-color: #e2e8f0;
+      color: #475569;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
     }
 
     .form-section {
@@ -123,12 +147,6 @@
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
       gap: 12px;
     }
 
@@ -174,7 +192,6 @@
       border-color: #2563eb;
     }
 
-    /* OTP Inline Input Styles */
     .input-with-btn {
       display: flex;
       gap: 8px;
@@ -214,14 +231,6 @@
     .otp-status.success { color: #16a34a; }
     .otp-status.error { color: #dc2626; }
 
-    .checkbox-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 15px 0;
-      font-size: 14px;
-    }
-
     .btn-submit {
       width: 100%;
       background-color: #2563eb;
@@ -257,7 +266,7 @@
     }
 
     @media (max-width: 600px) {
-      .grid-2, .grid-3 {
+      .grid-2 {
         grid-template-columns: 1fr;
       }
       .form-group.full-width {
@@ -272,12 +281,11 @@
     <div class="header">Company Portal</div>
 
     <div class="portal-body">
-      <!-- Left Sidebar Banner -->
       <div class="sidebar">
         <div class="logo">Company Hub</div>
-        <div class="illustration">🏢📊</div>
-        <h2>Company Portal</h2>
-        <p>Register your company to manage projects, contractors, labour attendance, payroll, and vendors.</p>
+        <div class="illustration" id="sidebarIcon">🏢📊</div>
+        <h2 id="sidebarTitle">Company Portal</h2>
+        <p id="sidebarDesc">Register your company to manage projects, contractors, labour attendance, payroll, and vendors.</p>
         <ul>
           <li>Manage Projects</li>
           <li>Assign Contractors</li>
@@ -286,15 +294,18 @@
         </ul>
       </div>
 
-      <!-- Main Form Container -->
       <div class="main-content">
+        <div class="tab-navigation">
+          <button type="button" class="tab-btn active" id="tabRegisterBtn" onclick="showTab('register')">Register</button>
+          <button type="button" class="tab-btn" id="tabLoginBtn" onclick="showTab('login')">Login</button>
+        </div>
 
         <!-- REGISTER FORM -->
         <form id="registerForm">
+          <h2>🏢 Constructor Registration</h2>
           <h2>🏢 Company Registration</h2>
           <br>
 
-          <!-- Company Information -->
           <div class="form-section">
             <h3>Company Information</h3>
             <div class="grid-2">
@@ -306,8 +317,6 @@
                 <label>Owner / Director Name <span class="required">*</span></label>
                 <input type="text" id="ownerName" required placeholder="Owner Full Name">
               </div>
-
-              <!-- Email Field with OTP Verification -->
               <div class="form-group">
                 <label>Email Address <span class="required">*</span></label>
                 <div class="input-with-btn">
@@ -315,8 +324,6 @@
                   <button type="button" class="btn-inline" id="sendOtpBtn" onclick="sendEmailOTP()">Send OTP</button>
                 </div>
               </div>
-
-              <!-- OTP Verification Input Field -->
               <div class="form-group">
                 <label>Enter Email OTP <span class="required">*</span></label>
                 <div class="input-with-btn">
@@ -325,7 +332,6 @@
                 </div>
                 <div id="otpStatus" class="otp-status"></div>
               </div>
-
               <div class="form-group">
                 <label>Mobile Number <span class="required">*</span></label>
                 <input type="tel" id="mobile" required placeholder="Mobile Number">
@@ -333,7 +339,6 @@
             </div>
           </div>
 
-          <!-- Business Details -->
           <div class="form-section">
             <h3>Business Details</h3>
             <div class="grid-2">
@@ -363,7 +368,6 @@
             </div>
           </div>
 
-          <!-- Office Address -->
           <div class="form-section">
             <h3>Office Address</h3>
             <div class="grid-2">
@@ -378,7 +382,6 @@
             </div>
           </div>
 
-          <!-- Account Security -->
           <div class="form-section">
             <h3>Account Security</h3>
             <div class="grid-2">
@@ -393,7 +396,6 @@
             </div>
           </div>
 
-          <!-- Uploads -->
           <div class="form-section">
             <h3>Uploads</h3>
             <div class="grid-2">
@@ -409,9 +411,10 @@
           </div>
 
           <button type="submit" class="btn-submit">REGISTER COMPANY</button>
+          <button type="submit" class="btn-submit" id="btnRegister">REGISTER COMPANY</button>
 
           <div class="toggle-link">
-            Already Have Account? <a onclick="toggleForms('login')">LOGIN</a>
+            Already Have Account? <a onclick="showTab('login')">LOGIN</a>
           </div>
         </form>
 
@@ -421,84 +424,147 @@
           <br>
           <div class="form-group">
             <label>Mobile Number / Email <span class="required">*</span></label>
-            <input type="text" required placeholder="Enter registered Email or Mobile">
+            <input type="text" id="loginId" required placeholder="Enter registered Email or Mobile">
           </div>
           <div class="form-group">
             <label>Password <span class="required">*</span></label>
-            <input type="password" required placeholder="Enter password">
+            <input type="password" id="loginPassword" required placeholder="Enter password">
           </div>
 
-          <button type="submit" class="btn-submit" style="margin-top: 15px;">LOGIN</button>
+          <button type="submit" class="btn-submit">LOGIN</button>
+          <button type="submit" class="btn-submit" id="btnLogin">LOGIN</button>
 
           <div class="toggle-link">
-            New Company? <a onclick="toggleForms('register')">CREATE AN ACCOUNT</a>
+            New Company? <a onclick="showTab('register')">CREATE AN ACCOUNT</a>
           </div>
         </form>
-
       </div>
     </div>
   </div>
 
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+
   <script>
     let isEmailVerified = false;
+    let logoBase64 = '';
 
-    function toggleForms(view) {
-      const registerForm = document.getElementById('registerForm');
+    function showTab(tab) {
+      const regForm = document.getElementById('registerForm');
       const loginForm = document.getElementById('loginForm');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const tabLog = document.getElementById('tabLoginBtn');
+      const icon = document.getElementById('sidebarIcon');
+      const desc = document.getElementById('sidebarDesc');
 
-      if (view === 'login') {
-        registerForm.classList.add('hidden');
+      if (tab === 'login') {
+        regForm.classList.add('hidden');
         loginForm.classList.remove('hidden');
+        tabReg.classList.remove('active');
+        tabLog.classList.add('active');
+        icon.innerText = '🔑🏢';
+        desc.innerText = 'Login to access your dashboard, track projects, and manage staff operations.';
       } else {
         loginForm.classList.add('hidden');
-        registerForm.classList.remove('hidden');
+        regForm.classList.remove('hidden');
+        tabLog.classList.remove('active');
+        tabReg.classList.add('active');
+        icon.innerText = '🏢📊';
+        desc.innerText = 'Register your company to manage projects, contractors, labour attendance, payroll, and vendors.';
       }
     }
 
+    document.getElementById('companyLogo').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          logoBase64 = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
     function sendEmailOTP() {
+    async function sendEmailOTP() {
       const emailInput = document.getElementById('email').value.trim();
       const statusDiv = document.getElementById('otpStatus');
+      const sendBtn = document.getElementById('sendOtpBtn');
 
       if (!emailInput || !emailInput.includes('@')) {
         alert('Please enter a valid email address first.');
+        Auth.showToast('Please enter a valid email address first.', 'warning');
         return;
       }
 
-      // Simulate sending OTP
       document.getElementById('emailOtp').disabled = false;
       document.getElementById('verifyOtpBtn').disabled = false;
       document.getElementById('sendOtpBtn').innerText = 'Resend OTP';
+      sendBtn.disabled = true;
+      sendBtn.innerText = 'Sending...';
 
       statusDiv.className = 'otp-status success';
       statusDiv.innerText = 'OTP sent successfully to ' + emailInput + ' (Use 123456 for demo)';
+      try {
+        const res = await Auth.sendOTP(emailInput, 'registration');
+        document.getElementById('emailOtp').disabled = false;
+        document.getElementById('verifyOtpBtn').disabled = false;
+        sendBtn.innerText = 'Resend OTP';
+        sendBtn.disabled = false;
+
+        statusDiv.className = 'otp-status success';
+        statusDiv.innerText = '✓ ' + (res.message || 'OTP sent successfully!');
+        if (res.demoOtp) {
+          statusDiv.innerText += ` (Demo OTP: ${res.demoOtp})`;
+        }
+        Auth.showToast('OTP sent to ' + emailInput, 'success');
+      } catch (err) {
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send OTP';
+        statusDiv.className = 'otp-status error';
+        statusDiv.innerText = '✕ ' + err.message;
+        Auth.showToast(err.message, 'error');
+      }
     }
 
-    function verifyEmailOTP() {
+    async function verifyEmailOTP() {
+      const emailInput = document.getElementById('email').value.trim();
       const otpInput = document.getElementById('emailOtp').value.trim();
       const statusDiv = document.getElementById('otpStatus');
+      const verifyBtn = document.getElementById('verifyOtpBtn');
 
-      // Demo verification logic
-      if (otpInput === '123456') {
+      if (!otpInput) {
+        window.Auth.showToast('Please enter the OTP code', 'warning');
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.innerText = 'Verifying...';
+
+      try {
+        const res = await window.Auth.verifyOTP(emailInput, otpInput);
         isEmailVerified = true;
         statusDiv.className = 'otp-status success';
         statusDiv.innerText = '✓ Email Verified Successfully!';
-
-        // Lock fields upon successful verification
         document.getElementById('email').readOnly = true;
         document.getElementById('emailOtp').disabled = true;
         document.getElementById('verifyOtpBtn').disabled = true;
         document.getElementById('sendOtpBtn').disabled = true;
-      } else {
+        window.Auth.showToast('Email verified successfully!', 'success');
+      } catch (err) {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = 'Verify';
         statusDiv.className = 'otp-status error';
-        statusDiv.innerText = '✕ Invalid OTP. Please try again.';
+        statusDiv.innerText = '✕ ' + err.message;
+        window.Auth.showToast(err.message, 'error');
       }
     }
 
-    document.getElementById('registerForm').addEventListener('submit', function(e) {
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
       if (!isEmailVerified) {
-        alert('Please verify your Email Address with OTP before registering.');
+        window.Auth.showToast('Please verify your Email Address with OTP before registering.', 'warning');
         return;
       }
 
@@ -506,20 +572,67 @@
       const confirmPass = document.getElementById('confirmPassword').value;
 
       if (pass !== confirmPass) {
-        alert('Passwords do not match!');
+        window.Auth.showToast('Passwords do not match!', 'error');
         return;
       }
 
-      alert('Company Registered Successfully!');
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
+      btn.innerText = 'Registering...';
+
+      const companyData = {
+        companyName: document.getElementById('companyName').value.trim(),
+        ownerName: document.getElementById('ownerName').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        gst: document.getElementById('gst').value.trim(),
+        pan: document.getElementById('pan').value.trim(),
+        registrationNo: document.getElementById('registrationNo').value.trim(),
+        industry: document.getElementById('industry').value,
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        district: document.getElementById('district').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        pincode: document.getElementById('pincode').value.trim(),
+        password: pass,
+        role: 'company'
+      };
+
+      try {
+        const result = await window.Auth.register(companyData, 'company');
+        window.Auth.showToast('Company Registered Successfully! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || window.Auth.getDashboardUrl('company');
+        }, 800);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'REGISTER COMPANY';
+        window.Auth.showToast(err.message || 'Registration failed', 'error');
+      }
     });
 
-    document.getElementById('loginForm').addEventListener('submit', function(e) {
-      if (window.loginWithBackend) return;
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      alert('Company Login Successful!');
+
+      const id = document.getElementById('loginId').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      const btn = document.getElementById('btnLogin');
+
+      btn.disabled = true;
+      btn.innerText = 'Logging in...';
+
+      try {
+        const result = await window.Auth.login(id, pass, 'company');
+        window.Auth.showToast('Login Successful! Opening Dashboard...', 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || window.Auth.getDashboardUrl('company');
+        }, 600);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'LOGIN';
+        window.Auth.showToast(err.message || 'Login failed. Please check credentials.', 'error');
+      }
     });
   </script>
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
 </body>
 </html>

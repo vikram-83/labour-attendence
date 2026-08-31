@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Portal - Secure Logout</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: orange;
+      --primary-dark: #e69500;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f1f5f9;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ================= LOGOUT MODAL / CARD STYLES ================= */
+    .logout-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 40px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+
+    .logout-icon-wrapper {
+      width: 70px;
+      height: 70px;
+      background: #fee2e2;
+      color: var(--danger);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin: 0 auto 20px auto;
+    }
+
+    .logout-card h3 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 10px;
+    }
+
+    .logout-card p {
+      font-size: 0.95rem;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 25px;
+    }
+
+    .logout-steps-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 15px 20px;
+      margin-bottom: 25px;
+      text-align: left;
+    }
+
+    .logout-step-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .logout-step-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .logout-step-item i {
+      color: var(--success);
+      font-size: 0.9rem;
+    }
+
+    .logout-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-action-cancel {
+      flex: 1;
+      padding: 12px 20px;
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-action-cancel:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-action-confirm {
+      flex: 1;
+      padding: 12px 20px;
+      background: var(--danger);
+      border: 1px solid var(--danger);
+      color: white;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-action-confirm:hover {
+      background: #dc2626;
+    }
+
+    /* Progress Overlay for Logout Flow */
+    .logout-progress-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.85);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      color: white;
+      gap: 15px;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255,255,255,0.2);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .progress-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-chart-line"></i> 📊 Admin Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToWorkforce()"><i class="fa-solid fa-users"></i> 👷 Workforce Directory</a></li>
+      <li><a class="menu-item" onclick="goToApprovals()"><i class="fa-solid fa-clipboard-check"></i> 📑 Attendance Approvals</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-city"></i> 🏗️ Site Operations</a></li>
+      <li><a class="menu-item" onclick="goToVendors()"><i class="fa-solid fa-store"></i> 🤝 Approved Vendors</a></li>
+      <li><a class="menu-item" onclick="goToDisbursement()"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Wage Disbursement</a></li>
+      <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications Hub</a></li>
+      <li><a class="menu-item" onclick="goToProfile()"><i class="fa-solid fa-id-badge"></i> 👤 Manager Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-sliders"></i> ⚙️ System Settings</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Site Emergency Broadcast</a></li>
+      <li><a class="menu-item active" onclick="triggerLogoutPrompt()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">V</div>
+        <div>
+          <h4>Vikram Chaudhari</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Class-A Contractor (CTR-9082)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+      
+      <!-- Logout Card View -->
+      <div class="logout-card">
+        <div class="logout-icon-wrapper">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </div>
+        <h3>Ready to Sign Out?</h3>
+        <p>You are about to terminate your active contractor portal session. All cached site data will be securely cleared.</p>
+
+        <div class="logout-steps-box">
+          <div class="logout-step-item"><i class="fa-solid fa-check"></i> Invalidate JWT Authentication Token</div>
+          <div class="logout-step-item"><i class="fa-solid fa-check"></i> Clear LocalStorage & Session Cache</div>
+          <div class="logout-step-item"><i class="fa-solid fa-check"></i> Secure Redirect to Login Gateway</div>
+        </div>
+
+        <div class="logout-actions">
+          <button class="btn-action-cancel" onclick="cancelLogout()">Cancel</button>
+          <button class="btn-action-confirm" onclick="executeLogoutSequence()">Confirm Logout</button>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Logout Progress Overlay -->
+  <div class="logout-progress-overlay" id="logoutOverlay">
+    <div class="spinner"></div>
+    <div class="progress-text" id="progressStatusText">Invalidating Authentication Token...</div>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // LOGOUT EXECUTION FLOW
+    function executeLogoutSequence() {
+      const overlay = document.getElementById('logoutOverlay');
+      const statusText = document.getElementById('progressStatusText');
+      overlay.style.display = 'flex';
+
+      // Step 1: Invalidate Token (Simulated)
+      setTimeout(() => {
+        statusText.textContent = "Clearing Session Data & Cache...";
+        // Simulate clearing storage
+        localStorage.removeItem('auth_token');
+        localStorage.removeItem('contractor_session');
+        sessionStorage.clear();
+      }, 800);
+
+      // Step 2: Final Redirect
+      setTimeout(() => {
+        statusText.textContent = "Redirecting to Login Gateway...";
+      }, 1600);
+
+      setTimeout(() => {
+        // Redirect to login page or simulate successful sign out state
+        alert('🔒 Session successfully terminated. Redirecting to Login portal.');
+        window.location.href = "../login/login.html";
+      }, 2400);
+    }
+
+    function cancelLogout() {
+      window.location.href = "../dashboard/dashboard.html";
+    }
+
+    function triggerLogoutPrompt() {
+      // Already on logout view
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY BROADCAST TERMINATED TO ALL SITE SUPERVISORS!');
+    }
+
+    // NAVIGATION ROUTING PLACEHOLDERS
+    function goToDashboard() { window.location.href = "../dashboard/dashboard.html"; }
+    function goToWorkforce() { window.location.href = "../workforce/workforce.html"; }
+    function goToApprovals() { window.location.href = "../approvals/approvals.html"; }
+    function goToProjects() { window.location.href = "../projects/projects.html"; }
+    function goToVendors() { window.location.href = "../vendors/vendors.html"; }
+    function goToDisbursement() { window.location.href = "../disbursement/disbursement.html"; }
+    function goToNotifications() { window.location.href = "../notifications/notifications.html"; }
+    function goToProfile() { window.location.href = "../profile/profile.html"; }
+    function goToSettings() { window.location.href = "../settings/settings.html"; }
+  </script>
+</body>
+</html>

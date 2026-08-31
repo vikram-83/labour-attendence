@@ -445,7 +445,7 @@
       <h2>Company Portal</h2>
     </div>
     <ul class="sidebar-menu">
-       <li><a class="menu-item active" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
       <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
       <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
       <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
@@ -453,9 +453,10 @@
       <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
       <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
       <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item active" href="../vendors/vender.html"><i class="fa-solid fa-store"></i> 🚚 Material Vendors</a></li>
       <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
       <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
-      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
     </ul>
   </aside>
 
@@ -1025,5 +1026,8 @@
       updateClock();
     };
   </script>
+  <script src="../../../js/api.js"></script>
+  <script src="../../../js/auth.js"></script>
+  <script src="../../../js/navigation.js"></script>
 </body>
 </html>

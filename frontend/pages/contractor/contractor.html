@@ -1,663 +1,900 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contractor Management Dashboard</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contractors Directory - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Chart.js for Visual Stats -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg-dark: #0f172a;
-      --bg-sidebar: #1e293b;
-      --bg-light: #f8fafc;
-      --card-bg: #ffffff;
-      --text-dark: #334155;
-      --text-muted: #64748b;
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
       --border-color: #e2e8f0;
-      --success: #22c55e;
-      --warning: #f59e0b;
-      --danger: #ef4444;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: Arial, sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: var(--bg-light);
-      color: var(--text-dark);
       display: flex;
-      min-height: 100vh;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
     }
 
-    /* Layout Structure */
-    .dashboard-container {
-      display: flex;
-      width: 100%;
-    }
-
-    /* Sidebar Navigation */
+    /* ================= SIDEBAR ================= */
     .sidebar {
       width: 260px;
       background-color: var(--bg-sidebar);
-      color: #ffffff;
+      color: #fff;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: all 0.3s;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
     }
 
     .sidebar-header {
       padding: 20px;
-      background-color: var(--bg-dark);
-      text-align: center;
-      font-size: 18px;
-      font-weight: bold;
-      border-bottom: 1px solid #334155;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
     }
 
     .sidebar-menu {
       list-style: none;
-      padding: 15px 0;
+      overflow-y: auto;
       flex: 1;
+      padding: 10px 0;
     }
 
-    .sidebar-menu li {
-      padding: 12px 20px;
-      cursor: pointer;
+    .menu-item {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      color: #cbd5e1;
-      transition: background 0.2s, color 0.2s;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
     }
 
-    .sidebar-menu li:hover, .sidebar-menu li.active {
-      background-color: var(--primary);
-      color: #ffffff;
-      font-weight: bold;
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
     }
 
-    /* Main Content Area */
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
     .main-wrapper {
       flex: 1;
       display: flex;
       flex-direction: column;
-      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
     }
 
     .top-navbar {
-      background-color: #ffffff;
-      height: 60px;
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= CONTRACTORS COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card .sub-text {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 25px;
     }
 
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: bold;
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
     }
 
-    .content-area {
-      padding: 25px;
-      overflow-y: auto;
-      max-height: calc(100vh - 60px);
-    }
-
-    /* View Views Mechanics */
-    .view-section {
-      display: none;
-    }
-
-    .view-section.active {
-      display: block;
-    }
-
-    /* Metric Cards Grid */
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin-bottom: 25px;
-    }
-
-    .metric-card {
-      background: var(--card-bg);
-      padding: 20px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-    }
-
-    .metric-card h4 {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
-
-    .metric-card .number {
-      font-size: 24px;
-      font-weight: bold;
-      color: var(--bg-dark);
-    }
-
-    /* Card Panels & Forms */
-    .panel {
-      background: var(--card-bg);
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
-    }
-
-    .panel-header {
-      font-size: 16px;
-      font-weight: bold;
-      color: var(--primary);
-      border-bottom: 2px solid #f1f5f9;
-      padding-bottom: 10px;
-      margin-bottom: 15px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    /* Form Layouts */
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-group label {
-      font-size: 12px;
-      font-weight: bold;
-      color: var(--text-muted);
-    }
-
-    .form-group input, .form-group select, .form-group textarea {
-      padding: 9px;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .form-group input:focus, .form-group select:focus {
-      border-color: var(--primary);
-    }
-
-    /* Buttons */
-    .btn {
-      padding: 9px 16px;
-      border: none;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-primary { background-color: var(--primary); color: white; }
-    .btn-primary:hover { background-color: var(--primary-dark); }
-    .btn-success { background-color: var(--success); color: white; }
-    .btn-danger { background-color: var(--danger); color: white; }
-    .btn-warning { background-color: var(--warning); color: white; }
-
-    /* Tables */
-    .table-responsive {
-      overflow-x: auto;
-    }
-
-    table {
+    .data-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 14px;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
       text-align: left;
     }
 
-    th, td {
-      padding: 12px;
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
       border-bottom: 1px solid var(--border-color);
     }
 
-    th {
-      background-color: #f1f5f9;
-      color: var(--text-muted);
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    .btn-action {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--bg-page);
+      color: var(--primary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-light);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
       font-weight: 600;
     }
 
-    /* Status Badges */
-    .badge {
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: bold;
-      display: inline-block;
+    .form-group input, .form-group select {
+      width: 100%;
     }
 
-    .badge-present { background-color: #dcfce7; color: #15803d; }
-    .badge-absent { background-color: #fee2e2; color: #b91c1c; }
-    .badge-halfday { background-color: #fef3c7; color: #b45309; }
-
-    /* Custom Responsive Design */
-    @media (max-width: 768px) {
-      .dashboard-container { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .metrics-grid { grid-template-columns: 1fr 1fr; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
     }
   </style>
 </head>
 <body>
 
-<div class="dashboard-container">
-
-  <!-- LEFT SIDEBAR -->
-  <div class="sidebar">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
     <div class="sidebar-header">
-      🏗️ Contractor Portal
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Company Portal</h2>
     </div>
     <ul class="sidebar-menu">
-      <li class="active"><a href="overview/index.html" style="color:inherit;text-decoration:none;display:block;">🏠 Overview</a></li>
-      <li><a href="my-projects/index.html" style="color:inherit;text-decoration:none;display:block;">📁 My Projects</a></li>
-      <li><a href="add-new-project/index.html" style="color:inherit;text-decoration:none;display:block;">➕ Add New Project</a></li>
-      <li><a href="labour-management/index.html" style="color:inherit;text-decoration:none;display:block;">👷 Labour Management</a></li>
-      <li><a href="attendance/index.html" style="color:inherit;text-decoration:none;display:block;">📅 Attendance</a></li>
-      <li><a href="salary-management/index.html" style="color:inherit;text-decoration:none;display:block;">💰 Salary Management</a></li>
-      <li><a href="payment-history/index.html" style="color:inherit;text-decoration:none;display:block;">🧾 Payment History</a></li>
-      <li><a href="material-requests/index.html" style="color:inherit;text-decoration:none;display:block;">🚚 Material Requests</a></li>
-      <li><a href="reports/index.html" style="color:inherit;text-decoration:none;display:block;">📊 Reports</a></li>
-      <li><a href="notifications/index.html" style="color:inherit;text-decoration:none;display:block;">🔔 Notifications</a></li>
-      <li><a href="profile/index.html" style="color:inherit;text-decoration:none;display:block;">👤 Profile</a></li>
-      <li><a href="settings/index.html" style="color:inherit;text-decoration:none;display:block;">⚙️ Settings</a></li>
-      <li><a href="logout/index.html" style="color:inherit;text-decoration:none;display:block;">🚪 Logout</a></li>
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item active" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
     </ul>
-  </div>
+  </aside>
 
-  <!-- MAIN WRAPPER -->
-  <div class="main-content main-wrapper">
-    
-    <!-- TOP NAVIGATION -->
-    <div class="top-navbar">
-      <h3 id="page-title">Dashboard Overview</h3>
-      <div class="user-profile">
-        <span>👤 Contractor: <strong>Rajesh Verma</strong></span>
-      </div>
-    </div>
-
-    <!-- CONTENT AREA -->
-    <div class="content-area">
-
-      <!-- 1. DASHBOARD OVERVIEW -->
-      <div id="dashboard" class="view-section active">
-        <div class="metrics-grid">
-          <div class="metric-card">
-            <h4>Today's Workers</h4>
-            <div class="number" id="total-workers-count">45</div>
-          </div>
-          <div class="metric-card">
-            <h4>Present Today</h4>
-            <div class="number" style="color: var(--success);" id="present-workers-count">42</div>
-          </div>
-          <div class="metric-card">
-            <h4>Absent Today</h4>
-            <div class="number" style="color: var(--danger);" id="absent-workers-count">3</div>
-          </div>
-          <div class="metric-card">
-            <h4>Active Projects</h4>
-            <div class="number">4</div>
-          </div>
-          <div class="metric-card">
-            <h4>Pending Payments</h4>
-            <div class="number" style="color: var(--warning);">₹52,000</div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <div class="panel-header">Quick Worker Quick-List Status</div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Worker Name</th>
-                  <th>Trade/Role</th>
-                  <th>Daily Wage</th>
-                  <th>Status Today</th>
-                </tr>
-              </thead>
-              <tbody id="quick-list-table">
-                <tr>
-                  <td>Rahul Sharma</td>
-                  <td>Mason</td>
-                  <td>₹700/day</td>
-                  <td><span class="badge badge-present">Present</span></td>
-                </tr>
-                <tr>
-                  <td>Aman Gupta</td>
-                  <td>Painter</td>
-                  <td>₹650/day</td>
-                  <td><span class="badge badge-absent">Absent</span></td>
-                </tr>
-                <tr>
-                  <td>Mohan Kumar</td>
-                  <td>Helper</td>
-                  <td>₹500/day</td>
-                  <td><span class="badge badge-present">Present</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">03:20:00 PM</span>
+        <span class="clock-date" id="live-date">Thursday, Aug 6, 2026</span>
       </div>
 
-      <!-- 2. ADD WORKER -->
-      <div id="add-worker" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Register New Worker</div>
-          <form id="workerForm" onsubmit="addWorker(event)">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Full Name *</label>
-                <input type="text" id="wName" required placeholder="Worker Full Name">
-              </div>
-              <div class="form-group">
-                <label>Trade / Skill *</label>
-                <select id="wSkill" required>
-                  <option value="">Select Skill</option>
-                  <option value="Mason">Mason</option>
-                  <option value="Painter">Painter</option>
-                  <option value="Carpenter">Carpenter</option>
-                  <option value="Plumber">Plumber</option>
-                  <option value="Electrician">Electrician</option>
-                  <option value="Helper">Helper</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label>Mobile Number *</label>
-                <input type="tel" id="wMobile" required placeholder="Mobile Number">
-              </div>
-              <div class="form-group">
-                <label>Daily Wage Rate (₹) *</label>
-                <input type="number" id="wWage" required placeholder="e.g. 700">
-              </div>
-            </div>
-            <br>
-            <button type="submit" class="btn btn-primary">Add Worker</button>
-          </form>
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
         </div>
       </div>
+    </header>
 
-      <!-- 3. WORKER LIST -->
-      <div id="worker-list" class="view-section">
-        <div class="panel">
-          <div class="panel-header">All Registered Workers</div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Skill</th>
-                  <th>Mobile</th>
-                  <th>Daily Rate</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="full-worker-table">
-                <!-- Javascript will populate this -->
-              </tbody>
-            </table>
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Contractors Directory & Management</h1>
+          <p>Monitor third-party contractor assignments, workforce supply, payment status, and compliance.</p>
+        </div>
+        <button class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;" onclick="openAddContractorModal()">
+          <i class="fa-solid fa-plus"></i> Add New Contractor
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Search Contractor</label>
+            <input type="text" class="form-control" id="search-input" placeholder="Search by name or company..." onkeyup="filterContractors()" />
           </div>
-        </div>
-      </div>
-
-      <!-- 4. ATTENDANCE SYSTEM -->
-      <div id="attendance" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Mark Daily Attendance</div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Worker Name</th>
-                  <th>Role</th>
-                  <th>Daily Rate</th>
-                  <th>Set Attendance</th>
-                  <th>Overtime (Hours)</th>
-                </tr>
-              </thead>
-              <tbody id="attendance-table">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
-          </div>
-          <br>
-          <button class="btn btn-success" onclick="alert('Today\'s Attendance Successfully Saved!')">Save Attendance</button>
-        </div>
-      </div>
-
-      <!-- 5. PROJECTS -->
-      <div id="projects" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Active Construction Projects</div>
-          <div class="form-grid">
-            <div class="panel" style="background: #f8fafc;">
-              <h3>Satna Apartment Complex</h3>
-              <p style="color: var(--text-muted); font-size: 13px; margin: 5px 0;">Assigned Workers: 35</p>
-              <p style="color: var(--text-muted); font-size: 13px;">Progress: 62%</p>
-              <br>
-              <button class="btn btn-primary" onclick="alert('Viewing site progress reports')">View Details</button>
-            </div>
-            <div class="panel" style="background: #f8fafc;">
-              <h3>Metro Flyover Expansion</h3>
-              <p style="color: var(--text-muted); font-size: 13px; margin: 5px 0;">Assigned Workers: 10</p>
-              <p style="color: var(--text-muted); font-size: 13px;">Progress: 35%</p>
-              <br>
-              <button class="btn btn-primary" onclick="alert('Viewing site progress reports')">View Details</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- 6. PAYMENTS & PAYROLL -->
-      <div id="payments" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Calculate & Approve Wages</div>
-          <div class="table-responsive">
-            <table>
-              <thead>
-                <tr>
-                  <th>Worker Name</th>
-                  <th>Daily Rate</th>
-                  <th>Days Worked</th>
-                  <th>Calculated Wages</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="payroll-table">
-                <!-- Dynamically populated -->
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- 7. MATERIAL REQUESTS -->
-      <div id="materials" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Submit Material Order Request</div>
-          <form onsubmit="event.preventDefault(); alert('Material request sent to Vendor & Company!');">
-            <div class="form-grid">
-              <div class="form-group">
-                <label>Material Name</label>
-                <input type="text" placeholder="e.g. Cement Bags / Steel Rods" required>
-              </div>
-              <div class="form-group">
-                <label>Quantity Required</label>
-                <input type="text" placeholder="e.g. 300 Bags / 50 Rods" required>
-              </div>
-              <div class="form-group">
-                <label>Expected Delivery Date</label>
-                <input type="date" required>
-              </div>
-            </div>
-            <br>
-            <button type="submit" class="btn btn-primary">Send Request</button>
-          </form>
-        </div>
-      </div>
-
-      <!-- 8. REPORTS -->
-      <div id="reports" class="view-section">
-        <div class="panel">
-          <div class="panel-header">Generate Site Reports</div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="alert('Downloading Attendance Report PDF...')">📄 Daily Attendance Report</button>
-            <button class="btn btn-primary" onclick="alert('Downloading Payroll Report PDF...')">💸 Monthly Payroll Report</button>
-            <button class="btn btn-primary" onclick="alert('Downloading Project Progress Report PDF...')">🏗️ Project Progress Report</button>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </div>
-
-</div>
-
-<script>
-  // Initial Local Storage Data Store
-  let workers = [
-    { id: 101, name: 'Rahul Sharma', skill: 'Mason', mobile: '9876543210', wage: 700, daysWorked: 22, status: 'Present' },
-    { id: 102, name: 'Aman Gupta', skill: 'Painter', mobile: '9876543211', wage: 650, daysWorked: 18, status: 'Absent' },
-    { id: 103, name: 'Mohan Kumar', skill: 'Helper', mobile: '9876543212', wage: 500, daysWorked: 24, status: 'Present' }
-  ];
-
-  // Tab Switch Navigation
-  function switchTab(viewId, element) {
-    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.sidebar-menu li').forEach(el => el.classList.remove('active'));
-    
-    document.getElementById(viewId).classList.add('active');
-    element.classList.add('active');
-
-    // Update Top Title Bar
-    document.getElementById('page-title').innerText = element.innerText.replace(/[^\w\s]/gi, '').trim();
-  }
-
-  // Render Worker Data
-  function renderWorkers() {
-    const fullTable = document.getElementById('full-worker-table');
-    const attendanceTable = document.getElementById('attendance-table');
-    const payrollTable = document.getElementById('payroll-table');
-
-    fullTable.innerHTML = '';
-    attendanceTable.innerHTML = '';
-    payrollTable.innerHTML = '';
-
-    workers.forEach((worker, index) => {
-      // 1. Worker List Rendering
-      fullTable.innerHTML += `
-        <tr>
-          <td>#${worker.id}</td>
-          <td>${worker.name}</td>
-          <td>${worker.skill}</td>
-          <td>${worker.mobile}</td>
-          <td>₹${worker.wage}/day</td>
-          <td><button class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;" onclick="deleteWorker(${index})">Delete</button></td>
-        </tr>
-      `;
-
-      // 2. Attendance Table Rendering
-      attendanceTable.innerHTML += `
-        <tr>
-          <td>${worker.name}</td>
-          <td>${worker.skill}</td>
-          <td>₹${worker.wage}</td>
-          <td>
-            <select onchange="updateStatus(${index}, this.value)">
-              <option value="Present" ${worker.status === 'Present' ? 'selected' : ''}>Present</option>
-              <option value="Absent" ${worker.status === 'Absent' ? 'selected' : ''}>Absent</option>
-              <option value="Half Day" ${worker.status === 'Half Day' ? 'selected' : ''}>Half Day</option>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Status</label>
+            <select class="form-control" id="filter-status" onchange="filterContractors()">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Pending Renewal">Pending Renewal</option>
+              <option value="Inactive">Inactive</option>
             </select>
-          </td>
-          <td><input type="number" value="0" min="0" style="width: 60px; padding: 4px;"> hrs</td>
-        </tr>
-      `;
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Specialization</label>
+            <select class="form-control" id="filter-specialization" onchange="filterContractors()">
+              <option value="All">All Specializations</option>
+              <option value="Civil & Masonry">Civil & Masonry</option>
+              <option value="Electrical Works">Electrical Works</option>
+              <option value="Plumbing & Fitting">Plumbing & Fitting</option>
+              <option value="Structural Steel">Structural Steel</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="background: var(--bg-sidebar); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; height: 36px; margin-top: 16px;" onclick="resetFilters()">
+          <i class="fa-solid fa-arrows-rotate"></i> Reset Filters
+        </button>
+      </div>
 
-      // 3. Payroll Table Rendering
-      let calculatedWages = worker.wage * worker.daysWorked;
-      payrollTable.innerHTML += `
-        <tr>
-          <td>${worker.name}</td>
-          <td>₹${worker.wage}</td>
-          <td>${worker.daysWorked} Days</td>
-          <td><strong>₹${calculatedWages}</strong></td>
-          <td><button class="btn btn-success" style="padding: 4px 8px; font-size: 12px;" onclick="alert('Payment of ₹${calculatedWages} Approved for ${worker.name}')">Approve Payment</button></td>
-        </tr>
-      `;
-    });
+      <!-- KPI Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Contractors</div>
+          <div class="value" style="color: var(--primary);" id="kpi-total-contractors">15</div>
+          <div class="sub-text">Registered partners</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Contractors</div>
+          <div class="value" style="color: var(--success);" id="kpi-active-contractors">13</div>
+          <div class="sub-text">Currently deployed</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Supplied Workforce</div>
+          <div class="value" style="color: var(--info);" id="kpi-total-supplied">215</div>
+          <div class="sub-text">Labours across sites</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Contract Value</div>
+          <div class="value" style="color: var(--text-main);" id="kpi-contract-value">₹14,200,000</div>
+          <div class="sub-text">Combined active contracts</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Pending Payments</div>
+          <div class="value" style="color: var(--warning);" id="kpi-pending-payments">₹350,000</div>
+          <div class="sub-text">Dues to be cleared</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Avg Performance</div>
+          <div class="value" style="color: var(--success);" id="kpi-avg-score">92.0%</div>
+          <div class="sub-text">Compliance & delivery</div>
+        </div>
+      </div>
 
-    // Update Counts
-    document.getElementById('total-workers-count').innerText = workers.length;
-    document.getElementById('present-workers-count').innerText = workers.filter(w => w.status === 'Present').length;
-    document.getElementById('absent-workers-count').innerText = workers.filter(w => w.status === 'Absent').length;
-  }
+      <!-- Visual Charts Grid Row 1 -->
+      <div class="dashboard-grid">
+        <!-- Workforce Distribution by Contractor -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-users-gear" style="color: var(--primary); margin-right: 8px;"></i> Workforce Supply by Top Contractors</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="workforceChart"></canvas>
+          </div>
+        </div>
 
-  // Form Submit Handler
-  function addWorker(e) {
-    e.preventDefault();
-    const name = document.getElementById('wName').value;
-    const skill = document.getElementById('wSkill').value;
-    const mobile = document.getElementById('wMobile').value;
-    const wage = parseInt(document.getElementById('wWage').value);
+        <!-- Contract Value Breakdown -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-file-contract" style="color: var(--primary); margin-right: 8px;"></i> Contract Value Distribution (₹)</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="contractValueChart"></canvas>
+          </div>
+        </div>
+      </div>
 
-    const newWorker = {
-      id: Math.floor(100 + Math.random() * 900),
-      name: name,
-      skill: skill,
-      mobile: mobile,
-      wage: wage,
-      daysWorked: 0,
-      status: 'Present'
-    };
+      <!-- Main Contractor Directory Table -->
+      <div class="card-panel" style="margin-bottom: 24px;">
+        <div class="card-title">
+          <span><i class="fa-solid fa-address-book" style="color: var(--primary); margin-right: 8px;"></i> Primary Contractors List</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Contractor / Firm Name</th>
+                <th>Specialization</th>
+                <th>Contact Details</th>
+                <th>Assigned Projects</th>
+                <th>Supplied Workers</th>
+                <th>Contract Value</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="contractor-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-    workers.push(newWorker);
-    renderWorkers();
-    document.getElementById('workerForm').reset();
-    alert('Worker Added Successfully!');
-  }
+      <!-- Contractor Financial Summary & Performance Table -->
+      <div class="dashboard-grid">
+        <!-- Top Performing Partners -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-trophy" style="color: var(--primary); margin-right: 8px;"></i> Top Rated Contractors</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Contractor</th>
+                <th>Specialization</th>
+                <th>Rating Score</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="top-contractors-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
 
-  function deleteWorker(index) {
-    workers.splice(index, 1);
-    renderWorkers();
-  }
+        <!-- Financial Disbursements per Contractor -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-wallet" style="color: var(--primary); margin-right: 8px;"></i> Outstanding Contractor Dues</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Contractor Name</th>
+                <th>Total Contract</th>
+                <th>Paid Amount</th>
+                <th>Pending Balance</th>
+              </tr>
+            </thead>
+            <tbody id="dues-contractors-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
 
-  function updateStatus(index, val) {
-    workers[index].status = val;
-    renderWorkers();
-  }
+    </div>
+  </div>
 
-  // Load Initial Table
-  renderWorkers();
-</script>
+  <!-- Add Contractor Modal -->
+  <div class="modal-overlay" id="addContractorModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Add New Contractor</h3>
+        <button class="modal-close" onclick="closeAddContractorModal()">&times;</button>
+      </div>
+      <form id="addContractorForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label>Firm / Contractor Name</label>
+          <input type="text" class="form-control" id="input-name" required placeholder="e.g. Acme Construction Services" />
+        </div>
+        <div class="form-group">
+          <label>Specialization</label>
+          <select class="form-control" id="input-specialization" required>
+            <option value="Civil & Masonry">Civil & Masonry</option>
+            <option value="Electrical Works">Electrical Works</option>
+            <option value="Plumbing & Fitting">Plumbing & Fitting</option>
+            <option value="Structural Steel">Structural Steel</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contact Phone</label>
+          <input type="text" class="form-control" id="input-phone" required placeholder="+91 98765 43210" />
+        </div>
+        <div class="form-group">
+          <label>Assigned Projects Count</label>
+          <input type="number" class="form-control" id="input-projects" min="0" required placeholder="e.g. 2" />
+        </div>
+        <div class="form-group">
+          <label>Supplied Workers</label>
+          <input type="number" class="form-control" id="input-workers" min="0" required placeholder="e.g. 50" />
+        </div>
+        <div class="form-group">
+          <label>Contract Value (₹)</label>
+          <input type="number" class="form-control" id="input-value" min="0" required placeholder="e.g. 2500000" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" style="background: var(--text-light); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="closeAddContractorModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Save Contractor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Integration & Chart Rendering Script -->
+  <script>
+    // Embedded API Contractor Dataset
+    const contractorsData = [
+      { id: 1, name: "Sharma Contractors", specialization: "Civil & Masonry", phone: "+91 98112 34567", projects: 3, workers: 90, contractValue: 4500000, paidAmount: 4150000, pendingAmount: 350000, score: 96, status: "Active" },
+      { id: 2, name: "Patel Builders", specialization: "Structural Steel", phone: "+91 98223 45678", projects: 2, workers: 70, contractValue: 3800000, paidAmount: 3800000, pendingAmount: 0, score: 91, status: "Active" },
+      { id: 3, name: "Verma Infrastructure", specialization: "Civil & Masonry", phone: "+91 98334 56789", projects: 2, workers: 55, contractValue: 2900000, paidAmount: 2900000, pendingAmount: 0, score: 89, status: "Active" },
+      { id: 4, name: "Gupta Electricals", specialization: "Electrical Works", phone: "+91 98445 67890", projects: 1, workers: 25, contractValue: 1200000, paidAmount: 1200000, pendingAmount: 0, score: 94, status: "Active" },
+      { id: 5, name: "Singh Plumbing Solutions", specialization: "Plumbing & Fitting", phone: "+91 98556 78901", projects: 1, workers: 18, contractValue: 850000, paidAmount: 850000, pendingAmount: 0, score: 88, status: "Pending Renewal" },
+      { id: 6, name: "Apex MEP Engineering", specialization: "Electrical Works", phone: "+91 98667 89012", projects: 0, workers: 0, contractValue: 1000000, paidAmount: 1000000, pendingAmount: 0, score: 85, status: "Inactive" }
+    ];
+
+    // Helper function for currency formatting
+    const formatINR = (val) => '₹' + val.toLocaleString('en-IN');
+
+    // State Variables
+    let currentContractors = [...contractorsData];
+
+    // Initialize Page Content and Render UI
+    function initContractors() {
+      renderSummaryKPIs();
+      renderContractorTable(currentContractors);
+      renderTopContractors();
+      renderOutstandingDues();
+      renderCharts();
+    }
+
+    function renderSummaryKPIs() {
+      const total = currentContractors.length;
+      const active = currentContractors.filter(c => c.status === 'Active').length;
+      const totalSupplied = currentContractors.reduce((acc, c) => acc + c.workers, 0);
+      const totalValue = currentContractors.reduce((acc, c) => acc + c.contractValue, 0);
+      const totalPending = currentContractors.reduce((acc, c) => acc + c.pendingAmount, 0);
+      const avgScore = (currentContractors.reduce((acc, c) => acc + c.score, 0) / total).toFixed(1);
+
+      document.getElementById('kpi-total-contractors').innerText = total;
+      document.getElementById('kpi-active-contractors').innerText = active;
+      document.getElementById('kpi-total-supplied').innerText = totalSupplied;
+      document.getElementById('kpi-contract-value').innerText = formatINR(totalValue);
+      document.getElementById('kpi-pending-payments').innerText = formatINR(totalPending);
+      document.getElementById('kpi-avg-score').innerText = avgScore + '%';
+    }
+
+    function renderContractorTable(data) {
+      const tbody = document.getElementById('contractor-table-body');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-light); padding: 20px;">No contractors found matching criteria.</td></tr>`;
+        return;
+      }
+
+      data.forEach(c => {
+        let statusBadge = 'badge-success';
+        if (c.status === 'Pending Renewal') statusBadge = 'badge-warning';
+        if (c.status === 'Inactive') statusBadge = 'badge-danger';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${c.name}</b></td>
+            <td>${c.specialization}</td>
+            <td>${c.phone}</td>
+            <td>${c.projects} Active</td>
+            <td><b>${c.workers}</b> Workers</td>
+            <td>${formatINR(c.contractValue)}</td>
+            <td><span class="badge ${statusBadge}">${c.status}</span></td>
+            <td>
+              <button class="btn-action" title="Edit Contractor" onclick="alert('Editing contractor: ${c.name}')"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button class="btn-action" title="View Details" onclick="alert('Viewing full profile of: ${c.name}')"><i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderTopContractors() {
+      const tbody = document.getElementById('top-contractors-body');
+      tbody.innerHTML = '';
+      const sorted = [...currentContractors].sort((a, b) => b.score - a.score).slice(0, 4);
+
+      sorted.forEach(c => {
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${c.name}</b></td>
+            <td>${c.specialization}</td>
+            <td><span class="badge badge-success">${c.score}% Score</span></td>
+            <td><span class="badge badge-info">${c.status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderOutstandingDues() {
+      const tbody = document.getElementById('dues-contractors-body');
+      tbody.innerHTML = '';
+
+      currentContractors.forEach(c => {
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${c.name}</b></td>
+            <td>${formatINR(c.contractValue)}</td>
+            <td>${formatINR(c.paidAmount)}</td>
+            <td><b style="color: ${c.pendingAmount > 0 ? 'var(--danger)' : 'var(--success)'}">${formatINR(c.pendingAmount)}</b></td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderCharts() {
+      // 1. Workforce Distribution Chart
+      const names = currentContractors.map(c => c.name);
+      const workers = currentContractors.map(c => c.workers);
+
+      new Chart(document.getElementById('workforceChart'), {
+        type: 'bar',
+        data: {
+          labels: names,
+          datasets: [{
+            label: 'Supplied Workers',
+            data: workers,
+            backgroundColor: '#ff6b00',
+            borderRadius: 4
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Contract Value Chart
+      const values = currentContractors.map(c => c.contractValue);
+
+      new Chart(document.getElementById('contractValueChart'), {
+        type: 'doughnut',
+        data: {
+          labels: names,
+          datasets: [{
+            data: values,
+            backgroundColor: ['#ff6b00', '#0284c7', '#16a34a', '#d97706', '#7f8c8d', '#dc2626']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Filtering Functions
+    function filterContractors() {
+      const searchValue = document.getElementById('search-input').value.toLowerCase();
+      const statusValue = document.getElementById('filter-status').value;
+      const specValue = document.getElementById('filter-specialization').value;
+
+      const filtered = contractorsData.filter(c => {
+        const matchesSearch = c.name.toLowerCase().includes(searchValue) || c.specialization.toLowerCase().includes(searchValue);
+        const matchesStatus = statusValue === 'All' || c.status === statusValue;
+        const matchesSpec = specValue === 'All' || c.specialization === specValue;
+
+        return matchesSearch && matchesStatus && matchesSpec;
+      });
+
+      renderContractorTable(filtered);
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-status').value = 'All';
+      document.getElementById('filter-specialization').value = 'All';
+      renderContractorTable(contractorsData);
+    }
+
+    // Modal Control
+    function openAddContractorModal() {
+      document.getElementById('addContractorModal').style.display = 'flex';
+    }
+
+    function closeAddContractorModal() {
+      document.getElementById('addContractorModal').style.display = 'none';
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-name').value;
+      const spec = document.getElementById('input-specialization').value;
+      const phone = document.getElementById('input-phone').value;
+      const projects = parseInt(document.getElementById('input-projects').value);
+      const workers = parseInt(document.getElementById('input-workers').value);
+      const value = parseInt(document.getElementById('input-value').value);
+
+      const newContractor = {
+        id: contractorsData.length + 1,
+        name: name,
+        specialization: spec,
+        phone: phone,
+        projects: projects,
+        workers: workers,
+        contractValue: value,
+        paidAmount: value,
+        pendingAmount: 0,
+        score: 90,
+        status: "Active"
+      };
+
+      contractorsData.push(newContractor);
+      currentContractors = [...contractorsData];
+      initContractors();
+      closeAddContractorModal();
+      document.getElementById('addContractorForm').reset();
+    }
+
+    // Live Clock Functionality
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initContractors;
+  </script>
 </body>
 </html>

@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Project Details | Dashboard</title>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --success: #16a34a;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* Header & General Info Layout */
+    .project-header {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+      border: 1px solid var(--border-color);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .project-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .status-badge {
+      background-color: #dcfce7;
+      color: var(--success);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    .info-value {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background-color: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 65%;
+      background-color: var(--primary-color);
+      border-radius: 4px;
+    }
+
+    /* Tabs Component */
+    .tabs-container {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .tabs-header {
+      display: flex;
+      background-color: #f1f5f9;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+
+    .tab-button {
+      padding: 14px 20px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-button:hover {
+      color: var(--primary-color);
+    }
+
+    .tab-button.active {
+      color: var(--primary-color);
+      border-bottom-color: var(--primary-color);
+      background-color: var(--card-bg);
+    }
+
+    .tab-content {
+      display: none;
+      padding: 24px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Data Table Styling */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.875rem;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Project Header & Metadata -->
+    <header class="project-header">
+      <div class="header-top">
+        <h1 class="project-title" id="projectName">Commercial Complex Phase A</h1>
+        <span class="status-badge" id="status">In Progress</span>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Company</span>
+          <span class="info-value" id="company">Apex Infrastructure</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Project Manager</span>
+          <span class="info-value" id="projectManager">Rajesh Kumar</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Location</span>
+          <span class="info-value" id="location">Satna, MP</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Budget</span>
+          <span class="info-value" id="budget">₹15,00,000</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Start Date</span>
+          <span class="info-value" id="startDate">2026-01-10</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">End Date</span>
+          <span class="info-value" id="endDate">2026-10-30</span>
+        </div>
+      </div>
+
+      <div class="progress-container">
+        <div class="progress-header">
+          <span>Project Progress</span>
+          <span id="progressText">65%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressBar" style="width: 65%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs Section -->
+    <main class="tabs-container">
+      <div class="tabs-header">
+        <button class="tab-button active" onclick="switchTab('overview', this)">Overview</button>
+        <button class="tab-button" onclick="switchTab('labour', this)">Labour</button>
+        <button class="tab-button" onclick="switchTab('attendance', this)">Attendance</button>
+        <button class="tab-button" onclick="switchTab('daily-work', this)">Daily Work</button>
+        <button class="tab-button" onclick="switchTab('materials', this)">Materials</button>
+        <button class="tab-button" onclick="switchTab('expenses', this)">Expenses</button>
+        <button class="tab-button" onclick="switchTab('reports', this)">Reports</button>
+      </div>
+
+      <!-- Tab Contents -->
+      <section id="overview" class="tab-content active">
+        <h3>Overview</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Comprehensive summary and critical milestones for Commercial Complex Phase A.</p>
+      </section>
+
+      <section id="labour" class="tab-content">
+        <h3>Labour Management</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Labour ID</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Daily Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>L-101</td>
+              <td>Ramesh Singh</td>
+              <td>Mason</td>
+              <td>₹800</td>
+            </tr>
+            <tr>
+              <td>L-102</td>
+              <td>Suresh Sharma</td>
+              <td>Helper</td>
+              <td>₹500</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="attendance" class="tab-content">
+        <h3>Attendance Records</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Daily check-in and checkout logs for current shift workers.</p>
+      </section>
+
+      <section id="daily-work" class="tab-content">
+        <h3>Daily Work Logs</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Tasks completed, structural updates, and operational logs.</p>
+      </section>
+
+      <section id="materials" class="tab-content">
+        <h3>Materials & Inventory</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Current inventory levels, concrete usage, and supplier invoices.</p>
+      </section>
+
+      <section id="expenses" class="tab-content">
+        <h3>Project Expenses</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Payroll disbursements, operational overhead, and site expenditure logs.</p>
+      </section>
+
+      <section id="reports" class="tab-content">
+        <h3>Reports & Analytics</h3>
+        <p style="margin-top: 8px; color: var(--text-muted);">Automated progress reports, financial audits, and attendance exports.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function switchTab(tabId, element) {
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(content => content.classList.remove('active'));
+
+      const buttons = document.querySelectorAll('.tab-button');
+      buttons.forEach(button => button.classList.remove('active'));
+
+      document.getElementById(tabId).classList.add('active');
+      element.classList.add('active');
+    }
+  </script>
+</body>
+</html>

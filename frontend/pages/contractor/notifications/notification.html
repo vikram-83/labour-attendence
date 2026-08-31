@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Portal - Notifications & Alerts</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: orange;
+      --primary-dark: #e69500;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f1f5f9;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .user-avatar-top img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* ================= NOTIFICATIONS STYLES ================= */
+    .notifications-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .notifications-header-row h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .notif-actions-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-notif-action {
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .btn-notif-action:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
+
+    .btn-notif-action.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .btn-notif-action.primary:hover {
+      background: var(--primary-dark);
+      border-color: var(--primary-dark);
+    }
+
+    .btn-notif-action.danger-hover:hover {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    /* Filters / Tabs Bar */
+    .notif-filter-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .notif-tab-btn {
+      padding: 8px 16px;
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .notif-tab-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .notif-tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .notif-badge-count {
+      background: rgba(0,0,0,0.15);
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+    }
+
+    .notif-tab-btn.active .notif-badge-count {
+      background: rgba(255,255,255,0.3);
+      color: white;
+    }
+
+    /* Notifications List Container */
+    .notifications-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notification-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.01);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .notification-card.unread {
+      background: #fffbeb;
+      border-left: 5px solid var(--primary);
+      border-color: #fef08a;
+    }
+
+    .notification-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+    }
+
+    .notif-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 15px;
+      flex: 1;
+    }
+
+    .notif-icon-box {
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .notif-icon-box.project { background: #e0f2fe; color: #0284c7; }
+    .notif-icon-box.material { background: #fef3c7; color: #d97706; }
+    .notif-icon-box.salary { background: #d1fae5; color: #059669; }
+    .notif-icon-box.warning { background: #fee2e2; color: #dc2626; }
+    .notif-icon-box.worker { background: #f3e8ff; color: #9333ea; }
+
+    .notif-content h4 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-content p {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .notif-meta-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .notif-meta-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .notif-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-icon-action {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-icon-action:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .btn-icon-action.delete:hover {
+      background: #fee2e2;
+      color: var(--danger);
+      border-color: #fca5a5;
+    }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--primary);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 50px 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-light);
+    }
+
+    .empty-state i {
+      font-size: 3rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    .toast-msg {
+      display: none;
+      background: var(--success);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-chart-line"></i> 📊 Admin Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToWorkforce()"><i class="fa-solid fa-users"></i> 👷 Workforce Directory</a></li>
+      <li><a class="menu-item" onclick="goToApprovals()"><i class="fa-solid fa-clipboard-check"></i> 📑 Attendance Approvals</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-city"></i> 🏗️ Site Operations</a></li>
+      <li><a class="menu-item" onclick="goToVendors()"><i class="fa-solid fa-store"></i> 🤝 Approved Vendors</a></li>
+      <li><a class="menu-item" onclick="goToDisbursement()"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Wage Disbursement</a></li>
+      <li><a class="menu-item active" onclick="switchTab('notifications')"><i class="fa-solid fa-bell"></i> 🔔 Notifications Hub</a></li>
+      <li><a class="menu-item" onclick="goToProfile()"><i class="fa-solid fa-id-badge"></i> 👤 Manager Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-sliders"></i> ⚙️ System Settings</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Site Emergency Broadcast</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">V</div>
+        <div>
+          <h4 id="topName">Vikram Chaudhari</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Class-A Contractor (CTR-9082)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- ================= NOTIFICATIONS VIEW ================= -->
+      <section id="notifications" class="view-section active">
+        
+        <div id="toastSuccess" class="toast-msg">
+          <i class="fa-solid fa-circle-check"></i> <span id="toastText">Action completed successfully.</span>
+        </div>
+
+        <div class="notifications-header-row">
+          <h3><i class="fa-solid fa-bell" style="color: var(--primary);"></i> Notifications & Site Alerts Center</h3>
+          
+          <div class="notif-actions-bar">
+            <button class="btn-notif-action" onclick="markAllAsRead()"><i class="fa-solid fa-check-double"></i> Mark All Read</button>
+            <button class="btn-notif-action danger-hover" onclick="clearAllNotifications()"><i class="fa-solid fa-trash-can"></i> Clear All</button>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="notif-filter-tabs">
+          <button class="notif-tab-btn active" onclick="filterNotifications('all', this)">
+            <i class="fa-solid fa-layer-group"></i> All Alerts <span class="notif-badge-count" id="countAll">7</span>
+          </button>
+          <button class="notif-tab-btn" onclick="filterNotifications('unread', this)">
+            <i class="fa-solid fa-circle-dot"></i> Unread <span class="notif-badge-count" id="countUnread">4</span>
+          </button>
+          <button class="notif-tab-btn" onclick="filterNotifications('project', this)">
+            <i class="fa-solid fa-city"></i> Projects & Materials
+          </button>
+          <button class="notif-tab-btn" onclick="filterNotifications('financial', this)">
+            <i class="fa-solid fa-wallet"></i> Salary & Payments
+          </button>
+          <button class="notif-tab-btn" onclick="filterNotifications('system', this)">
+            <i class="fa-solid fa-triangle-exclamation"></i> Deadlines & Workers
+          </button>
+        </div>
+
+        <!-- Notifications Container -->
+        <div class="notifications-container" id="notificationsContainer">
+          <!-- Populated dynamically via JS -->
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // NOTIFICATIONS DATASTORE
+    let notifications = [
+      {
+        id: 1,
+        type: 'project',
+        category: 'project',
+        title: 'Company assigned new project',
+        description: 'Chaudhari Infrastructure Ltd. has been formally assigned the Satna Municipal Highway Expansion Lot-3.',
+        timestamp: '15 mins ago',
+        date: 'Today, 11:30 AM',
+        unread: true,
+        iconClass: 'project',
+        icon: 'fa-building-shield'
+      },
+      {
+        id: 2,
+        type: 'material',
+        category: 'project',
+        title: 'Material request approved',
+        description: 'Your requisition for 1,200 bags of OPC 53 Grade Cement and 18 Metric Tons of TMT Steel has been sanctioned by HQ.',
+        timestamp: '1 hour ago',
+        date: 'Today, 10:15 AM',
+        unread: true,
+        iconClass: 'material',
+        icon: 'fa-clipboard-check'
+      },
+      {
+        id: 3,
+        type: 'material',
+        category: 'project',
+        title: 'Material delivered',
+        description: 'Shipment #VINDH-889 containing 500 bags of cement successfully delivered at Satna Industrial Zone-4 storage yard.',
+        timestamp: '3 hours ago',
+        date: 'Today, 08:45 AM',
+        unread: true,
+        iconClass: 'material',
+        icon: 'fa-truck-ramp-box'
+      },
+      {
+        id: 4,
+        type: 'salary',
+        category: 'financial',
+        title: 'Salary approved',
+        description: 'February 2026 workforce wage sheet totaling ₹18,45,000 has been reviewed and approved for disbursement.',
+        timestamp: 'Yesterday',
+        date: 'Mar 29, 04:20 PM',
+        unread: true,
+        iconClass: 'salary',
+        icon: 'fa-file-invoice-dollar'
+      },
+      {
+        id: 5,
+        type: 'payment',
+        category: 'financial',
+        title: 'Payment received',
+        description: 'Advance mobilization fund of ₹25,00,000 credited to HDFC Account XXXX8890 from MP Industrial Development Corp.',
+        timestamp: '2 days ago',
+        date: 'Mar 28, 02:10 PM',
+        unread: false,
+        iconClass: 'salary',
+        icon: 'fa-indian-rupee-sign'
+      },
+      {
+        id: 6,
+        type: 'worker',
+        category: 'system',
+        title: 'New worker registered',
+        description: '14 new skilled labourers (Masons and Bar Benders) successfully completed biometric registration and safety onboarding.',
+        timestamp: '3 days ago',
+        date: 'Mar 27, 09:30 AM',
+        unread: false,
+        iconClass: 'worker',
+        icon: 'fa-user-plus'
+      },
+      {
+        id: 7,
+        type: 'deadline',
+        category: 'system',
+        title: 'Project deadline approaching',
+        description: 'Satna Industrial Zone-4 completion milestone is due in 15 days (June 30, 2026). Ensure final phase inspections are scheduled.',
+        timestamp: '4 days ago',
+        date: 'Mar 26, 01:00 PM',
+        unread: false,
+        iconClass: 'warning',
+        icon: 'fa-triangle-exclamation'
+      }
+    ];
+
+    let currentFilter = 'all';
+
+    function renderNotifications() {
+      const container = document.getElementById('notificationsContainer');
+      
+      let filtered = notifications;
+      if (currentFilter === 'unread') {
+        filtered = notifications.filter(n => n.unread);
+      } else if (currentFilter === 'project') {
+        filtered = notifications.filter(n => n.category === 'project');
+      } else if (currentFilter === 'financial') {
+        filtered = notifications.filter(n => n.category === 'financial');
+      } else if (currentFilter === 'system') {
+        filtered = notifications.filter(n => n.category === 'system');
+      }
+
+      // Update counters
+      const unreadCount = notifications.filter(n => n.unread).length;
+      document.getElementById('countAll').textContent = notifications.length;
+      document.getElementById('countUnread').textContent = unreadCount;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-regular fa-bell-slash"></i>
+            <h4>No notifications found</h4>
+            <p>You're all caught up! There are no alerts matching this filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(n => {
+        html += `
+          <div class="notification-card ${n.unread ? 'unread' : ''}" id="notif-${n.id}">
+            <div class="notif-left">
+              <div class="notif-icon-box ${n.iconClass}">
+                <i class="fa-solid ${n.icon}"></i>
+              </div>
+              <div class="notif-content">
+                <h4>
+                  ${n.title}
+                  ${n.unread ? '<span class="unread-dot" title="Unread"></span>' : ''}
+                </h4>
+                <p>${n.description}</p>
+                <div class="notif-meta-info">
+                  <span class="notif-meta-item"><i class="fa-regular fa-clock"></i> ${n.timestamp}</span>
+                  <span class="notif-meta-item"><i class="fa-regular fa-calendar"></i> ${n.date}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="notif-right">
+              ${n.unread ? `<button class="btn-icon-action" title="Mark as Read" onclick="markAsRead(${n.id})"><i class="fa-solid fa-check"></i></button>` : ''}
+              <button class="btn-icon-action delete" title="Delete Notification" onclick="deleteNotification(${n.id})"><i class="fa-solid fa-trash-can"></i></button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // FILTER FUNCTION
+    function filterNotifications(filterKey, btnElement) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.notif-tab-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      renderNotifications();
+    }
+
+    // ACTIONS
+    function markAsRead(id) {
+      const item = notifications.find(n => n.id === id);
+      if (item) {
+        item.unread = false;
+        renderNotifications();
+        showToast('Notification marked as read.');
+      }
+    }
+
+    function markAllAsRead() {
+      notifications.forEach(n => n.unread = false);
+      renderNotifications();
+      showToast('All notifications marked as read.');
+    }
+
+    function deleteNotification(id) {
+      notifications = notifications.filter(n => n.id !== id);
+      renderNotifications();
+      showToast('Notification deleted.');
+    }
+
+    function clearAllNotifications() {
+      if (confirm('Are you sure you want to clear all notifications?')) {
+        notifications = [];
+        renderNotifications();
+        showToast('All notifications cleared.');
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastSuccess');
+      document.getElementById('toastText').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    // Initial Render
+    renderNotifications();
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY BROADCAST TERMINATED TO ALL SITE SUPERVISORS!');
+    }
+
+    // NAVIGATION ROUTING PLACEHOLDERS
+    function goToDashboard() { window.location.href = "../dashboard/dashboard.html"; }
+    function goToWorkforce() { window.location.href = "../workforce/workforce.html"; }
+    function goToApprovals() { window.location.href = "../approvals/approvals.html"; }
+    function goToProjects() { window.location.href = "../projects/projects.html"; }
+    function goToVendors() { window.location.href = "../vendors/vendors.html"; }
+    function goToDisbursement() { window.location.href = "../disbursement/disbursement.html"; }
+    function goToProfile() { window.location.href = "../profile/profile.html"; }
+    function goToSettings() { window.location.href = "../settings/settings.html"; }
+    function goToLogout() { window.location.href = "../logout/logout.html"; }
+  </script>
+</body>
+</html>

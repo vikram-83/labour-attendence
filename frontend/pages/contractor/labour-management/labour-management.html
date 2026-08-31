@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Labour Management Directory - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Chart.js for Visual Stats -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= LABOUR MANAGEMENT COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card .sub-text {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    .btn-action {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--bg-page);
+      color: var(--primary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 12px;
+      width: 520px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-light);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../overview/overview.html"><i class="fa-solid fa-chart-line"></i> 📈 Overview</a></li>
+      <li><a class="menu-item active" href="../labour-management/labour-management.html"><i class="fa-solid fa-users"></i> 👷 Labour Management</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-clipboard-check"></i> 📑 Daily Attendance</a></li>
+      <li><a class="menu-item" href="../my-projects/my-project.html"><i class="fa-solid fa-city"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" href="../add-new-project/add-new-project.html"><i class="fa-solid fa-folder-plus"></i> ➕ Add Project</a></li>
+      <li><a class="menu-item" href="../salary-management/salary-management.html"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Salary & Wages</a></li>
+      <li><a class="menu-item" href="../payment-history/payment-history.html"><i class="fa-solid fa-receipt"></i> 💳 Payment History</a></li>
+      <li><a class="menu-item" href="../material-requests/material.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Material Requests</a></li>
+      <li><a class="menu-item" href="../vender/vender.html"><i class="fa-solid fa-store"></i> 🚚 Approved Vendors</a></li>
+      <li><a class="menu-item" href="../reports/report.html"><i class="fa-solid fa-chart-pie"></i> 📊 Audit Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notification.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-id-badge"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/setting.html"><i class="fa-solid fa-sliders"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="../SOS.html" style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Emergency SOS</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:-- PM</span>
+        <span class="clock-date" id="live-date">Loading...</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Workforce & Labour Management</h1>
+          <p>Register new workforce members, manage skill roles, track wage rates, and monitor contractor assignments.</p>
+        </div>
+        <button class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;" onclick="openAddLabourModal()">
+          <i class="fa-solid fa-user-plus"></i> Register New Labour
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Search Labour Name / Mobile</label>
+            <input type="text" class="form-control" id="search-input" placeholder="Search name or phone..." onkeyup="filterLabour()" />
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Skill Category</label>
+            <select class="form-control" id="filter-skill" onchange="filterLabour()">
+              <option value="All">All Skills</option>
+              <option value="Mason">Mason</option>
+              <option value="Carpenter">Carpenter</option>
+              <option value="Electrician">Electrician</option>
+              <option value="Plumber">Plumber</option>
+              <option value="Helper / Unskilled">Helper / Unskilled</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Contractor Firm</label>
+            <select class="form-control" id="filter-contractor" onchange="filterLabour()">
+              <option value="All">All Contractors</option>
+              <option value="Sharma Contractors">Sharma Contractors</option>
+              <option value="Patel Builders">Patel Builders</option>
+              <option value="Verma Infrastructure">Verma Infrastructure</option>
+              <option value="Gupta Electricals">Gupta Electricals</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Employment Status</label>
+            <select class="form-control" id="filter-status" onchange="filterLabour()">
+              <option value="All">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="background: var(--bg-sidebar); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; height: 36px;" onclick="resetFilters()">
+          <i class="fa-solid fa-arrows-rotate"></i> Reset Filters
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Registered</div>
+          <div class="value" style="color: var(--primary);" id="kpi-total">0</div>
+          <div class="sub-text">Total registered workers</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Active Workers</div>
+          <div class="value" style="color: var(--success);" id="kpi-active">0</div>
+          <div class="sub-text">Currently assigned to sites</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Skilled Craftsmen</div>
+          <div class="value" style="color: var(--info);" id="kpi-skilled">0</div>
+          <div class="sub-text">Masons, Electricians, Carpenters</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Helpers / General</div>
+          <div class="value" style="color: var(--warning);" id="kpi-unskilled">0</div>
+          <div class="sub-text">Unskilled labor support</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Average Daily Wage</div>
+          <div class="value" style="color: var(--text-main);" id="kpi-avg-wage">₹0</div>
+          <div class="sub-text">Average rate per shift</div>
+        </div>
+      </div>
+
+      <!-- Visual Charts Grid Row 1 -->
+      <div class="dashboard-grid">
+        <!-- Skill Set Distribution -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i> Workforce Skill Distribution</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="skillChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Average Wage by Skill -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-bar" style="color: var(--primary); margin-right: 8px;"></i> Average Daily Wage by Skill (₹)</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="wageChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Labour Table -->
+      <div class="card-panel" style="margin-bottom: 24px;">
+        <div class="card-title">
+          <span><i class="fa-solid fa-users" style="color: var(--primary); margin-right: 8px;"></i> Labour Master Directory</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Worker ID</th>
+                <th>Full Name</th>
+                <th>Mobile Number</th>
+                <th>Skill Category</th>
+                <th>Contractor Firm</th>
+                <th>Daily Wage Rate</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="labour-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add/Register Labour Modal -->
+  <div class="modal-overlay" id="addLabourModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-plus" style="color: var(--primary);"></i> Register New Labour Worker</h3>
+        <button class="modal-close" onclick="closeAddLabourModal()">&times;</button>
+      </div>
+      <form id="addLabourForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="input-labour-name" required placeholder="e.g. Ramesh Kumar" />
+        </div>
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <input type="tel" class="form-control" id="input-labour-mobile" required placeholder="e.g. 9876543210" />
+        </div>
+        <div class="form-group">
+          <label>Skill Category</label>
+          <select class="form-control" id="input-labour-skill" required>
+            <option value="Mason">Mason</option>
+            <option value="Carpenter">Carpenter</option>
+            <option value="Electrician">Electrician</option>
+            <option value="Plumber">Plumber</option>
+            <option value="Helper / Unskilled">Helper / Unskilled</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Contractor Firm</label>
+          <select class="form-control" id="input-labour-contractor" required>
+            <option value="Sharma Contractors">Sharma Contractors</option>
+            <option value="Patel Builders">Patel Builders</option>
+            <option value="Verma Infrastructure">Verma Infrastructure</option>
+            <option value="Gupta Electricals">Gupta Electricals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Daily Wage Rate (₹)</label>
+          <input type="number" class="form-control" id="input-labour-wage" min="100" max="5000" step="50" value="700" required />
+        </div>
+        <div class="form-group">
+          <label>Employment Status</label>
+          <select class="form-control" id="input-labour-status" required>
+            <option value="Active">Active</option>
+            <option value="On Leave">On Leave</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" style="background: var(--text-light); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="closeAddLabourModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Save Worker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Integration & Scripting -->
+  <script>
+    // Initial Dataset
+    const labourData = [
+      { id: "LBR-101", name: "Ramesh Kumar", mobile: "+91 98765 43210", skill: "Mason", contractor: "Sharma Contractors", dailyWage: 850, status: "Active" },
+      { id: "LBR-102", name: "Suresh Yadav", mobile: "+91 98765 43211", skill: "Helper / Unskilled", contractor: "Sharma Contractors", dailyWage: 550, status: "Active" },
+      { id: "LBR-103", name: "Amit Patel", mobile: "+91 98765 43212", skill: "Carpenter", contractor: "Patel Builders", dailyWage: 900, status: "Active" },
+      { id: "LBR-104", name: "Vikram Singh", mobile: "+91 98765 43213", skill: "Electrician", contractor: "Patel Builders", dailyWage: 950, status: "Active" },
+      { id: "LBR-105", name: "Rajesh Verma", mobile: "+91 98765 43214", skill: "Plumber", contractor: "Verma Infrastructure", dailyWage: 850, status: "On Leave" },
+      { id: "LBR-106", name: "Manoj Gupta", mobile: "+91 98765 43215", skill: "Electrician", contractor: "Gupta Electricals", dailyWage: 1000, status: "Active" },
+      { id: "LBR-107", name: "Dinesh Sharma", mobile: "+91 98765 43216", skill: "Helper / Unskilled", contractor: "Sharma Contractors", dailyWage: 500, status: "Inactive" }
+    ];
+
+    let skillChartInstance = null;
+    let wageChartInstance = null;
+    let currentLabour = [...labourData];
+
+    function initLabour() {
+      renderSummaryKPIs();
+      renderLabourTable(currentLabour);
+      renderCharts();
+    }
+
+    function renderSummaryKPIs() {
+      const total = currentLabour.length;
+      const active = currentLabour.filter(l => l.status === 'Active').length;
+      const skilled = currentLabour.filter(l => l.skill !== 'Helper / Unskilled').length;
+      const unskilled = currentLabour.filter(l => l.skill === 'Helper / Unskilled').length;
+      const avgWage = total > 0 ? Math.round(currentLabour.reduce((acc, l) => acc + l.dailyWage, 0) / total) : 0;
+
+      document.getElementById('kpi-total').innerText = total;
+      document.getElementById('kpi-active').innerText = active;
+      document.getElementById('kpi-skilled').innerText = skilled;
+      document.getElementById('kpi-unskilled').innerText = unskilled;
+      document.getElementById('kpi-avg-wage').innerText = '₹' + avgWage;
+    }
+
+    function renderLabourTable(data) {
+      const tbody = document.getElementById('labour-table-body');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-light); padding: 20px;">No labour records found matching the criteria.</td></tr>`;
+        return;
+      }
+
+      data.forEach(l => {
+        let badgeClass = 'badge-success';
+        if (l.status === 'On Leave') badgeClass = 'badge-warning';
+        if (l.status === 'Inactive') badgeClass = 'badge-danger';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${l.id}</b></td>
+            <td><b>${l.name}</b></td>
+            <td>${l.mobile}</td>
+            <td><span class="badge badge-info">${l.skill}</span></td>
+            <td>${l.contractor}</td>
+            <td><b>₹${l.dailyWage} / day</b></td>
+            <td><span class="badge ${badgeClass}">${l.status}</span></td>
+            <td>
+              <button class="btn-action" title="Edit Worker" onclick="alert('Editing profile for: ${l.name}')"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button class="btn-action" title="View History" onclick="alert('Viewing records for: ${l.name}')"><i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderCharts() {
+      const skills = ['Mason', 'Carpenter', 'Electrician', 'Plumber', 'Helper / Unskilled'];
+      const skillCounts = skills.map(s => currentLabour.filter(l => l.skill === s).length);
+      
+      const avgWages = skills.map(s => {
+        const matching = currentLabour.filter(l => l.skill === s);
+        if (matching.length === 0) return 0;
+        return Math.round(matching.reduce((acc, l) => acc + l.dailyWage, 0) / matching.length);
+      });
+
+      if (skillChartInstance) skillChartInstance.destroy();
+      if (wageChartInstance) wageChartInstance.destroy();
+
+      // 1. Skill Distribution Chart
+      skillChartInstance = new Chart(document.getElementById('skillChart'), {
+        type: 'doughnut',
+        data: {
+          labels: skills,
+          datasets: [{
+            data: skillCounts,
+            backgroundColor: ['#ff6b00', '#0284c7', '#16a34a', '#d97706', '#64748b']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Wage Rate Comparison Bar Chart
+      wageChartInstance = new Chart(document.getElementById('wageChart'), {
+        type: 'bar',
+        data: {
+          labels: skills,
+          datasets: [{
+            label: 'Avg Daily Wage (₹)',
+            data: avgWages,
+            backgroundColor: '#1e2738'
+          }]
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    // Filter Logic
+    function filterLabour() {
+      const searchValue = document.getElementById('search-input').value.toLowerCase();
+      const skillValue = document.getElementById('filter-skill').value;
+      const contractorValue = document.getElementById('filter-contractor').value;
+      const statusValue = document.getElementById('filter-status').value;
+
+      currentLabour = labourData.filter(l => {
+        const matchesSearch = l.name.toLowerCase().includes(searchValue) || l.mobile.toLowerCase().includes(searchValue) || l.id.toLowerCase().includes(searchValue);
+        const matchesSkill = skillValue === 'All' || l.skill === skillValue;
+        const matchesContractor = contractorValue === 'All' || l.contractor === contractorValue;
+        const matchesStatus = statusValue === 'All' || l.status === statusValue;
+
+        return matchesSearch && matchesSkill && matchesContractor && matchesStatus;
+      });
+
+      initLabour();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-skill').value = 'All';
+      document.getElementById('filter-contractor').value = 'All';
+      document.getElementById('filter-status').value = 'All';
+      currentLabour = [...labourData];
+      initLabour();
+    }
+
+    // Modal Controls
+    function openAddLabourModal() {
+      document.getElementById('addLabourModal').style.display = 'flex';
+    }
+
+    function closeAddLabourModal() {
+      document.getElementById('addLabourModal').style.display = 'none';
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('input-labour-name').value;
+      const mobile = document.getElementById('input-labour-mobile').value;
+      const skill = document.getElementById('input-labour-skill').value;
+      const contractor = document.getElementById('input-labour-contractor').value;
+      const dailyWage = parseFloat(document.getElementById('input-labour-wage').value) || 0;
+      const status = document.getElementById('input-labour-status').value;
+
+      const newEntry = {
+        id: `LBR-${100 + labourData.length + 1}`,
+        name: name,
+        mobile: mobile,
+        skill: skill,
+        contractor: contractor,
+        dailyWage: dailyWage,
+        status: status
+      };
+
+      labourData.push(newEntry);
+      currentLabour = [...labourData];
+      initLabour();
+      closeAddLabourModal();
+      document.getElementById('addLabourForm').reset();
+    }
+
+    // Live Clock Functionality
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initLabour;
+  </script>
+</body>
+</html>

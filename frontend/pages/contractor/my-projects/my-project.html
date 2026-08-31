@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Assigned Projects - Contractor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= PAGE BANNER & FILTERS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      background: var(--bg-card);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      width: fit-content;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ================= PROJECTS GRID ================= */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .project-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .company-name {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-active { background: rgba(22, 163, 74, 0.1); color: var(--success); }
+    .badge-pending { background: rgba(217, 119, 6, 0.1); color: var(--warning); }
+    .badge-completed { background: rgba(2, 132, 199, 0.1); color: var(--info); }
+
+    .card-metrics {
+      margin: 16px 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 12px;
+      border-radius: 8px;
+    }
+
+    .metric-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Progress Bar */
+    .progress-section {
+      margin-bottom: 20px;
+    }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+
+    /* Actions Grid */
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .action-btn i {
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../overview/overview.html"><i class="fa-solid fa-chart-line"></i> 📈 Overview</a></li>
+      <li><a class="menu-item" href="../labour-management/labour-management.html"><i class="fa-solid fa-users"></i> 👷 Labour Management</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-clipboard-check"></i> 📑 Daily Attendance</a></li>
+      <li><a class="menu-item active" href="../my-projects/my-project.html"><i class="fa-solid fa-city"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" href="../add-new-project/add-new-project.html"><i class="fa-solid fa-folder-plus"></i> ➕ Add Project</a></li>
+      <li><a class="menu-item" href="../salary-management/salary-management.html"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Salary & Wages</a></li>
+      <li><a class="menu-item" href="../payment-history/payment-history.html"><i class="fa-solid fa-receipt"></i> 💳 Payment History</a></li>
+      <li><a class="menu-item" href="../material-requests/material.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Material Requests</a></li>
+      <li><a class="menu-item" href="../vender/vender.html"><i class="fa-solid fa-store"></i> 🚚 Approved Vendors</a></li>
+      <li><a class="menu-item" href="../reports/report.html"><i class="fa-solid fa-chart-pie"></i> 📊 Audit Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notification.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-id-badge"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/setting.html"><i class="fa-solid fa-sliders"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="../SOS.html" style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Emergency SOS</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:-- PM</span>
+        <span class="clock-date" id="live-date">---</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">PB</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Patel Builders & Co.</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">Lead Contractor</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Header -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Assigned Projects</h1>
+          <p>Manage, track, and submit site progress updates across all your contracted work.</p>
+        </div>
+      </div>
+
+      <!-- Filters Bar -->
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterProjects('all', this)">All Projects</button>
+        <button class="filter-btn" onclick="filterProjects('active', this)">Active</button>
+        <button class="filter-btn" onclick="filterProjects('pending', this)">Pending</button>
+        <button class="filter-btn" onclick="filterProjects('completed', this)">Completed</button>
+      </div>
+
+      <!-- Project Cards Grid -->
+      <div class="projects-grid" id="projectsGrid">
+
+        <!-- Card 1: Active Project -->
+        <div class="project-card" data-status="active">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="project-title">Metro Line Extension Phase 3</div>
+                <div class="company-name"><i class="fa-solid fa-building"></i> AKS Infrastructure Ltd.</div>
+              </div>
+              <span class="badge badge-active">Active</span>
+            </div>
+
+            <div class="card-metrics">
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+                <span class="metric-value">Satna Central</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-users"></i> Workers</span>
+                <span class="metric-value">85 Deployed</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-day"></i> Start Date</span>
+                <span class="metric-value">15 Jan 2026</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-check"></i> Target End</span>
+                <span class="metric-value">30 Nov 2026</span>
+              </div>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span>Progress</span>
+                <span style="color: var(--primary);">68%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 68%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a href="view.html?id=1" class="action-btn"><i class="fa-solid fa-eye"></i> View</a>
+            <button onclick="openProgressModal('Metro Line Extension Phase 3', 68)" class="action-btn"><i class="fa-solid fa-pen-to-square"></i> Update</button>
+            <a href="../labours/index.html?project=1" class="action-btn"><i class="fa-solid fa-users"></i> Labour</a>
+            <a href="../attendance/index.html?project=1" class="action-btn"><i class="fa-solid fa-calendar-days"></i> Attendance</a>
+            <a href="../materials/index.html?project=1" class="action-btn"><i class="fa-solid fa-truck-ramp-box"></i> Material</a>
+            <a href="../reports/index.html?project=1" class="action-btn"><i class="fa-solid fa-file-lines"></i> Reports</a>
+          </div>
+        </div>
+
+        <!-- Card 2: Active Project -->
+        <div class="project-card" data-status="active">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="project-title">Smart City Flyover Overpass</div>
+                <div class="company-name"><i class="fa-solid fa-building"></i> MP Urban Development</div>
+              </div>
+              <span class="badge badge-active">Active</span>
+            </div>
+
+            <div class="card-metrics">
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+                <span class="metric-value">Rewa Bypass</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-users"></i> Workers</span>
+                <span class="metric-value">42 Deployed</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-day"></i> Start Date</span>
+                <span class="metric-value">01 Mar 2026</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-check"></i> Target End</span>
+                <span class="metric-value">15 Dec 2026</span>
+              </div>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span>Progress</span>
+                <span style="color: var(--primary);">35%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 35%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a href="view.html?id=2" class="action-btn"><i class="fa-solid fa-eye"></i> View</a>
+            <button onclick="openProgressModal('Smart City Flyover Overpass', 35)" class="action-btn"><i class="fa-solid fa-pen-to-square"></i> Update</button>
+            <a href="../labours/index.html?project=2" class="action-btn"><i class="fa-solid fa-users"></i> Labour</a>
+            <a href="../attendance/index.html?project=2" class="action-btn"><i class="fa-solid fa-calendar-days"></i> Attendance</a>
+            <a href="../materials/index.html?project=2" class="action-btn"><i class="fa-solid fa-truck-ramp-box"></i> Material</a>
+            <a href="../reports/index.html?project=2" class="action-btn"><i class="fa-solid fa-file-lines"></i> Reports</a>
+          </div>
+        </div>
+
+        <!-- Card 3: Pending Project -->
+        <div class="project-card" data-status="pending">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="project-title">Industrial Warehouse Hub</div>
+                <div class="company-name"><i class="fa-solid fa-building"></i> Logistics Park India</div>
+              </div>
+              <span class="badge badge-pending">Pending</span>
+            </div>
+
+            <div class="card-metrics">
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+                <span class="metric-value">Maihar Industrial Area</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-users"></i> Workers</span>
+                <span class="metric-value">0 Deployed</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-day"></i> Start Date</span>
+                <span class="metric-value">01 Oct 2026</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-check"></i> Target End</span>
+                <span class="metric-value">31 May 2027</span>
+              </div>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span>Progress</span>
+                <span style="color: var(--primary);">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a href="view.html?id=3" class="action-btn"><i class="fa-solid fa-eye"></i> View</a>
+            <button onclick="openProgressModal('Industrial Warehouse Hub', 0)" class="action-btn"><i class="fa-solid fa-pen-to-square"></i> Update</button>
+            <a href="../labours/index.html?project=3" class="action-btn"><i class="fa-solid fa-users"></i> Labour</a>
+            <a href="../attendance/index.html?project=3" class="action-btn"><i class="fa-solid fa-calendar-days"></i> Attendance</a>
+            <a href="../materials/index.html?project=3" class="action-btn"><i class="fa-solid fa-truck-ramp-box"></i> Material</a>
+            <a href="../reports/index.html?project=3" class="action-btn"><i class="fa-solid fa-file-lines"></i> Reports</a>
+          </div>
+        </div>
+
+        <!-- Card 4: Completed Project -->
+        <div class="project-card" data-status="completed">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="project-title">AKS Academic Block B</div>
+                <div class="company-name"><i class="fa-solid fa-building"></i> AKS University</div>
+              </div>
+              <span class="badge badge-completed">Completed</span>
+            </div>
+
+            <div class="card-metrics">
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-location-dot"></i> Location</span>
+                <span class="metric-value">Satna Campus</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-users"></i> Workers</span>
+                <span class="metric-value">60 (Released)</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-day"></i> Start Date</span>
+                <span class="metric-value">10 Jun 2025</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label"><i class="fa-solid fa-calendar-check"></i> Target End</span>
+                <span class="metric-value">20 Feb 2026</span>
+              </div>
+            </div>
+
+            <div class="progress-section">
+              <div class="progress-header">
+                <span>Progress</span>
+                <span style="color: var(--success);">100%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width: 100%; background: var(--success);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a href="view.html?id=4" class="action-btn"><i class="fa-solid fa-eye"></i> View</a>
+            <button disabled style="opacity: 0.5; cursor: not-allowed;" class="action-btn"><i class="fa-solid fa-pen-to-square"></i> Update</button>
+            <a href="../labours/index.html?project=4" class="action-btn"><i class="fa-solid fa-users"></i> Labour</a>
+            <a href="../attendance/index.html?project=4" class="action-btn"><i class="fa-solid fa-calendar-days"></i> Attendance</a>
+            <a href="../materials/index.html?project=4" class="action-btn"><i class="fa-solid fa-truck-ramp-box"></i> Material</a>
+            <a href="../reports/index.html?project=4" class="action-btn"><i class="fa-solid fa-file-lines"></i> Reports</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // Live Clock Functionality
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    // Interactive Client-side Filtering
+    function filterProjects(status, btn) {
+      // Update active filter button state
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Filter project cards
+      const cards = document.querySelectorAll('.project-card');
+      cards.forEach(card => {
+        if (status === 'all' || card.getAttribute('data-status') === status) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Modal / Alert Handler for Progress Update Action
+    function openProgressModal(projectName, currentProgress) {
+      const newProgress = prompt(`Update progress percentage for "${projectName}":`, currentProgress);
+      if (newProgress !== null && !isNaN(newProgress) && newProgress >= 0 && newProgress <= 100) {
+        alert(`Progress updated to ${newProgress}% for ${projectName}.`);
+      } else if (newProgress !== null) {
+        alert('Please enter a valid percentage between 0 and 100.');
+      }
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>

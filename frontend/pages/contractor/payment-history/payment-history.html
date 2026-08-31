@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Portal - Payment History</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary:orange;
+      --primary-dark: #1d4ed8;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { display: flex; height: 100vh; background-color: #f8fafc; color: var(--text-main); overflow: hidden; }
+
+    /* SIDEBAR */
+    .sidebar { width: 260px; background-color: var(--bg-sidebar); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; box-shadow: 4px 0 10px rgba(0,0,0,0.05); z-index: 10; }
+    .sidebar-header { padding: 20px; background-color: rgba(0,0,0,0.2); display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .sidebar-header i { font-size: 1.8rem; color: var(--primary); }
+    .sidebar-header h2 { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.5px; }
+    .sidebar-menu { list-style: none; overflow-y: auto; flex: 1; padding: 10px 0; }
+    .menu-item { display: flex; align-items: center; padding: 13px 20px; color: #94a3b8; text-decoration: none; font-size: 0.95rem; transition: all 0.2s ease; cursor: pointer; border-left: 4px solid transparent; }
+    .menu-item:hover, .menu-item.active { color: #fff; background-color: rgba(255,255,255,0.05); border-left-color: var(--primary); }
+    .menu-item i { width: 25px; font-size: 1.1rem; margin-right: 12px; }
+
+    /* MAIN CONTENT */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+    .top-navbar { background-color: var(--bg-card); height: 70px; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; border-bottom: 1px solid var(--border-color); }
+    .live-clock-container { display: flex; align-items: center; gap: 15px; background: #f1f5f9; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border-color); }
+    .clock-time { font-size: 1.2rem; font-weight: 700; color: var(--primary); font-family: monospace; }
+    .clock-date { font-size: 0.85rem; color: var(--text-light); border-left: 1px solid #cbd5e1; padding-left: 12px; }
+    .user-profile-summary { display: flex; align-items: center; gap: 12px; }
+    .user-avatar-top { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .content-body { padding: 30px; flex: 1; }
+
+    /* METRIC CARDS (index.html equivalent) */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 25px; }
+    .stat-card { background: var(--bg-card); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; align-items: center; justify-content: space-between; }
+    .stat-info h3 { font-size: 0.85rem; color: var(--text-light); text-transform: uppercase; margin-bottom: 5px; }
+    .stat-info .number { font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+    .stat-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+
+    /* NAVIGATION TABS */
+    .tab-nav { display: flex; gap: 10px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+    .tab-btn { padding: 10px 20px; border: none; background: none; font-weight: 600; font-size: 0.95rem; color: var(--text-light); cursor: pointer; border-bottom: 3px solid transparent; transition: all 0.2s; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* TABLES & PANELS */
+    .panel { background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border-color); padding: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); margin-bottom: 20px; }
+    .data-table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: left; }
+    .data-table th, .data-table td { padding: 12px 16px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+    .data-table th { background: #f8fafc; font-weight: 600; color: var(--text-light); }
+    
+    .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; display: inline-block; }
+    .badge-paid { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fef3c7; color: #d97706; }
+    .badge-overdue { background: #fee2e2; color: #dc2626; }
+
+    /* BUTTONS & CONTROLS */
+    .btn { padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; font-size: 0.88rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.2s; }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+    .search-filter { display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-bottom: 15px; }
+    .search-input { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 0.9rem; width: 250px; outline: none; }
+    .search-input:focus { border-color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+      <li><a class="menu-item"><i class="fa-solid fa-users"></i> Workforce Directory</a></li>
+      <li><a class="menu-item"><i class="fa-solid fa-sack-dollar"></i> Salary Management</a></li>
+      <li><a class="menu-item active"><i class="fa-solid fa-clock-rotate-left"></i> Payment History</a></li>
+      <li><a class="menu-item"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+    </ul>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">V</div>
+        <div>
+          <h4>Vikram Chaudhari</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Class-A Contractor</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Total Paid</h3>
+            <div class="number">₹12,45,000</div>
+          </div>
+          <div class="stat-icon" style="background: #dcfce7; color: var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Pending</h3>
+            <div class="number">₹1,85,000</div>
+          </div>
+          <div class="stat-icon" style="background: #fef3c7; color: var(--warning);"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>This Month</h3>
+            <div class="number">₹3,20,000</div>
+          </div>
+          <div class="stat-icon" style="background: #e0f2fe; color: var(--primary);"><i class="fa-solid fa-calendar-day"></i></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-info">
+            <h3>Last Month</h3>
+            <div class="number">₹4,10,000</div>
+          </div>
+          <div class="stat-icon" style="background: #f1f5f9; color: var(--text-light);"><i class="fa-solid fa-calendar-check"></i></div>
+        </div>
+      </div>
+
+      <div class="tab-nav">
+        <button class="tab-btn active" onclick="switchTab('tab-labour-payments', this)">Labour Payments</button>
+        <button class="tab-btn" onclick="switchTab('tab-pending-payments', this)">Pending Payments</button>
+      </div>
+
+      <div id="tab-labour-payments" class="tab-content active">
+        <div class="panel">
+          <div class="search-filter">
+            <h3><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Completed Labour Payment Records</h3>
+            <input type="text" id="paidSearch" class="search-input" placeholder="Search worker or TXN ID..." onkeyup="filterTable('paidTable', 'paidSearch')">
+          </div>
+          
+          <table class="data-table" id="paidTable">
+            <thead>
+              <tr>
+                <th>Worker</th>
+                <th>Salary</th>
+                <th>Payment Date</th>
+                <th>Method</th>
+                <th>Transaction ID</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Rahul Sharma</strong><br><small>Mason</small></td>
+                <td>₹18,100</td>
+                <td>28 Aug 2026</td>
+                <td>UPI (PhonePe)</td>
+                <td><code>TXN89234101</code></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+              <tr>
+                <td><strong>Amit Verma</strong><br><small>Carpenter</small></td>
+                <td>₹16,500</td>
+                <td>26 Aug 2026</td>
+                <td>Bank Transfer (NEFT)</td>
+                <td><code>TXN77102944</code></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+              <tr>
+                <td><strong>Rajesh Patel</strong><br><small>Helper</small></td>
+                <td>₹14,200</td>
+                <td>25 Aug 2026</td>
+                <td>Cash Disbursement</td>
+                <td><code>CSH-90123</code></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+              <tr>
+                <td><strong>Suresh Kumar</strong><br><small>Electrician</small></td>
+                <td>₹21,000</td>
+                <td>20 Aug 2026</td>
+                <td>UPI (Google Pay)</td>
+                <td><code>TXN65410982</code></td>
+                <td><span class="badge badge-paid">Paid</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-pending-payments" class="tab-content">
+        <div class="panel">
+          <div class="search-filter">
+            <h3><i class="fa-solid fa-hourglass-half" style="color: var(--warning);"></i> Pending Labour Payments</h3>
+            <input type="text" id="pendingSearch" class="search-input" placeholder="Search pending worker..." onkeyup="filterTable('pendingTable', 'pendingSearch')">
+          </div>
+
+          <table class="data-table" id="pendingTable">
+            <thead>
+              <tr>
+                <th>Worker</th>
+                <th>Amount</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dinesh Yadav</strong><br><small>Welder</small></td>
+                <td>₹19,400</td>
+                <td>02 Sep 2026</td>
+                <td><span class="badge badge-pending">Pending</span></td>
+                <td><button class="btn btn-primary" onclick="markAsPaid(this, 'Dinesh Yadav', 19400)"><i class="fa-solid fa-check"></i> Process</button></td>
+              </tr>
+              <tr>
+                <td><strong>Vikram Singh</strong><br><small>Plumber</small></td>
+                <td>₹17,800</td>
+                <td>05 Sep 2026</td>
+                <td><span class="badge badge-pending">Pending</span></td>
+                <td><button class="btn btn-primary" onclick="markAsPaid(this, 'Vikram Singh', 17800)"><i class="fa-solid fa-check"></i> Process</button></td>
+              </tr>
+              <tr>
+                <td><strong>Manoj Tiwari</strong><br><small>Painter</small></td>
+                <td>₹15,000</td>
+                <td>25 Aug 2026</td>
+                <td><span class="badge badge-overdue">Overdue</span></td>
+                <td><button class="btn btn-primary" onclick="markAsPaid(this, 'Manoj Tiwari', 15000)"><i class="fa-solid fa-check"></i> Process</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    // Live Clock Engine
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Tab Switching System
+    function switchTab(tabId, element) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      element.classList.add('active');
+    }
+
+    // Dynamic Filter/Search Engine
+    function filterTable(tableId, inputId) {
+      const input = document.getElementById(inputId);
+      const filter = input.value.toLowerCase();
+      const table = document.getElementById(tableId);
+      const tr = table.getElementsByTagName("tr");
+
+      for (let i = 1; i < tr.length; i++) {
+        let textContent = tr[i].textContent.toLowerCase();
+        if (textContent.indexOf(filter) > -1) {
+          tr[i].style.display = "";
+        } else {
+          tr[i].style.display = "none";
+        }
+      }
+    }
+
+    // Process Pending to Paid Workflow
+    function markAsPaid(btn, name, amount) {
+      const row = btn.closest('tr');
+      row.remove();
+
+      const paidBody = document.querySelector('#paidTable tbody');
+      const txn = 'TXN' + Math.floor(10000000 + Math.random() * 90000000);
+      const date = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      const newRow = `
+        <tr>
+          <td><strong>${name}</strong></td>
+          <td>₹${amount.toLocaleString('en-IN')}</td>
+          <td>${date}</td>
+          <td>Bank Transfer</td>
+          <td><code>${txn}</code></td>
+          <td><span class="badge badge-paid">Paid</span></td>
+        </tr>
+      `;
+      paidBody.innerHTML += newRow;
+      alert(`Payment of ₹${amount.toLocaleString('en-IN')} successfully processed for ${name}. Transferred to Labour Payments record.`);
+    }
+  </script>
+</body>
+</html>

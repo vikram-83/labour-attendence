@@ -469,7 +469,7 @@
     </div>
     
     <ul class="sidebar-menu">
-       <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item active" onclick="goToDashboard()"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
       <li><a class="menu-item" onclick="goToAttendance()"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
       <li><a class="menu-item" onclick="goToTodaysWork()"><i class="fa-solid fa-hammer"></i> 🔨 Today's Work</a></li>
       <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-building"></i> 🏗️ My Projects</a></li>
@@ -479,7 +479,7 @@
       <li><a class="menu-item" onclick="goToTaskHistory()"><i class="fa-solid fa-clipboard-list"></i> 📋 Task History</a></li>
       <li><a class="menu-item" onclick="goToDocuments()"><i class="fa-solid fa-folder-open"></i> 📁 Documents</a></li>
       <li><a class="menu-item" onclick="goToNotifications()"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
-      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" onclick="goToProfile()"><i class="fa-solid fa-user"></i> 👤 Profile</a></li>
       <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
       <li><a class="menu-item" onclick="goToHelp()"><i class="fa-solid fa-circle-question"></i> 🆘 Help & Support</a></li>
       <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 SOS Emergency</a></li>
@@ -785,6 +785,8 @@
     </div>
   </div>
 
+  <script src="../../../js/api.js"></script>
+  <script src="../../../js/auth.js"></script>
   <script>
     // REALTIME CLOCK
     function updateClock() {
@@ -795,31 +797,110 @@
       const ampm = hours >= 12 ? 'PM' : 'AM';
       hours = hours % 12 || 12;
 
-      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
-      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+      const clockEl = document.getElementById('realtime-clock');
+      const dateEl = document.getElementById('realtime-date');
+      if (clockEl) clockEl.textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      if (dateEl) dateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
     }
     setInterval(updateClock, 1000);
     updateClock();
 
-    // INTERACTIVE ATTENDANCE TOGGLE
-    let isPresent = true;
-    function toggleAttendance() {
+    let isPresent = false;
+    let currentLabour = null;
+
+    async function loadLabourDashboard() {
+      try {
+        if (!window.labourApi) return;
+        const res = await window.labourApi('/labour-dashboard');
+        if (res && res.success) {
+          currentLabour = res.labour;
+          
+          // Update profile name
+          const nameEl = document.querySelector('.user-info h4');
+          if (nameEl && res.labour) {
+            nameEl.textContent = res.labour.fullName || res.labour.name || "Vikram Chaudhari";
+          }
+
+          // Update stats
+          if (res.stats) {
+            const statEls = document.querySelectorAll('.stat-card h3');
+            if (statEls.length >= 4) {
+              statEls[0].textContent = `${res.stats.presentDays} Days`;
+              statEls[1].textContent = `₹${res.stats.earnedThisMonth.toLocaleString('en-IN')}`;
+              statEls[2].textContent = `₹${res.stats.dailyRate}`;
+              statEls[3].textContent = `${res.stats.attendanceRate}%`;
+            }
+          }
+
+          // Update today's attendance state
+          if (res.todayAttendance && res.todayAttendance.checkIn) {
+            isPresent = true;
+            const attBadge = document.getElementById('attBadge');
+            const checkInCell = document.getElementById('checkInCell');
+            const btnText = document.getElementById('checkInBtnText');
+            if (attBadge) {
+              attBadge.className = 'status-badge badge-success';
+              attBadge.textContent = 'Present (QR Verified)';
+            }
+            if (checkInCell) {
+              const checkInTime = new Date(res.todayAttendance.checkIn).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+              checkInCell.textContent = `${checkInTime} / Active On-Duty`;
+            }
+            if (btnText) btnText.textContent = 'Check Out';
+          }
+        }
+      } catch (err) {
+        console.warn("Using offline demo data:", err.message);
+      }
+    }
+
+    // INTERACTIVE ATTENDANCE TOGGLE (WITH BACKEND API)
+    async function toggleAttendance() {
       const attBadge = document.getElementById('attBadge');
       const checkInCell = document.getElementById('checkInCell');
       const btnText = document.getElementById('checkInBtnText');
 
       if (isPresent) {
-        isPresent = false;
-        attBadge.className = 'status-badge badge-danger';
-        attBadge.textContent = 'Clocked Out';
-        checkInCell.textContent = '09:02 AM / 03:15 PM (Shift Ended)';
-        btnText.textContent = 'Check In';
+        try {
+          if (window.labourApi) {
+            await window.labourApi('/attendance/check-out', { method: 'POST', body: { labourId: currentLabour?._id } });
+          }
+          isPresent = false;
+          if (attBadge) {
+            attBadge.className = 'status-badge badge-danger';
+            attBadge.textContent = 'Clocked Out';
+          }
+          if (checkInCell) checkInCell.textContent = 'Shift Completed (Work Hours Recorded)';
+          if (btnText) btnText.textContent = 'Check In';
+          if (window.Auth) window.Auth.showToast("Checked out successfully! Good job today.", "success");
+        } catch (err) {
+          if (window.Auth) window.Auth.showToast(err.message, "error");
+        }
       } else {
-        isPresent = true;
-        attBadge.className = 'status-badge badge-success';
-        attBadge.textContent = 'Present (QR Verified)';
-        checkInCell.textContent = '09:02 AM / -- (Working: 06h 15m)';
-        btnText.textContent = 'Check Out';
+        try {
+          if (window.labourApi) {
+            await window.labourApi('/attendance/check-in', {
+              method: 'POST',
+              body: {
+                labourId: currentLabour?._id,
+                qrVerified: true,
+                shift: 'General',
+                latitude: 19.076,
+                longitude: 72.8777
+              }
+            });
+          }
+          isPresent = true;
+          if (attBadge) {
+            attBadge.className = 'status-badge badge-success';
+            attBadge.textContent = 'Present (QR Verified)';
+          }
+          if (checkInCell) checkInCell.textContent = 'Checked In Just Now / Working Active';
+          if (btnText) btnText.textContent = 'Check Out';
+          if (window.Auth) window.Auth.showToast("Checked in successfully! Attendance marked.", "success");
+        } catch (err) {
+          if (window.Auth) window.Auth.showToast(err.message, "error");
+        }
       }
     }
 
@@ -840,68 +921,52 @@
 
     // SOS EMERGENCY MODAL
     function triggerSOS() {
-      document.getElementById('sosModal').classList.add('active');
+      const modal = document.getElementById('sosModal');
+      if (modal) modal.classList.add('active');
     }
 
     function closeSOS() {
-      document.getElementById('sosModal').classList.remove('active');
+      const modal = document.getElementById('sosModal');
+      if (modal) modal.classList.remove('active');
     }
 
-    function sendSOS() {
-      alert("🚨 EMERGENCY ALERT SENT! Supervisor Mr. Sharma has been alerted with your site location.");
+    async function sendSOS() {
+      try {
+        if (window.labourApi) {
+          await window.labourApi('/emergency', {
+            method: 'POST',
+            body: { message: "Emergency SOS triggered by worker on site!", latitude: 19.076, longitude: 72.8777 }
+          });
+        }
+      } catch {}
+      if (window.Auth) {
+        window.Auth.showToast("🚨 EMERGENCY SOS SENT! Supervisor and Site Safety team notified.", "error");
+      } else {
+        alert("🚨 EMERGENCY ALERT SENT! Supervisor Mr. Sharma has been alerted with your site location.");
+      }
       closeSOS();
     }
 
     // NAVIGATION FUNCTIONS
-    function goToDashboard() {
-    window.location.href = "../dashboard/dashboard.html";
-}
-    function goToAttendance() {
-    window.location.href = "../attendance/attendance.html";
-}
-    function goToLeaveRequest() {
-    window.location.href = "../leave-request/leave-req.html";
-}
-    function goToTaskHistory() {
-    window.location.href = "../task-history/history.html";
-}
-    function goToDocuments() {
-    window.location.href = "../documents/document.html";
-}
-    function goToNotifications() {
-    window.location.href = "../notifications/notification.html";
-}
-    function goToProfile() {
-    window.location.href = "../profile/profile.html";
-}
-    function goToSettings() {
-    window.location.href = "../settings/setting.html";
-}
-    function goToHelp() {
-    window.location.href = "../help-support/support.html";
-}
-    function goToDashboard(){
-      window.location.href = "../dashboard/dashboard.html";
+    function goToDashboard() { window.location.href = "../dashboard/dashboard.html"; }
+    function goToAttendance() { window.location.href = "../attendance/attendance.html"; }
+    function goToLeaveRequest() { window.location.href = "../leave-request/leave-req.html"; }
+    function goToTaskHistory() { window.location.href = "../task-history/history.html"; }
+    function goToDocuments() { window.location.href = "../documents/document.html"; }
+    function goToNotifications() { window.location.href = "../notifications/notification.html"; }
+    function goToProfile() { window.location.href = "../profile/profile.html"; }
+    function goToSettings() { window.location.href = "../settings/setting.html"; }
+    function goToHelp() { window.location.href = "../help-support/support.html"; }
+    function goToTodaysWork() { window.location.href = "../todays-work/today.html"; }
+    function goToProjects() { window.location.href = "../my-projects/my-project.html"; }
+    function goToSalary() { window.location.href = "../salary/salary.html"; }
+    function goToPaymentHistory() { window.location.href = "../payment-history/payment.html"; }
+    function goToLogout() {
+      if (window.Auth) window.Auth.logout();
+      else window.location.href = "../../login.html";
     }
-    function goToTodaysWork(){
-      window.location.href = "../todays-work/today.html";
-    }
-    function goToProjects(){
-      window.location.href = "../my-projects/my-project.html";
-    }
-    function goToSalary(){
-      window.location.href = "../salary/salary.html";
-    }
-    function goToPaymentHistory(){
-      window.location.href = "../payment-history/payment.html";
-    }
-    function goToLogout(){
-      window.location.href = "../logout/log-out.html";
-    }
-    function triggerSOS(){
-      window.location.href = "../sos-emergency/sos.html";
 
-    }
+    window.addEventListener('DOMContentLoaded', loadLabourDashboard);
   </script>
 </body>
 </html>

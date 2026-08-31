@@ -2,34 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Company Attendance Dashboard</title>
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Portal - Contractor Management</title>
   <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-
-  <!-- 1. ROUTE PROTECTION: Check if user is logged in -->
-  <script>
-    if (localStorage.getItem("isLoggedIn") !== "true") {
-      window.location.href = "login.html";
-    }
-  </script>
-
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Chart.js for Data Visualizations -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     :root {
       --primary: #ff6b00;
       --primary-dark: #e05d00;
+      --bg-dark: #121824;
       --bg-sidebar: #1e2738;
-      --bg-page: #f4f7f6;
       --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
       --text-main: #2c3e50;
-      --text-muted: #7f8c8d;
+      --text-light: #7f8c8d;
       --border-color: #e2e8f0;
-      
+      --danger: #dc2626;
       --success: #16a34a;
       --warning: #d97706;
-      --danger: #dc2626;
-      --info: #2563eb;
+      --info: #0284c7;
     }
 
     * {
@@ -40,607 +33,590 @@
     }
 
     body {
+      display: flex;
+      height: 100vh;
       background-color: var(--bg-page);
       color: var(--text-main);
-      display: flex;
-      min-height: 100vh;
+      overflow: hidden;
     }
 
-    /* Layout Structure */
+    /* ================= SIDEBAR ================= */
     .sidebar {
-      width: 250px;
+      width: 260px;
       background-color: var(--bg-sidebar);
       color: #fff;
       display: flex;
       flex-direction: column;
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      z-index: 100;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
     }
 
     .sidebar-header {
       padding: 20px;
-      font-size: 1.2rem;
-      font-weight: 700;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background-color: rgba(0,0,0,0.2);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
       color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
     }
 
     .sidebar-menu {
       list-style: none;
-      padding: 20px 0;
-      flex-grow: 1;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
     }
 
-    .sidebar-menu li a {
+    .menu-item {
       display: flex;
       align-items: center;
-      gap: 12px;
       padding: 12px 20px;
-      color: #a0aec0;
+      color: #b8c7ce;
       text-decoration: none;
-      font-size: 0.95rem;
-      transition: all 0.2s;
-    }
-
-    .sidebar-menu li.active a, .sidebar-menu li a:hover {
-      color: #fff;
-      background-color: rgba(255, 107, 0, 0.15);
-      border-left: 4px solid var(--primary);
-    }
-
-    .logout-btn {
-      padding: 15px 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      color: #ef4444;
+      font-size: 0.9rem;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      font-weight: 600;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
     }
 
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
     .main-wrapper {
-      margin-left: 250px;
       flex: 1;
       display: flex;
       flex-direction: column;
+      overflow-y: auto;
+      position: relative;
     }
 
-    header {
-      background: var(--bg-card);
-      padding: 16px 32px;
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
       border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-    }
-
-    .page-title h1 {
-      font-size: 1.4rem;
-      font-weight: 700;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .content-area {
-      padding: 32px;
-      max-width: 1400px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    /* Buttons */
-    .btn {
-      padding: 8px 16px;
-      border-radius: 6px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid transparent;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .btn-primary { background-color: var(--primary); color: #fff; }
-    .btn-primary:hover { background-color: var(--primary-dark); }
-    .btn-outline { background-color: #fff; border-color: var(--border-color); color: var(--text-main); }
-    .btn-outline:hover { background-color: #f8fafc; }
-    .btn-success { background-color: var(--success); color: #fff; }
-    .btn-success:hover { background-color: #15803d; }
-    .btn-danger { background-color: var(--danger); color: #fff; }
-    .btn-danger:hover { background-color: #b91c1c; }
-
-    /* Summary KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-
-    .kpi-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 600;
-    }
-
-    .kpi-value {
-      font-size: 1.6rem;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .kpi-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    /* Filter Toolbar */
-    .toolbar-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 16px 20px;
-      margin-bottom: 24px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
       gap: 12px;
-      align-items: center;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
     }
 
-    .filter-control {
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= PAGE COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      align-items: flex-end;
+    }
+
+    .form-group {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .filter-control label {
-      font-size: 0.75rem;
+    .form-group label {
+      font-size: 0.78rem;
+      color: var(--text-light);
       font-weight: 600;
-      color: var(--text-muted);
     }
 
-    select, input[type="date"], input[type="text"] {
+    .form-control {
       padding: 8px 12px;
       border: 1px solid var(--border-color);
       border-radius: 6px;
-      font-size: 0.875rem;
+      font-size: 0.88rem;
       outline: none;
+      color: var(--text-main);
       background: #fff;
     }
 
-    select:focus, input:focus {
-      border-color: var(--primary);
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
     }
 
-    /* Data Table */
-    .table-card {
+    .stat-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    }
-
-    .table-responsive {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 0.875rem;
-    }
-
-    th {
-      background-color: #f8fafc;
-      padding: 12px 16px;
-      font-weight: 600;
-      color: var(--text-muted);
-      border-bottom: 1px solid var(--border-color);
-      white-space: nowrap;
-    }
-
-    td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border-color);
-      vertical-align: middle;
-    }
-
-    tbody tr:hover {
-      background-color: #fcfcfc;
-    }
-
-    /* Badges */
-    .badge {
-      padding: 4px 10px;
       border-radius: 12px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      display: inline-block;
+      padding: 18px;
     }
 
-    .badge-present { background: #dcfce7; color: var(--success); }
-    .badge-halfday { background: #fef3c7; color: var(--warning); }
-    .badge-absent { background: #fee2e2; color: var(--danger); }
-    
-    .approval-status {
+    .stat-card .label {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card .sub-text {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-weight: 600;
-      font-size: 0.8rem;
+      justify-content: space-between;
     }
 
-    .approved { color: var(--success); }
-    .pending { color: var(--warning); }
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
 
-    /* Responsive adjustments */
-    @media (max-width: 992px) {
-      .sidebar { width: 70px; }
-      .sidebar-header span, .sidebar-menu span, .logout-btn span { display: none; }
-      .main-wrapper { margin-left: 70px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .status-select {
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    .status-present { background: #dcfce7; color: var(--success); }
+    .status-absent { background: #fee2e2; color: var(--danger); }
+    .status-halfday { background: #fef3c7; color: var(--warning); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
     }
   </style>
 </head>
 <body>
 
-  <!-- Navigation Sidebar -->
+  <!-- ================= SIDEBAR ================= -->
   <aside class="sidebar">
     <div class="sidebar-header">
-      <i class="fa-solid fa-building-user"></i>
-      <span>Company Portal</span>
+      <i class="fa-solid fa-hard-hat"></i>
+      <h2>Company Portal</h2>
     </div>
     <ul class="sidebar-menu">
-      <li><a href="#"><i class="fa-solid fa-chart-pie"></i> <span>Dashboard</span></a></li>
-      <li class="active"><a href="#"><i class="fa-solid fa-clipboard-user"></i> <span>Attendance</span></a></li>
-      <li><a href="#"><i class="fa-solid fa-diagram-project"></i> <span>Projects</span></a></li>
-      <li><a href="#"><i class="fa-solid fa-users"></i> <span>Contractors</span></a></li>
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item active" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../vendors/vender.html"><i class="fa-solid fa-store"></i> 🚚 Material Vendors</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
     </ul>
-    <a href="logout.html" class="logout-btn">
-      <i class="fa-solid fa-right-from-bracket"></i>
-      <span>Logout</span>
-    </a>
   </aside>
 
-  <!-- Main Content Wrapper -->
+  <!-- ================= MAIN CONTENT ================= -->
   <div class="main-wrapper">
-    <header>
-      <div class="page-title">
-        <h1>Attendance Dashboard</h1>
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">00:00:00 PM</span>
+        <span class="clock-date" id="live-date">Loading...</span>
       </div>
-      <div class="header-actions">
-        <button class="btn btn-outline" id="btn-export-pdf" onclick="exportData('PDF')">
-          <i class="fa-solid fa-file-pdf" style="color: #dc2626;"></i> Export PDF
-        </button>
-        <button class="btn btn-outline" id="btn-export-excel" onclick="exportData('Excel')">
-          <i class="fa-solid fa-file-excel" style="color: #16a34a;"></i> Export Excel
-        </button>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">SC</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Sharma Contractors</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">Primary Class-A Contractor</span>
+        </div>
       </div>
     </header>
 
-    <main class="content-area">
-
-      <!-- Today's Attendance Overview KPI Grid -->
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span>TOTAL LABOURS</span>
-            <i class="fa-solid fa-users-gear"></i>
-          </div>
-          <div class="kpi-value" id="kpi-total-labours">--</div>
-          <div class="kpi-sub" id="kpi-project-contractor-sub">-- Projects | -- Contractors</div>
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Daily Labour Attendance & Timesheet</h1>
+          <p>Track daily site attendance, mark overtime hours, and monitor daily labor cost distribution.</p>
         </div>
+        <button class="btn-primary" onclick="saveAttendance()">
+          <i class="fa-solid fa-floppy-disk"></i> Save Attendance
+        </button>
+      </div>
 
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span>ATTENDANCE RATE</span>
-            <i class="fa-solid fa-chart-line"></i>
-          </div>
-          <div class="kpi-value" id="kpi-rate">--%</div>
-          <div class="kpi-sub" id="kpi-present-sub">-- Present Today</div>
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="form-group">
+          <label>Select Date</label>
+          <input type="date" class="form-control" id="filter-date" value="2026-08-29" onchange="renderAttendance()">
         </div>
-        
-
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span>ABSENT / LEAVE</span>
-            <i class="fa-solid fa-user-xmark"></i>
-          </div>
-          <div class="kpi-value" id="kpi-absent">--</div>
-          <div class="kpi-sub" id="kpi-absent-sub">-- Half Days | -- On Leave</div>
+        <div class="form-group">
+          <label>Project Site</label>
+          <select class="form-control" id="filter-project" onchange="renderAttendance()">
+            <option value="all">All Sites</option>
+            <option value="Highway Construction">Highway Construction</option>
+            <option value="Bridge Project">Bridge Project</option>
+            <option value="Shopping Mall">Shopping Mall</option>
+          </select>
         </div>
-
-        <div class="kpi-card">
-          <div class="kpi-header">
-            <span>OVERTIME</span>
-            <i class="fa-solid fa-clock"></i>
-          </div>
-          <div class="kpi-value" id="kpi-overtime-hrs">-- hrs</div>
-          <div class="kpi-sub" id="kpi-overtime-workers">-- Workers Overtime</div>
+        <div class="form-group">
+          <label>Worker Trade</label>
+          <select class="form-control" id="filter-trade" onchange="renderAttendance()">
+            <option value="all">All Trades</option>
+            <option value="Mason">Mason</option>
+            <option value="Carpenter">Carpenter</option>
+            <option value="Helper">Helper</option>
+            <option value="Steel Fixer">Steel Fixer</option>
+          </select>
         </div>
       </div>
 
-      <!-- Filters & Actions Toolbar -->
-      <div class="toolbar-card">
-        <div class="filter-group">
-          <div class="filter-control">
-            <label>Search</label>
-            <input type="text" id="search-input" placeholder="Search labour or contractor..." oninput="applyFilters()" />
-          </div>
-          <div class="filter-control">
-            <label>Date</label>
-            <input type="date" id="filter-date" onchange="applyFilters()" />
-          </div>
-          <div class="filter-control">
-            <label>Project</label>
-            <select id="filter-project" onchange="applyFilters()">
-              <option value="All Projects">All Projects</option>
-            </select>
-          </div>
-          <div class="filter-control">
-            <label>Status</label>
-            <select id="filter-status" onchange="applyFilters()">
-              <option value="All">All Statuses</option>
-              <option value="Present">Present</option>
-              <option value="Half Day">Half Day</option>
-              <option value="Absent">Absent</option>
-            </select>
-          </div>
-          <div class="filter-control">
-            <label>Approval</label>
-            <select id="filter-approval" onchange="applyFilters()">
-              <option value="All">All Approvals</option>
-              <option value="Approved">Approved</option>
-              <option value="Pending">Pending Approval</option>
-            </select>
-          </div>
+      <!-- Summary KPI Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total On-Site</div>
+          <div class="value" id="kpi-total">0</div>
+          <div class="sub-text">Assigned workforce today</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Present</div>
+          <div class="value" style="color: var(--success);" id="kpi-present">0</div>
+          <div class="sub-text">Full shift attendance</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Half-Day</div>
+          <div class="value" style="color: var(--warning);" id="kpi-halfday">0</div>
+          <div class="sub-text">4-hour shift completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Absent</div>
+          <div class="value" style="color: var(--danger);" id="kpi-absent">0</div>
+          <div class="sub-text">Unexcused / Leave</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Estimated Daily Cost</div>
+          <div class="value" style="color: var(--primary);" id="kpi-cost">₹0</div>
+          <div class="sub-text">Includes OT multiplier</div>
         </div>
       </div>
 
-      <!-- Attendance Records Table -->
-      <div class="table-card">
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>Labour Name</th>
-                <th>Contractor</th>
-                <th>Project</th>
-                <th>Check In / Out</th>
-                <th>Hours</th>
-                <th>Status</th>
-                <th>Overtime</th>
-                <th>Company Approval</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="attendance-table-body">
-              <!-- Dynamically populated via JavaScript -->
-            </tbody>
-          </table>
+      <!-- Main Section: Table & Visual Chart -->
+      <div class="dashboard-grid">
+        <!-- Attendance Table -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-user-check" style="color: var(--primary); margin-right: 8px;"></i> Mark Labour Attendance</span>
+            <span style="font-size: 0.8rem; color: var(--text-light);" id="table-date-str">August 29, 2026</span>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Labour ID</th>
+                  <th>Name & Skill</th>
+                  <th>Project Site</th>
+                  <th>Daily Wage</th>
+                  <th>Status</th>
+                  <th>OT (Hours)</th>
+                  <th>Calculated Pay</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body">
+                <!-- Dynamically Populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Attendance Breakdown Chart -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i> Attendance Ratio</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="attendanceRatioChart"></canvas>
+          </div>
         </div>
       </div>
-
-    </main>
+    </div>
   </div>
 
   <script>
-    // JSON Data Payload
-    const dashboardData = {
-      "success": true,
-      "message": "Company attendance dashboard loaded successfully",
-      "todaySummary": {
-        "date": "2026-08-06",
-        "totalProjects": 12,
-        "totalContractors": 15,
-        "totalLabours": 320,
-        "present": 285,
-        "absent": 25,
-        "halfDay": 8,
-        "leave": 2,
-        "attendancePercentage": 89.06,
-        "totalOvertimeWorkers": 35,
-        "totalOvertimeHours": 92
-      },
-      "attendanceRecords": [
-        {
-          "attendanceId": "ATT001",
-          "labourName": "Ramesh Kumar",
-          "contractor": "Sharma Contractors",
-          "project": "Highway Construction",
-          "date": "2026-08-06",
-          "checkIn": "09:00 AM",
-          "checkOut": "06:15 PM",
-          "workingHours": 9.15,
-          "status": "Present",
-          "overtime": 1.15,
-          "markedBy": "Contractor",
-          "approvedByCompany": true
-        },
-        {
-          "attendanceId": "ATT002",
-          "labourName": "Mukesh Patel",
-          "contractor": "Patel Builders",
-          "project": "Bridge Project",
-          "date": "2026-08-06",
-          "checkIn": "09:20 AM",
-          "checkOut": "01:00 PM",
-          "workingHours": 4,
-          "status": "Half Day",
-          "overtime": 0,
-          "markedBy": "Contractor",
-          "approvedByCompany": false
-        }
-      ],
-      "filters": {
-        "date": "2026-08-06",
-        "project": "All Projects",
-        "contractor": "All Contractors",
-        "status": "All",
-        "approvalStatus": "All"
-      },
-      "actions": {
-        "viewAttendance": true,
-        "searchAttendance": true,
-        "filterAttendance": true,
-        "viewHistory": true,
-        "viewMonthlyAttendance": true,
-        "approveAttendance": true,
-        "rejectAttendance": true,
-        "downloadReport": true,
-        "exportPDF": true,
-        "exportExcel": true,
-        "exportCSV": true,
-        "markAttendance": false,
-        "editAttendance": false,
-        "deleteAttendance": false
-      }
-    };
+    // Embedded Labour & Attendance Dataset
+    let labourData = [
+      { id: "LBR-101", name: "Ramesh Kumar", trade: "Mason", project: "Highway Construction", dailyWage: 800, status: "Present", otHours: 2 },
+      { id: "LBR-102", name: "Mukesh Patel", trade: "Carpenter", project: "Bridge Project", dailyWage: 850, status: "Present", otHours: 1 },
+      { id: "LBR-103", name: "Sunil Verma", trade: "Helper", project: "Highway Construction", dailyWage: 500, status: "Present", otHours: 0 },
+      { id: "LBR-104", name: "Anil Sharma", trade: "Steel Fixer", project: "Shopping Mall", dailyWage: 750, status: "Half-Day", otHours: 0 },
+      { id: "LBR-105", name: "Rajesh Singh", trade: "Helper", project: "Bridge Project", dailyWage: 500, status: "Absent", otHours: 0 },
+      { id: "LBR-106", name: "Dinesh Yadav", trade: "Mason", project: "Shopping Mall", dailyWage: 800, status: "Present", otHours: 3 },
+      { id: "LBR-107", name: "Suresh Gupta", trade: "Carpenter", project: "Highway Construction", dailyWage: 850, status: "Present", otHours: 0 }
+    ];
 
-    let records = [...dashboardData.attendanceRecords];
+    let ratioChart = null;
 
-    // Initialize Dashboard UI
-    function initDashboard() {
-      const summary = dashboardData.todaySummary;
-      
-      // Update Summary KPIs
-      document.getElementById('kpi-total-labours').innerText = summary.totalLabours;
-      document.getElementById('kpi-project-contractor-sub').innerText = `${summary.totalProjects} Projects | ${summary.totalContractors} Contractors`;
-      
-      document.getElementById('kpi-rate').innerText = `${summary.attendancePercentage}%`;
-      document.getElementById('kpi-present-sub').innerText = `${summary.present} Present Today`;
-      
-      document.getElementById('kpi-absent').innerText = summary.absent;
-      document.getElementById('kpi-absent-sub').innerText = `${summary.halfDay} Half Days | ${summary.leave} On Leave`;
-      
-      document.getElementById('kpi-overtime-hrs').innerText = `${summary.totalOvertimeHours} hrs`;
-      document.getElementById('kpi-overtime-workers').innerText = `${summary.totalOvertimeWorkers} Workers Overtime`;
+    const formatINR = (val) => '₹' + val.toLocaleString('en-IN');
 
-      // Set Filter Date
-      document.getElementById('filter-date').value = dashboardData.filters.date;
-
-      // Render Table
-      renderTable(records);
-    }
-
-    // Render Data Table
-    function renderTable(data) {
+    function renderAttendance() {
       const tbody = document.getElementById('attendance-table-body');
+      const selectedProject = document.getElementById('filter-project').value;
+      const selectedTrade = document.getElementById('filter-trade').value;
+      
       tbody.innerHTML = '';
 
-      if (data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color: var(--text-muted); padding:20px;">No attendance records found matching filters.</td></tr>`;
-        return;
-      }
+      let totalCount = 0, presentCount = 0, halfdayCount = 0, absentCount = 0, totalDailyCost = 0;
 
-      data.forEach(record => {
-        const tr = document.createElement('tr');
-        
-        let statusBadgeClass = 'badge-present';
-        if (record.status === 'Half Day') statusBadgeClass = 'badge-halfday';
-        if (record.status === 'Absent') statusBadgeClass = 'badge-absent';
+      labourData.forEach((item, index) => {
+        if (selectedProject !== 'all' && item.project !== selectedProject) return;
+        if (selectedTrade !== 'all' && item.trade !== selectedTrade) return;
 
-        const approvalBadge = record.approvedByCompany 
-          ? `<span class="approval-status approved"><i class="fa-solid fa-circle-check"></i> Approved</span>`
-          : `<span class="approval-status pending"><i class="fa-solid fa-clock"></i> Pending</span>`;
+        totalCount++;
+        let statusMultiplier = 0;
+        if (item.status === 'Present') { presentCount++; statusMultiplier = 1; }
+        else if (item.status === 'Half-Day') { halfdayCount++; statusMultiplier = 0.5; }
+        else if (item.status === 'Absent') { absentCount++; statusMultiplier = 0; }
 
-        let actionButtons = '';
-        if (dashboardData.actions.approveAttendance && !record.approvedByCompany) {
-          actionButtons = `<button class="btn btn-success" style="padding: 4px 8px; font-size:0.75rem;" onclick="toggleApproval('${record.attendanceId}', true)">Approve</button>`;
-        } else if (dashboardData.actions.rejectAttendance && record.approvedByCompany) {
-          actionButtons = `<button class="btn btn-outline" style="padding: 4px 8px; font-size:0.75rem;" onclick="toggleApproval('${record.attendanceId}', false)">Revoke</button>`;
-        } else {
-          actionButtons = `<span style="color: var(--text-muted); font-size:0.8rem;">No Action</span>`;
-        }
+        const otHourlyRate = (item.dailyWage / 8) * 1.5; // 1.5x Overtime Rate
+        const calculatedPay = (item.dailyWage * statusMultiplier) + (item.otHours * otHourlyRate);
+        totalDailyCost += calculatedPay;
 
-        tr.innerHTML = `
-          <td><strong>${record.labourName}</strong></td>
-          <td>${record.contractor}</td>
-          <td>${record.project}</td>
-          <td>${record.checkIn} - ${record.checkOut}</td>
-          <td>${record.workingHours} hrs</td>
-          <td><span class="badge ${statusBadgeClass}">${record.status}</span></td>
-          <td>${record.overtime > 0 ? record.overtime + ' hrs' : '-'}</td>
-          <td>${approvalBadge}</td>
-          <td>${actionButtons}</td>
+        let statusClass = item.status === 'Present' ? 'status-present' : item.status === 'Half-Day' ? 'status-halfday' : 'status-absent';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${item.id}</b></td>
+            <td><b>${item.name}</b><br><small style="color:var(--text-light);">${item.trade}</small></td>
+            <td>${item.project}</td>
+            <td>${formatINR(item.dailyWage)}</td>
+            <td>
+              <select class="status-select ${statusClass}" onchange="updateWorkerStatus(${index}, 'status', this.value)">
+                <option value="Present" ${item.status==='Present'?'selected':''}>Present</option>
+                <option value="Half-Day" ${item.status==='Half-Day'?'selected':''}>Half-Day</option>
+                <option value="Absent" ${item.status==='Absent'?'selected':''}>Absent</option>
+              </select>
+            </td>
+            <td>
+              <input type="number" min="0" max="8" class="form-control" style="width:65px;" value="${item.otHours}" onchange="updateWorkerStatus(${index}, 'otHours', this.value)">
+            </td>
+            <td><b style="color:var(--primary);">${formatINR(calculatedPay)}</b></td>
+          </tr>
         `;
-        tbody.appendChild(tr);
+      });
+
+      // Update KPIs
+      document.getElementById('kpi-total').innerText = totalCount;
+      document.getElementById('kpi-present').innerText = presentCount;
+      document.getElementById('kpi-halfday').innerText = halfdayCount;
+      document.getElementById('kpi-absent').innerText = absentCount;
+      document.getElementById('kpi-cost').innerText = formatINR(totalDailyCost);
+
+      // Render Chart
+      renderChart(presentCount, halfdayCount, absentCount);
+    }
+
+    function updateWorkerStatus(index, field, value) {
+      if (field === 'otHours') value = parseFloat(value) || 0;
+      labourData[index][field] = value;
+      renderAttendance();
+    }
+
+    function renderChart(p, h, a) {
+      const ctx = document.getElementById('attendanceRatioChart').getContext('2d');
+      if (ratioChart) ratioChart.destroy();
+
+      ratioChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Present', 'Half-Day', 'Absent'],
+          datasets: [{
+            data: [p, h, a],
+            backgroundColor: ['#16a34a', '#d97706', '#dc2626']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
       });
     }
 
-    // Filter Logic
-    function applyFilters() {
-      const searchValue = document.getElementById('search-input').value.toLowerCase();
-      const statusValue = document.getElementById('filter-status').value;
-      const approvalValue = document.getElementById('filter-approval').value;
+    function saveAttendance() {
+      alert('Attendance record saved successfully for ' + document.getElementById('filter-date').value);
+    }
 
-      const filtered = records.filter(item => {
-        const matchesSearch = item.labourName.toLowerCase().includes(searchValue) || 
-                              item.contractor.toLowerCase().includes(searchValue);
-        const matchesStatus = (statusValue === 'All') || (item.status === statusValue);
-        const matchesApproval = (approvalValue === 'All') || 
-                                (approvalValue === 'Approved' && item.approvedByCompany) ||
-                                (approvalValue === 'Pending' && !item.approvedByCompany);
-
-        return matchesSearch && matchesStatus && matchesApproval;
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
       });
-
-      renderTable(filtered);
     }
 
-    // Toggle Company Approval Workflow
-    function toggleApproval(id, approveStatus) {
-      const record = records.find(r => r.attendanceId === id);
-      if (record) {
-        record.approvedByCompany = approveStatus;
-        applyFilters();
-      }
-    }
-
-    // Export Function Placeholder
-    function exportData(type) {
-      alert(`Exporting attendance data as ${type}...`);
-    }
-
-    // Run on Page Load
-    window.onload = initDashboard;
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = renderAttendance;
   </script>
+  <script src="../../../js/api.js"></script>
+  <script src="../../../js/auth.js"></script>
+  <script src="../../../js/navigation.js"></script>
 </body>
 </html>

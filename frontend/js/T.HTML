@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Portal - Login & Register</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #3480f3;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 950px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background-color: #1e293b;
+      color: #ffffff;
+      text-align: center;
+      padding: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .portal-body {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .sidebar {
+      background-color: #0f172a;
+      color: #ffffff;
+      flex: 1;
+      min-width: 280px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .sidebar .logo {
+      font-size: 18px;
+      font-weight: bold;
+      background: #334155;
+      padding: 8px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar .illustration {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar h2 {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    .sidebar p {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      line-height: 2;
+      text-align: left;
+    }
+
+    .sidebar ul li::before {
+      content: "✓ ";
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    .main-content {
+      flex: 2;
+      min-width: 320px;
+      padding: 30px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .tab-navigation {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      background-color: #e2e8f0;
+      color: #475569;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .form-section {
+      margin-bottom: 25px;
+    }
+
+    .form-section h3 {
+      font-size: 16px;
+      color: #2563eb;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 15px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #475569;
+    }
+
+    .form-group label span.required {
+      color: #ef4444;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #2563eb;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+    }
+
+    .btn-inline {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-inline:hover {
+      background-color: #0369a1;
+    }
+
+    .btn-inline:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .otp-status {
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    .otp-status.success { color: #16a34a; }
+    .otp-status.error { color: #dc2626; }
+
+    .btn-submit {
+      width: 100%;
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: #1d4ed8;
+    }
+
+    .toggle-link {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
+    }
+
+    .toggle-link a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">Company Portal</div>
+
+    <div class="portal-body">
+      <div class="sidebar">
+        <div class="logo">Company Hub</div>
+        <div class="illustration" id="sidebarIcon">🏢📊</div>
+        <h2 id="sidebarTitle">Company Portal</h2>
+        <p id="sidebarDesc">Register your company to manage projects, contractors, labour attendance, payroll, and vendors.</p>
+        <ul>
+          <li>Manage Projects</li>
+          <li>Assign Contractors</li>
+          <li>Track Labour & Attendance</li>
+          <li>Automate Payroll</li>
+        </ul>
+      </div>
+
+      <div class="main-content">
+        <div class="tab-navigation">
+          <button type="button" class="tab-btn active" id="tabRegisterBtn" onclick="showTab('register')">Register</button>
+          <button type="button" class="tab-btn" id="tabLoginBtn" onclick="showTab('login')">Login</button>
+        </div>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm">
+          <h2>🏢 Constructor Registration</h2>
+          <br>
+
+          <div class="form-section">
+            <h3>Company Information</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Company Name <span class="required">*</span></label>
+                <input type="text" id="companyName" required placeholder="Company Name">
+              </div>
+              <div class="form-group">
+                <label>Owner / Director Name <span class="required">*</span></label>
+                <input type="text" id="ownerName" required placeholder="Owner Full Name">
+              </div>
+              <div class="form-group">
+                <label>Email Address <span class="required">*</span></label>
+                <div class="input-with-btn">
+                  <input type="email" id="email" required placeholder="name@company.com">
+                  <button type="button" class="btn-inline" id="sendOtpBtn" onclick="sendEmailOTP()">Send OTP</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Enter Email OTP <span class="required">*</span></label>
+                <div class="input-with-btn">
+                  <input type="text" id="emailOtp" placeholder="6-digit OTP" disabled maxlength="6">
+                  <button type="button" class="btn-inline" id="verifyOtpBtn" onclick="verifyEmailOTP()" disabled>Verify</button>
+                </div>
+                <div id="otpStatus" class="otp-status"></div>
+              </div>
+              <div class="form-group">
+                <label>Mobile Number <span class="required">*</span></label>
+                <input type="tel" id="mobile" required placeholder="Mobile Number">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Business Details</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>GST Number</label>
+                <input type="text" id="gst" placeholder="GST Number">
+              </div>
+              <div class="form-group">
+                <label>PAN Number</label>
+                <input type="text" id="pan" placeholder="PAN Number">
+              </div>
+              <div class="form-group">
+                <label>Company Registration Number</label>
+                <input type="text" id="registrationNo" placeholder="Registration No.">
+              </div>
+              <div class="form-group">
+                <label>Industry Type</label>
+                <select id="industry">
+                  <option value="">Select Industry</option>
+                  <option value="Construction">Construction</option>
+                  <option value="Factory">Factory</option>
+                  <option value="Agriculture">Agriculture</option>
+                  <option value="Infrastructure">Infrastructure</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Office Address</h3>
+            <div class="grid-2">
+              <div class="form-group full-width">
+                <label>Office Address</label>
+                <textarea id="address" placeholder="Complete Street Address"></textarea>
+              </div>
+              <div class="form-group"><label>City</label><input type="text" id="city" placeholder="City"></div>
+              <div class="form-group"><label>District</label><input type="text" id="district" placeholder="District"></div>
+              <div class="form-group"><label>State</label><input type="text" id="state" placeholder="State"></div>
+              <div class="form-group"><label>Pincode</label><input type="number" id="pincode" placeholder="Pincode"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Account Security</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Password <span class="required">*</span></label>
+                <input type="password" id="password" required placeholder="Password">
+              </div>
+              <div class="form-group">
+                <label>Confirm Password <span class="required">*</span></label>
+                <input type="password" id="confirmPassword" required placeholder="Confirm Password">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Uploads</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Company Logo</label>
+                <input type="file" id="companyLogo" accept="image/*">
+              </div>
+              <div class="form-group">
+                <label>GST Certificate</label>
+                <input type="file" id="gstCertificate">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">REGISTER COMPANY</button>
+
+          <div class="toggle-link">
+            Already Have Account? <a onclick="showTab('login')">LOGIN</a>
+          </div>
+        </form>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="hidden">
+          <h2>🔑 Company Login</h2>
+          <br>
+          <div class="form-group">
+            <label>Mobile Number / Email <span class="required">*</span></label>
+            <input type="text" id="loginId" required placeholder="Enter registered Email or Mobile">
+          </div>
+          <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <input type="password" id="loginPassword" required placeholder="Enter password">
+          </div>
+
+          <button type="submit" class="btn-submit">LOGIN</button>
+
+          <div class="toggle-link">
+            New Company? <a onclick="showTab('register')">CREATE AN ACCOUNT</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let isEmailVerified = false;
+    let logoBase64 = '';
+
+    function showTab(tab) {
+      const regForm = document.getElementById('registerForm');
+      const loginForm = document.getElementById('loginForm');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const tabLog = document.getElementById('tabLoginBtn');
+      const icon = document.getElementById('sidebarIcon');
+      const desc = document.getElementById('sidebarDesc');
+
+      if (tab === 'login') {
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabReg.classList.remove('active');
+        tabLog.classList.add('active');
+        icon.innerText = '🔑🏢';
+        desc.innerText = 'Login to access your dashboard, track projects, and manage staff operations.';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabLog.classList.remove('active');
+        tabReg.classList.add('active');
+        icon.innerText = '🏢📊';
+        desc.innerText = 'Register your company to manage projects, contractors, labour attendance, payroll, and vendors.';
+      }
+    }
+
+    document.getElementById('companyLogo').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          logoBase64 = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function sendEmailOTP() {
+      const emailInput = document.getElementById('email').value.trim();
+      const statusDiv = document.getElementById('otpStatus');
+
+      if (!emailInput || !emailInput.includes('@')) {
+        alert('Please enter a valid email address first.');
+        return;
+      }
+
+      document.getElementById('emailOtp').disabled = false;
+      document.getElementById('verifyOtpBtn').disabled = false;
+      document.getElementById('sendOtpBtn').innerText = 'Resend OTP';
+
+      statusDiv.className = 'otp-status success';
+      statusDiv.innerText = 'OTP sent successfully to ' + emailInput + ' (Use 123456 for demo)';
+    }
+
+    function verifyEmailOTP() {
+      const otpInput = document.getElementById('emailOtp').value.trim();
+      const statusDiv = document.getElementById('otpStatus');
+
+      if (otpInput === '123456') {
+        isEmailVerified = true;
+        statusDiv.className = 'otp-status success';
+        statusDiv.innerText = '✓ Email Verified Successfully!';
+        document.getElementById('email').readOnly = true;
+        document.getElementById('emailOtp').disabled = true;
+        document.getElementById('verifyOtpBtn').disabled = true;
+        document.getElementById('sendOtpBtn').disabled = true;
+      } else {
+        statusDiv.className = 'otp-status error';
+        statusDiv.innerText = '✕ Invalid OTP. Please try again.';
+      }
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!isEmailVerified) {
+        alert('Please verify your Email Address with OTP before registering.');
+        return;
+      }
+
+      const pass = document.getElementById('password').value;
+      const confirmPass = document.getElementById('confirmPassword').value;
+
+      if (pass !== confirmPass) {
+        alert('Passwords do not match!');
+        return;
+      }
+
+      const companyData = {
+        companyName: document.getElementById('companyName').value,
+        ownerName: document.getElementById('ownerName').value,
+        email: document.getElementById('email').value,
+        mobile: document.getElementById('mobile').value,
+        gst: document.getElementById('gst').value,
+        pan: document.getElementById('pan').value,
+        registrationNo: document.getElementById('registrationNo').value,
+        industry: document.getElementById('industry').value,
+        address: document.getElementById('address').value,
+        city: document.getElementById('city').value,
+        district: document.getElementById('district').value,
+        state: document.getElementById('state').value,
+        pincode: document.getElementById('pincode').value,
+        password: pass,
+        logo: logoBase64
+      };
+
+      let db = JSON.parse(localStorage.getItem('companyDB_v1') || '[]');
+      const exists = db.some(c => c.email === companyData.email || c.mobile === companyData.mobile);
+
+      if (exists) {
+        alert('Company already registered with this Email or Mobile!');
+        showTab('login');
+        return;
+      }
+
+      db.push(companyData);
+      localStorage.setItem('companyDB_v1', JSON.stringify(db));
+
+      alert('Company Registered Successfully! Switching to Login tab...');
+      showTab('login');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('loginId').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+
+      const db = JSON.parse(localStorage.getItem('companyDB_v1') || '[]');
+      const company = db.find(c => (c.email === id || c.mobile === id) && c.password === pass);
+
+      if (company) {
+        localStorage.setItem('activeCompanySession_v1', JSON.stringify(company));
+        alert('Login Successful! Opening Dashboard...');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Invalid Email/Mobile or Password. Please try again or Register first.');
+      }
+    });
+  </script>
+</body>
+</html>

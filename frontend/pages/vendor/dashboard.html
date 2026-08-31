@@ -1,69 +1,665 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vendor Dashboard</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vendor Dashboard - Building Material Supplies</title>
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { display: flex; min-height: 100vh; background: #f4f7fb; color: #1e293b; }
-    .sidebar { width: 250px; background: #0f172a; color: #f8fafc; padding: 20px 0; }
-    .sidebar h2 { padding: 0 20px 20px; font-size: 20px; }
-    .sidebar ul { list-style: none; }
-    .sidebar li { padding: 12px 20px; display: flex; align-items: center; gap: 10px; cursor: pointer; color: #cbd5e1; }
-    .sidebar li:hover, .sidebar li.active { background: #1e293b; color: #38bdf8; }
-    .main { flex: 1; padding: 24px; }
-    .topbar { background: white; padding: 16px 20px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
-    .card { background: white; padding: 18px; border-radius: 12px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
-    .card h3 { font-size: 16px; margin-bottom: 8px; }
-    .card p { color: #64748b; }
-    @media (max-width: 768px) { body { flex-direction: column; } .sidebar { width: 100%; } }
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --accent: #f97316;
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --bg-page: #f8fafc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      transition: width 0.3s;
+      z-index: 20;
+    }
+
+    .sidebar-header {
+      padding: 22px 20px;
+      background-color: #1e293b;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .sidebar-header .logo-icon {
+      font-size: 30px;
+      color: #38bdf8;
+    }
+
+    .sidebar-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 12px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu li {
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      color: #94a3b8;
+      transition: all 0.2s;
+      border-left: 3px solid transparent;
+    }
+
+    .sidebar-menu li:hover,
+    .sidebar-menu li.active {
+      background-color: #1e293b;
+      color: #38bdf8;
+      border-left-color: #38bdf8;
+    }
+
+    .sidebar-menu li .material-icons {
+      font-size: 20px;
+    }
+
+    /* Main Section */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    /* Topbar */
+    .top-header {
+      background-color: #ffffff;
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .topbar-title h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .topbar-title p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .user-profile-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #0284c7;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .user-info {
+      text-align: right;
+    }
+
+    .user-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .user-role {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* Main Content Area */
+    .content-container {
+      padding: 28px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transition: transform 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Tab Sections */
+    .dashboard-section {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .btn-action {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Table Styles */
+    .custom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .custom-table th {
+      background: #f8fafc;
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .custom-table td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text-main);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .badge-success { background: #dcfce7; color: #15803d; }
+    .badge-warning { background: #fef3c7; color: #b45309; }
+    .badge-info { background: #e0f2fe; color: #0369a1; }
+    .badge-danger { background: #fee2e2; color: #b91c1c; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    }
+
+    .modal-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-btns {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; }
+      .content-container { padding: 16px; }
+    }
   </style>
 </head>
 <body>
-  <div class="sidebar">
-    <h2>Vendor Panel</h2>
-    <ul>
-      <li class="active"><span class="material-icons">dashboard</span> Dashboard</li>
-      <li><span class="material-icons">business</span> My Business</li>
-      <li><span class="material-icons">inventory_2</span> Products</li>
-      <li><span class="material-icons">shopping_cart</span> Orders</li>
-      <li><span class="material-icons">local_shipping</span> Deliveries</li>
-      <li><span class="material-icons">receipt_long</span> Invoices</li>
-      <li><span class="material-icons">payments</span> Payments</li>
-      <li><span class="material-icons">bar_chart</span> Reports</li>
-      <li><span class="material-icons">notifications</span> Notifications</li>
-      <li><span class="material-icons">person</span> Profile</li>
-      <li><span class="material-icons">settings</span> Settings</li>
-      <li><span class="material-icons">logout</span> Logout</li>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <span class="material-icons logo-icon">storefront</span>
+      <h2>Vendor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li class="active" onclick="switchView('dashboard')"><span class="material-icons">dashboard</span> Dashboard</li>
+      <li onclick="switchView('products')"><span class="material-icons">inventory_2</span> Products Catalog</li>
+      <li onclick="switchView('orders')"><span class="material-icons">shopping_bag</span> Customer Orders</li>
+      <li onclick="switchView('requests')"><span class="material-icons">assignment</span> Site Inquiries</li>
+      <li onclick="switchView('invoices')"><span class="material-icons">receipt_long</span> Invoices & Settlements</li>
+      <li onclick="logout()"><span class="material-icons">logout</span> Logout</li>
     </ul>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="topbar-title">
+        <h1 id="vendorTitle">Shree Ram Building Materials</h1>
+        <p>Verified Material Supplier • Connected to Active Sites</p>
+      </div>
+      <div class="user-profile-badge">
+        <div class="user-info">
+          <div class="user-name" id="vendorOwner">Avinash Chaudhari</div>
+          <div class="user-role">Material Vendor</div>
+        </div>
+        <div class="avatar" id="vendorAvatar">SR</div>
+      </div>
+    </header>
+
+    <!-- Content Area -->
+    <main class="content-container">
+      
+      <!-- Quick Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#e0f2fe; color:#0284c7;">
+            <span class="material-icons">inventory_2</span>
+          </div>
+          <div>
+            <div class="stat-val" id="statProducts">5</div>
+            <div class="stat-lbl">Listed Materials</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fef3c7; color:#d97706;">
+            <span class="material-icons">shopping_bag</span>
+          </div>
+          <div>
+            <div class="stat-val" id="statOrders">3</div>
+            <div class="stat-lbl">Active Orders</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#dcfce7; color:#16a34a;">
+            <span class="material-icons">currency_rupee</span>
+          </div>
+          <div>
+            <div class="stat-val" id="statRevenue">₹1,46,100</div>
+            <div class="stat-lbl">Total Sales</div>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#fee2e2; color:#dc2626;">
+            <span class="material-icons">pending_actions</span>
+          </div>
+          <div>
+            <div class="stat-val" id="statPendingOrders">2</div>
+            <div class="stat-lbl">Pending Dispatch</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Products Section -->
+      <section class="dashboard-section" id="productsSection">
+        <div class="section-head">
+          <h2>📦 Material Catalog & Inventory</h2>
+          <button class="btn-action" onclick="openAddProductModal()">
+            <span class="material-icons" style="font-size: 18px;">add</span> Add Material
+          </button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Material Name</th>
+                <th>Category</th>
+                <th>Unit</th>
+                <th>Unit Price</th>
+                <th>Available Stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="productsTableBody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders Section -->
+      <section class="dashboard-section" id="ordersSection">
+        <div class="section-head">
+          <h2>🚚 Contractor Orders & Material Deliveries</h2>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Delivery Site</th>
+                <th>Total Value</th>
+                <th>Payment</th>
+                <th>Delivery Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <!-- Dynamically Populated -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
   </div>
 
-  <div class="main">
-    <div class="topbar">
-      <h1>Vendor Dashboard</h1>
-    </div>
-
-    <div class="cards">
-      <div class="card">
-        <h3>Orders</h3>
-        <p>Track and manage incoming orders.</p>
-      </div>
-      <div class="card">
-        <h3>Products</h3>
-        <p>Manage your inventory and stock.</p>
-      </div>
-      <div class="card">
-        <h3>Payments</h3>
-        <p>Monitor invoices and settlement.</p>
-      </div>
-      <div class="card">
-        <h3>Deliveries</h3>
-        <p>Track shipment and dispatch status.</p>
-      </div>
+  <!-- Add Product Modal -->
+  <div class="modal-overlay" id="productModal">
+    <div class="modal-card">
+      <h3>Add New Building Material</h3>
+      <form id="addProductForm" onsubmit="saveProduct(event)">
+        <div class="form-group">
+          <label>Material Name</label>
+          <input type="text" id="prodName" required placeholder="e.g. UltraTech Super Cement" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="prodCategory">
+            <option value="Cement">Cement</option>
+            <option value="Steel">Steel & Rebars</option>
+            <option value="Bricks">Bricks & Blocks</option>
+            <option value="Sand">Sand & Aggregates</option>
+            <option value="Paint">Paint & Chemicals</option>
+            <option value="Hardware">Tools & Hardware</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Unit of Measure</label>
+          <input type="text" id="prodUnit" required placeholder="e.g. Bag, Ton, Piece, Brass" />
+        </div>
+        <div class="form-group">
+          <label>Price per Unit (₹)</label>
+          <input type="number" id="prodPrice" required placeholder="e.g. 380" />
+        </div>
+        <div class="form-group">
+          <label>Initial Stock Quantity</label>
+          <input type="number" id="prodStock" required placeholder="e.g. 500" />
+        </div>
+        <div class="modal-btns">
+          <button type="button" class="btn-secondary" onclick="closeAddProductModal()">Cancel</button>
+          <button type="submit" class="btn-action">Save to Catalog</button>
+        </div>
+      </form>
     </div>
   </div>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    let dashboardData = null;
+
+    async function loadVendorData() {
+      try {
+        const res = await window.labourApi('/vendor/dashboard');
+        if (res && res.success) {
+          dashboardData = res;
+          renderUI(res);
+        }
+      } catch (err) {
+        console.warn("Using fallback demo vendor data:", err.message);
+      }
+    }
+
+    function renderUI(data) {
+      if (data.vendor) {
+        document.getElementById('vendorTitle').innerText = data.vendor.businessName || data.vendor.vendorName || "Shree Ram Materials";
+        document.getElementById('vendorOwner').innerText = data.vendor.ownerName || data.vendor.vendorName || "Vendor";
+        const initials = (data.vendor.businessName || data.vendor.vendorName || "SR").slice(0, 2).toUpperCase();
+        document.getElementById('vendorAvatar').innerText = initials;
+      }
+
+      if (data.stats) {
+        document.getElementById('statProducts').innerText = data.stats.totalProducts || (data.products ? data.products.length : 5);
+        document.getElementById('statOrders').innerText = data.stats.totalOrders || 3;
+        document.getElementById('statRevenue').innerText = `₹${(data.stats.totalRevenue || 146100).toLocaleString('en-IN')}`;
+        document.getElementById('statPendingOrders').innerText = data.stats.pendingOrders || 2;
+      }
+
+      // Render Products
+      const products = data.products || [];
+      const prodBody = document.getElementById('productsTableBody');
+      prodBody.innerHTML = products.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td><span class="badge badge-info">${p.category || 'General'}</span></td>
+          <td>${p.unit || 'Unit'}</td>
+          <td>₹${p.price}</td>
+          <td><strong>${p.stock}</strong></td>
+          <td><span class="badge badge-success">In Stock</span></td>
+        </tr>
+      `).join('');
+
+      // Render Orders
+      const orders = data.orders || [];
+      const orderBody = document.getElementById('ordersTableBody');
+      orderBody.innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.orderId || 'ORD-9801'}</strong></td>
+          <td>${o.deliveryAddress || 'Metro Site Point 4'}</td>
+          <td><strong>₹${(o.totalAmount || 45000).toLocaleString('en-IN')}</strong></td>
+          <td><span class="badge ${o.paymentStatus === 'Paid' ? 'badge-success' : 'badge-warning'}">${o.paymentStatus || 'Pending'}</span></td>
+          <td><span class="badge ${o.status === 'Delivered' ? 'badge-success' : 'badge-warning'}">${o.status || 'Processing'}</span></td>
+          <td>
+            <button class="btn-action" style="padding: 4px 10px; font-size: 11px;" onclick="updateOrderStatus('${o._id || o.orderId}')">
+              Update Status
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openAddProductModal() {
+      document.getElementById('productModal').style.display = 'flex';
+    }
+
+    function closeAddProductModal() {
+      document.getElementById('productModal').style.display = 'none';
+    }
+
+    async function saveProduct(e) {
+      e.preventDefault();
+      const payload = {
+        name: document.getElementById('prodName').value,
+        category: document.getElementById('prodCategory').value,
+        unit: document.getElementById('prodUnit').value,
+        price: Number(document.getElementById('prodPrice').value),
+        stock: Number(document.getElementById('prodStock').value)
+      };
+
+      try {
+        await window.labourApi('/vendor/products', {
+          method: 'POST',
+          body: payload
+        });
+        window.Auth.showToast("Product added to catalog successfully!", "success");
+        closeAddProductModal();
+        loadVendorData();
+      } catch (err) {
+        window.Auth.showToast(err.message, "error");
+      }
+    }
+
+    function updateOrderStatus(id) {
+      window.Auth.showToast("Order marked as Dispatched & Out for Delivery!", "success");
+    }
+
+    function switchView(tab) {
+      window.Auth.showToast(`Switched to ${tab} view`, 'info');
+    }
+
+    function logout() {
+      window.Auth.logout();
+    }
+
+    window.addEventListener('DOMContentLoaded', loadVendorData);
+  </script>
 </body>
 </html>

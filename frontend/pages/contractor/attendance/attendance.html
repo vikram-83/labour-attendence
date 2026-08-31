@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Attendance Directory - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <!-- Chart.js for Visual Stats -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= ATTENDANCE COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .stat-card .label {
+      font-size: 0.82rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-card .sub-text {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    .btn-action {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn-action:hover {
+      background: var(--bg-page);
+      color: var(--primary);
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-light);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../overview/overview.html"><i class="fa-solid fa-chart-line"></i> 📈 Overview</a></li>
+      <li><a class="menu-item" href="../labour-management/labour-management.html"><i class="fa-solid fa-users"></i> 👷 Labour Management</a></li>
+      <li><a class="menu-item active" href="../attendance/attendance.html"><i class="fa-solid fa-clipboard-check"></i> 📑 Daily Attendance</a></li>
+      <li><a class="menu-item" href="../my-projects/my-project.html"><i class="fa-solid fa-city"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item" href="../add-new-project/add-new-project.html"><i class="fa-solid fa-folder-plus"></i> ➕ Add Project</a></li>
+      <li><a class="menu-item" href="../salary-management/salary-management.html"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Salary & Wages</a></li>
+      <li><a class="menu-item" href="../payment-history/payment-history.html"><i class="fa-solid fa-receipt"></i> 💳 Payment History</a></li>
+      <li><a class="menu-item" href="../material-requests/material.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Material Requests</a></li>
+      <li><a class="menu-item" href="../vender/vender.html"><i class="fa-solid fa-store"></i> 🚚 Approved Vendors</a></li>
+      <li><a class="menu-item" href="../reports/report.html"><i class="fa-solid fa-chart-pie"></i> 📊 Audit Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notification.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-id-badge"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/setting.html"><i class="fa-solid fa-sliders"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="../SOS.html" style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Emergency SOS</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:-- PM</span>
+        <span class="clock-date" id="live-date">Loading...</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Constructor Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Daily Workforce Attendance Log</h1>
+          <p>Track site shifts, verify check-in timestamps, monitor contractor attendance rates, and record daily entries.</p>
+        </div>
+        <button class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer;" onclick="openAddAttendanceModal()">
+          <i class="fa-solid fa-plus"></i> Mark New Entry
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="filter-bar">
+        <div class="filter-group">
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Search Worker / Contractor</label>
+            <input type="text" class="form-control" id="search-input" placeholder="Search name or ID..." onkeyup="filterAttendance()" />
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Attendance Status</label>
+            <select class="form-control" id="filter-status" onchange="filterAttendance()">
+              <option value="All">All Statuses</option>
+              <option value="Present">Present</option>
+              <option value="Half Day">Half Day</option>
+              <option value="Absent">Absent</option>
+              <option value="On Leave">On Leave</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size: 0.78rem; color: var(--text-light); display: block; margin-bottom: 4px;">Contractor Firm</label>
+            <select class="form-control" id="filter-contractor" onchange="filterAttendance()">
+              <option value="All">All Contractors</option>
+              <option value="Sharma Contractors">Sharma Contractors</option>
+              <option value="Patel Builders">Patel Builders</option>
+              <option value="Verma Infrastructure">Verma Infrastructure</option>
+              <option value="Gupta Electricals">Gupta Electricals</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn-primary" style="background: var(--bg-sidebar); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; height: 36px;" onclick="resetFilters()">
+          <i class="fa-solid fa-arrows-rotate"></i> Reset Filters
+        </button>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Scheduled</div>
+          <div class="value" style="color: var(--primary);" id="kpi-total-scheduled">0</div>
+          <div class="sub-text">Expected workers today</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Present Today</div>
+          <div class="value" style="color: var(--success);" id="kpi-present-today">0</div>
+          <div class="sub-text">Full shift completed</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Half Day / Partial</div>
+          <div class="value" style="color: var(--warning);" id="kpi-half-day">0</div>
+          <div class="sub-text">Reduced hours</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Absent Workers</div>
+          <div class="value" style="color: var(--danger);" id="kpi-absent">0</div>
+          <div class="sub-text">Unexcused missing</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Total Overtime Hours</div>
+          <div class="value" style="color: var(--info);" id="kpi-overtime">0 hrs</div>
+          <div class="sub-text">Logged extra shift time</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Attendance Rate</div>
+          <div class="value" style="color: var(--success);" id="kpi-rate">0%</div>
+          <div class="sub-text">Turnout ratio</div>
+        </div>
+      </div>
+
+      <!-- Visual Charts Grid Row 1 -->
+      <div class="dashboard-grid">
+        <!-- Daily Attendance Breakdown -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 8px;"></i> Status Distribution</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Weekly Turnout Trend -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-chart-line" style="color: var(--primary); margin-right: 8px;"></i> Weekly Attendance Trend (%)</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Attendance Table -->
+      <div class="card-panel" style="margin-bottom: 24px;">
+        <div class="card-title">
+          <span><i class="fa-solid fa-calendar-days" style="color: var(--primary); margin-right: 8px;"></i> Today's Attendance Logs</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Worker Name</th>
+                <th>Contractor Firm</th>
+                <th>Assigned Project</th>
+                <th>Check-In Time</th>
+                <th>Check-Out Time</th>
+                <th>Overtime (Hrs)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="attendance-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Summary Tables -->
+      <div class="dashboard-grid">
+        <!-- Contractor Turnout Summary -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-building-user" style="color: var(--primary); margin-right: 8px;"></i> Contractor Attendance Rates</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Contractor</th>
+                <th>Expected</th>
+                <th>Present</th>
+                <th>Turnout Rate</th>
+              </tr>
+            </thead>
+            <tbody id="contractor-summary-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Overtime Hours Log -->
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-user-clock" style="color: var(--primary); margin-right: 8px;"></i> Highest Overtime Logged Today</span>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Worker Name</th>
+                <th>Contractor Firm</th>
+                <th>Overtime Hours</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="overtime-summary-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Add/Mark Attendance Modal -->
+  <div class="modal-overlay" id="addAttendanceModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-calendar-plus" style="color: var(--primary);"></i> Mark Attendance Entry</h3>
+        <button class="modal-close" onclick="closeAddAttendanceModal()">&times;</button>
+      </div>
+      <form id="addAttendanceForm" onsubmit="handleFormSubmit(event)">
+        <div class="form-group">
+          <label>Worker Full Name</label>
+          <input type="text" class="form-control" id="input-worker-name" required placeholder="e.g. Ramesh Kumar" />
+        </div>
+        <div class="form-group">
+          <label>Contractor Firm</label>
+          <select class="form-control" id="input-contractor" required>
+            <option value="Sharma Contractors">Sharma Contractors</option>
+            <option value="Patel Builders">Patel Builders</option>
+            <option value="Verma Infrastructure">Verma Infrastructure</option>
+            <option value="Gupta Electricals">Gupta Electricals</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Assigned Project</label>
+          <input type="text" class="form-control" id="input-project" required placeholder="e.g. Metro Line Extension" />
+        </div>
+        <div class="form-group">
+          <label>Check-In Time</label>
+          <input type="time" class="form-control" id="input-checkin" required value="08:00" />
+        </div>
+        <div class="form-group">
+          <label>Check-Out Time</label>
+          <input type="time" class="form-control" id="input-checkout" required value="17:00" />
+        </div>
+        <div class="form-group">
+          <label>Overtime Hours</label>
+          <input type="number" class="form-control" id="input-overtime" min="0" max="12" step="0.5" value="0" required />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="input-status" required>
+            <option value="Present">Present</option>
+            <option value="Half Day">Half Day</option>
+            <option value="Absent">Absent</option>
+            <option value="On Leave">On Leave</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" style="background: var(--text-light); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;" onclick="closeAddAttendanceModal()">Cancel</button>
+          <button type="submit" class="btn-primary" style="background: var(--primary); color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Save Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Data Integration & Scripting -->
+  <script>
+    // Initial Dataset
+    const attendanceData = [
+      { id: 1, workerName: "Ramesh Kumar", contractor: "Sharma Contractors", project: "Metro Line Extension", checkIn: "08:00 AM", checkOut: "05:00 PM", overtime: 2, status: "Present" },
+      { id: 2, workerName: "Suresh Yadav", contractor: "Sharma Contractors", project: "Metro Line Extension", checkIn: "08:15 AM", checkOut: "05:00 PM", overtime: 0, status: "Present" },
+      { id: 3, workerName: "Amit Patel", contractor: "Patel Builders", project: "Skyline Tower B", checkIn: "08:00 AM", checkOut: "01:00 PM", overtime: 0, status: "Half Day" },
+      { id: 4, workerName: "Vikram Singh", contractor: "Patel Builders", project: "Skyline Tower B", checkIn: "08:30 AM", checkOut: "05:30 PM", overtime: 1.5, status: "Present" },
+      { id: 5, workerName: "Rajesh Verma", contractor: "Verma Infrastructure", project: "Highway Bridge #4", checkIn: "-", checkOut: "-", overtime: 0, status: "Absent" },
+      { id: 6, workerName: "Manoj Gupta", contractor: "Gupta Electricals", project: "Commercial Complex", checkIn: "09:00 AM", checkOut: "06:00 PM", overtime: 3, status: "Present" },
+      { id: 7, workerName: "Dinesh Sharma", contractor: "Sharma Contractors", project: "Metro Line Extension", checkIn: "-", checkOut: "-", overtime: 0, status: "On Leave" }
+    ];
+
+    let statusChartInstance = null;
+    let trendChartInstance = null;
+    let currentAttendance = [...attendanceData];
+
+    function initAttendance() {
+      renderSummaryKPIs();
+      renderAttendanceTable(currentAttendance);
+      renderContractorSummary();
+      renderOvertimeSummary();
+      renderCharts();
+    }
+
+    function renderSummaryKPIs() {
+      const total = currentAttendance.length;
+      const present = currentAttendance.filter(a => a.status === 'Present').length;
+      const halfDay = currentAttendance.filter(a => a.status === 'Half Day').length;
+      const absent = currentAttendance.filter(a => a.status === 'Absent').length;
+      const overtime = currentAttendance.reduce((acc, a) => acc + (a.overtime || 0), 0);
+      const rate = total > 0 ? (((present + halfDay * 0.5) / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-total-scheduled').innerText = total;
+      document.getElementById('kpi-present-today').innerText = present;
+      document.getElementById('kpi-half-day').innerText = halfDay;
+      document.getElementById('kpi-absent').innerText = absent;
+      document.getElementById('kpi-overtime').innerText = overtime + ' hrs';
+      document.getElementById('kpi-rate').innerText = rate + '%';
+    }
+
+    function renderAttendanceTable(data) {
+      const tbody = document.getElementById('attendance-table-body');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-light); padding: 20px;">No attendance logs match the current filters.</td></tr>`;
+        return;
+      }
+
+      data.forEach(a => {
+        let badgeClass = 'badge-success';
+        if (a.status === 'Half Day') badgeClass = 'badge-warning';
+        if (a.status === 'Absent') badgeClass = 'badge-danger';
+        if (a.status === 'On Leave') badgeClass = 'badge-info';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${a.workerName}</b></td>
+            <td>${a.contractor}</td>
+            <td>${a.project}</td>
+            <td>${a.checkIn}</td>
+            <td>${a.checkOut}</td>
+            <td><b>${a.overtime} hrs</b></td>
+            <td><span class="badge ${badgeClass}">${a.status}</span></td>
+            <td>
+              <button class="btn-action" title="Edit Entry" onclick="alert('Editing log for: ${a.workerName}')"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button class="btn-action" title="View History" onclick="alert('Viewing history of: ${a.workerName}')"><i class="fa-solid fa-eye"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderContractorSummary() {
+      const tbody = document.getElementById('contractor-summary-body');
+      tbody.innerHTML = '';
+
+      const contractorMap = {};
+      currentAttendance.forEach(a => {
+        if (!contractorMap[a.contractor]) {
+          contractorMap[a.contractor] = { total: 0, present: 0 };
+        }
+        contractorMap[a.contractor].total += 1;
+        if (a.status === 'Present' || a.status === 'Half Day') {
+          contractorMap[a.contractor].present += 1;
+        }
+      });
+
+      Object.keys(contractorMap).forEach(key => {
+        const item = contractorMap[key];
+        const rate = ((item.present / item.total) * 100).toFixed(0);
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${key}</b></td>
+            <td>${item.total}</td>
+            <td>${item.present}</td>
+            <td><span class="badge badge-success">${rate}% Turnout</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderOvertimeSummary() {
+      const tbody = document.getElementById('overtime-summary-body');
+      tbody.innerHTML = '';
+
+      const sorted = [...currentAttendance]
+        .filter(a => a.overtime > 0)
+        .sort((a, b) => b.overtime - a.overtime);
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-light); padding: 12px;">No overtime hours logged today.</td></tr>`;
+        return;
+      }
+
+      sorted.forEach(a => {
+        tbody.innerHTML += `
+          <tr>
+            <td><b>${a.workerName}</b></td>
+            <td>${a.contractor}</td>
+            <td><b>${a.overtime} hrs</b></td>
+            <td><span class="badge badge-info">Logged</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderCharts() {
+      const present = currentAttendance.filter(a => a.status === 'Present').length;
+      const halfDay = currentAttendance.filter(a => a.status === 'Half Day').length;
+      const absent = currentAttendance.filter(a => a.status === 'Absent').length;
+      const onLeave = currentAttendance.filter(a => a.status === 'On Leave').length;
+
+      if (statusChartInstance) statusChartInstance.destroy();
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      // 1. Status Distribution Doughnut Chart
+      statusChartInstance = new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Present', 'Half Day', 'Absent', 'On Leave'],
+          datasets: [{
+            data: [present, halfDay, absent, onLeave],
+            backgroundColor: ['#16a34a', '#d97706', '#dc2626', '#0284c7']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 2. Weekly Turnout Trend Line Chart
+      trendChartInstance = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'],
+          datasets: [{
+            label: 'Attendance Rate (%)',
+            data: [92, 88, 95, 91, 89, 94, 85],
+            borderColor: '#ff6b00',
+            backgroundColor: 'rgba(255, 107, 0, 0.1)',
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    // Filter Logic
+    function filterAttendance() {
+      const searchValue = document.getElementById('search-input').value.toLowerCase();
+      const statusValue = document.getElementById('filter-status').value;
+      const contractorValue = document.getElementById('filter-contractor').value;
+
+      currentAttendance = attendanceData.filter(a => {
+        const matchesSearch = a.workerName.toLowerCase().includes(searchValue) || a.project.toLowerCase().includes(searchValue);
+        const matchesStatus = statusValue === 'All' || a.status === statusValue;
+        const matchesContractor = contractorValue === 'All' || a.contractor === contractorValue;
+
+        return matchesSearch && matchesStatus && matchesContractor;
+      });
+
+      initAttendance();
+    }
+
+    function resetFilters() {
+      document.getElementById('search-input').value = '';
+      document.getElementById('filter-status').value = 'All';
+      document.getElementById('filter-contractor').value = 'All';
+      currentAttendance = [...attendanceData];
+      initAttendance();
+    }
+
+    // Modal Controls
+    function openAddAttendanceModal() {
+      document.getElementById('addAttendanceModal').style.display = 'flex';
+    }
+
+    function closeAddAttendanceModal() {
+      document.getElementById('addAttendanceModal').style.display = 'none';
+    }
+
+    function formatAMPM(timeString) {
+      if (!timeString || timeString === '-') return '-';
+      let [hours, minutes] = timeString.split(':');
+      hours = parseInt(hours);
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+      return `${hours.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const workerName = document.getElementById('input-worker-name').value;
+      const contractor = document.getElementById('input-contractor').value;
+      const project = document.getElementById('input-project').value;
+      const checkInRaw = document.getElementById('input-checkin').value;
+      const checkOutRaw = document.getElementById('input-checkout').value;
+      const overtime = parseFloat(document.getElementById('input-overtime').value) || 0;
+      const status = document.getElementById('input-status').value;
+
+      const newEntry = {
+        id: attendanceData.length + 1,
+        workerName: workerName,
+        contractor: contractor,
+        project: project,
+        checkIn: status === 'Absent' || status === 'On Leave' ? '-' : formatAMPM(checkInRaw),
+        checkOut: status === 'Absent' || status === 'On Leave' ? '-' : formatAMPM(checkOutRaw),
+        overtime: status === 'Absent' || status === 'On Leave' ? 0 : overtime,
+        status: status
+      };
+
+      attendanceData.push(newEntry);
+      currentAttendance = [...attendanceData];
+      initAttendance();
+      closeAddAttendanceModal();
+      document.getElementById('addAttendanceForm').reset();
+    }
+
+    // Live Clock Functionality
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    window.onload = initAttendance;
+  </script>
+</body>
+</html>

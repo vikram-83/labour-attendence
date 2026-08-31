@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contractor Portal - Management Profile</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: orange;
+      --primary-dark: lab(85.43% -5.5 84.56);
+      --bg-dark: #0f172a;
+      --bg-sidebar: #1e293b;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-light: #64748b;
+      --border-color: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --info: #06b6d4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: #f8fafc;
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.05);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 13px 20px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 12px;
+    }
+
+    .menu-item.sos-btn {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      margin: 10px 15px;
+      border-radius: 6px;
+      border-left: none;
+      font-weight: 600;
+    }
+
+    .menu-item.sos-btn:hover {
+      background-color: var(--danger);
+      color: #fff;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      background: #f1f5f9;
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid #cbd5e1;
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+    }
+
+    .user-avatar-top img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    /* ================= PROFILE STYLES ================= */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 25px;
+    }
+
+    .profile-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px auto;
+    }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      font-size: 3rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      object-fit: cover;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .change-photo-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: var(--primary);
+      color: white;
+      border: 2px solid white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .change-photo-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .profile-name {
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .profile-role {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      margin-bottom: 15px;
+    }
+
+    .badge-verified {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #ecfdf5;
+      color: var(--success);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .card-info-list {
+      text-align: left;
+      border-top: 1px solid var(--border-color);
+      padding-top: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+
+    .card-info-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: #334155;
+    }
+
+    .card-info-item i {
+      color: var(--primary);
+      width: 18px;
+      margin-top: 3px;
+    }
+
+    /* Form Styles */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-control {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #f8fafc;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 15px 0 10px 0;
+      grid-column: span 2;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Permissions Section */
+    .permissions-grid {
+      grid-column: span 2;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 5px;
+    }
+
+    .permission-card {
+      background: #f1f5f9;
+      border: 1px solid var(--border-color);
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .permission-card label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 22px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(18px);
+    }
+
+    .save-bar {
+      margin-top: 25px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-save {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-save:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-cancel {
+      background: #e2e8f0;
+      color: var(--text-main);
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .toast-msg {
+      display: none;
+      background: var(--success);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-weight: 600;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" onclick="goToDashboard()"><i class="fa-solid fa-chart-line"></i> 📊 Admin Dashboard</a></li>
+      <li><a class="menu-item" onclick="goToWorkforce()"><i class="fa-solid fa-users"></i> 👷 Workforce Directory</a></li>
+      <li><a class="menu-item" onclick="goToApprovals()"><i class="fa-solid fa-clipboard-check"></i> 📑 Attendance Approvals</a></li>
+      <li><a class="menu-item" onclick="goToProjects()"><i class="fa-solid fa-city"></i> 🏗️ Site Operations</a></li>
+      <li><a class="menu-item" onclick="goToDisbursement()"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Wage Disbursement</a></li>
+      <li><a class="menu-item" onclick="goToReports()"><i class="fa-solid fa-chart-pie"></i> 📈 Site Audit Reports</a></li>
+      <li><a class="menu-item active" onclick="goToProfile()"><i class="fa-solid fa-id-badge"></i> 👤 Manager Profile</a></li>
+      <li><a class="menu-item" onclick="goToSettings()"><i class="fa-solid fa-sliders"></i> ⚙️ System Settings</a></li>
+      <li><a class="menu-item sos-btn" onclick="triggerSOS()"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Site Emergency Broadcast</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <div class="clock-time" id="realtime-clock">--:--:-- --</div>
+        <div class="clock-date" id="realtime-date">Loading date...</div>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top" id="topAvatar">V</div>
+        <div>
+          <h4 id="topName">Vikram Chaudhari</h4>
+          <p style="font-size: 0.8rem; color: var(--text-light);">Class-A Contractor (CTR-9082)</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-body">
+
+      <!-- PROFILE VIEW -->
+      <section id="profile" class="view-section active">
+
+        <div id="toastSuccess" class="toast-msg">
+          <i class="fa-solid fa-circle-check"></i> Contractor Profile & Administrative Authority Saved Successfully!
+        </div>
+
+        <div class="profile-layout">
+
+          <!-- LEFT: LIVE PREVIEW CARD -->
+          <div class="profile-card">
+            <div class="avatar-wrapper">
+              <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=200" alt="Vikram Chaudhari" class="profile-avatar" id="avatarPreview">
+              <label for="photoInput" class="change-photo-btn" title="Upload Photo">
+                <i class="fa-solid fa-camera"></i>
+              </label>
+              <input type="file" id="photoInput" accept="image/*" style="display: none;" onchange="handlePhotoUpload(event)">
+            </div>
+
+            <h3 class="profile-name" id="previewName">Vikram Chaudhari</h3>
+            <p class="profile-role">Prime Contractor • ID: CTR-9082</p>
+            <span class="badge-verified"><i class="fa-solid fa-shield-check"></i> Licensed Operator</span>
+
+            <div class="card-info-list">
+              <div class="card-info-item">
+                <i class="fa-solid fa-phone"></i>
+                <span id="previewPhone">+91 834 9781371</span>
+              </div>
+              <div class="card-info-item">
+                <i class="fa-solid fa-location-dot"></i>
+                <span id="previewAddress">Satna Industrial Area, Zone-4, Satna, MP</span>
+              </div>
+              <div class="card-info-item">
+                <i class="fa-solid fa-building-user"></i>
+                <span id="previewFirm">Chaudhari Infrastructure Ltd.</span>
+              </div>
+              <div class="card-info-item">
+                <i class="fa-solid fa-users-gear"></i>
+                <span id="previewCapacity">Workforce Allocation: 150 Workers</span>
+              </div>
+              <div class="card-info-item">
+                <i class="fa-solid fa-building-columns"></i>
+                <span id="previewBank">HDFC Bank (A/C: XXXX8890)</span>
+              </div>
+              <div class="card-info-item">
+                <i class="fa-solid fa-file-contract"></i>
+                <span id="previewLicense">License: MP-STN-2024-C9</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT: EDITABLE PROFILE FORM -->
+          <div class="panel">
+            <h3 style="font-size: 1.2rem; margin-bottom: 15px;">
+              <i class="fa-solid fa-user-gear" style="color: var(--primary);"></i> Edit Contractor Credentials & Authority
+            </h3>
+
+            <form id="profileForm" onsubmit="saveProfile(event)">
+              <div class="form-grid">
+
+                <!-- 1. Firm & Administrative Details -->
+                <div class="section-title">
+                  <i class="fa-solid fa-address-card"></i> 1. Administrative Identity & License
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-user-tie"></i> Full Name</label>
+                  <input type="text" id="inputName" class="form-control" value="Vikram Chaudhari" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-phone"></i> Contact Phone</label>
+                  <input type="tel" id="inputPhone" class="form-control" value="+91 834 9781371" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-building"></i> Company / Firm Name</label>
+                  <input type="text" id="inputFirm" class="form-control" value="Chaudhari Infrastructure Ltd." required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-file-signature"></i> Contractor License ID</label>
+                  <input type="text" id="inputLicense" class="form-control" value="MP-STN-2024-C9" required>
+                </div>
+
+                <div class="form-group full-width">
+                  <label class="form-label"><i class="fa-solid fa-location-dot"></i> Registered Office Address</label>
+                  <textarea id="inputAddress" class="form-control" rows="2" required>Satna Industrial Area, Zone-4, Satna, MP - 485001</textarea>
+                </div>
+
+                <!-- 2. Operational Capacity -->
+                <div class="section-title">
+                  <i class="fa-solid fa-city"></i> 2. Operations & Site Allocation
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-users"></i> Max Worker Capacity</label>
+                  <input type="number" id="inputCapacity" class="form-control" value="150" min="1" max="5000" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label"><i class="fa-solid fa-indian-rupee-sign"></i> Max Daily Approval Limit</label>
+                  <input type="text" id="inputLimit" class="form-control" value="₹2,50,000" required>
+                </div>
+
+                <!-- 3. Banking & Tax Info -->
+                <div class="section-title">
+                  <i class="fa-solid fa-building-columns"></i> 3. Commercial Banking & Taxation
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Commercial Bank</label>
+                  <input type="text" id="inputBankName" class="form-control" value="HDFC Bank" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Account Number</label>
+                  <input type="text" id="inputAccNo" class="form-control" value="XXXX8890" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">IFSC Code</label>
+                  <input type="text" id="inputIFSC" class="form-control" value="HDFC0000451" required>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">GSTIN / Tax Registration</label>
+                  <input type="text" id="inputGST" class="form-control" value="23AABCC1234D1ZM" required>
+                </div>
+
+                <!-- 4. Administrative Privileges -->
+                <div class="section-title">
+                  <i class="fa-solid fa-key"></i> 4. System Authority & Access Controls
+                </div>
+
+                <div class="permissions-grid">
+                  <div class="permission-card">
+                    <label>Approve Daily Wages</label>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="permission-card">
+                    <label>Override Attendance</label>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="permission-card">
+                    <label>Onboard New Labour</label>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+
+                  <div class="permission-card">
+                    <label>Issue Site Violations</label>
+                    <label class="switch">
+                      <input type="checkbox" checked>
+                      <span class="slider"></span>
+                    </label>
+                  </div>
+                </div>
+
+              </div>
+
+              <div class="save-bar">
+                <button type="button" class="btn-cancel" onclick="resetForm()">Reset Modifications</button>
+                <button type="submit" class="btn-save">
+                  <i class="fa-solid fa-shield-check"></i> Save Contractor Credentials
+                </button>
+              </div>
+
+            </form>
+          </div>
+
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // CLOCK LOGIC
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12 || 12;
+
+      document.getElementById('realtime-clock').textContent = `${String(hours).padStart(2, '0')}:${minutes}:${seconds} ${ampm}`;
+      document.getElementById('realtime-date').textContent = now.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // PHOTO UPLOAD PREVIEW
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const avatar = document.getElementById('avatarPreview');
+          avatar.src = e.target.result;
+          
+          const topAvatar = document.getElementById('topAvatar');
+          topAvatar.innerHTML = `<img src="${e.target.result}" alt="Profile">`;
+        };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    // SAVE PROFILE FORM
+    function saveProfile(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('inputName').value;
+      const phone = document.getElementById('inputPhone').value;
+      const address = document.getElementById('inputAddress').value;
+      const firm = document.getElementById('inputFirm').value;
+      const capacity = document.getElementById('inputCapacity').value;
+      const bankName = document.getElementById('inputBankName').value;
+      const accNo = document.getElementById('inputAccNo').value;
+      const license = document.getElementById('inputLicense').value;
+
+      // Update Preview Card
+      document.getElementById('previewName').textContent = name;
+      document.getElementById('topName').textContent = name;
+      document.getElementById('previewPhone').textContent = phone;
+      document.getElementById('previewAddress').textContent = address;
+      document.getElementById('previewFirm').textContent = firm;
+      document.getElementById('previewCapacity').textContent = `Workforce Allocation: ${capacity} Workers`;
+      document.getElementById('previewBank').textContent = `${bankName} (A/C: ${accNo})`;
+      document.getElementById('previewLicense').textContent = `License: ${license}`;
+
+      // Toast feedback
+      const toast = document.getElementById('toastSuccess');
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 4000);
+    }
+
+    function resetForm() {
+      if(confirm('Reset all edited administrative fields?')) {
+        document.getElementById('profileForm').reset();
+      }
+    }
+
+    function triggerSOS() {
+      alert('🚨 EMERGENCY BROADCAST TERMINATED TO ALL SITE SUPERVISORS!');
+    }
+
+    // NAVIGATION ROUTING PLACEHOLDERS
+    function goToDashboard() { window.location.href = "../dashboard/dashboard.html"; }
+    function goToWorkforce() { window.location.href = "../workforce/workforce.html"; }
+    function goToApprovals() { window.location.href = "../approvals/approvals.html"; }
+    function goToProjects() { window.location.href = "../projects/projects.html"; }
+    function goToDisbursement() { window.location.href = "../disbursement/disbursement.html"; }
+    function goToReports() { window.location.href = "../reports/reports.html"; }
+    function goToProfile() { window.location.href = "../profile/profile.html"; }
+    function goToSettings() { window.location.href = "../settings/settings.html"; }
+    function goToLogout() { window.location.href = "../logout/logout.html"; }
+  </script>
+</body>
+</html>

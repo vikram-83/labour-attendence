@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contractor Progress Update | Dashboard</title>
+  <style>
+    :root {
+      --primary-color: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #cbd5e1;
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 32px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .card-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    input, textarea {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--primary-color);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* Range slider wrapper */
+    .range-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .range-wrapper input[type="range"] {
+      flex: 1;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .range-value {
+      font-weight: 700;
+      color: var(--primary-color);
+      min-width: 45px;
+      text-align: right;
+    }
+
+    /* File Upload Box */
+    .file-upload-box {
+      border: 2px dashed var(--border-color);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: background 0.2s;
+    }
+
+    .file-upload-box:hover {
+      background: #f1f5f9;
+    }
+
+    .file-upload-box input {
+      display: none;
+    }
+
+    .file-preview {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Actions Bar */
+    .actions-bar {
+      margin-top: 28px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary {
+      background: #fff;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    @media (max-width: 600px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="card">
+      <h1 class="card-title">Site Progress Update</h1>
+      <p class="card-subtitle">Contractor update log for ongoing construction and site development.</p>
+
+      <form id="progressForm" onsubmit="handleSubmit(event)">
+        <div class="form-grid">
+
+          <!-- Date -->
+          <div class="form-group">
+            <label for="updateDate">Date *</label>
+            <input type="date" id="updateDate" required />
+          </div>
+
+          <!-- Progress % -->
+          <div class="form-group">
+            <label for="progressPercent">Overall Progress % *</label>
+            <div class="range-wrapper">
+              <input type="range" id="progressPercent" min="0" max="100" value="50" oninput="updateRangeText(this.value)" />
+              <span class="range-value" id="rangeText">50%</span>
+            </div>
+          </div>
+
+          <!-- Work Completed -->
+          <div class="form-group full-width">
+            <label for="workCompleted">Work Completed Today *</label>
+            <input type="text" id="workCompleted" placeholder="E.g., Finished column casting on 2nd floor, laid slab brickwork" required />
+          </div>
+
+          <!-- Description -->
+          <div class="form-group full-width">
+            <label for="description">Detailed Description</label>
+            <textarea id="description" placeholder="Add specifics about workforce, machinery used, or scope completed..."></textarea>
+          </div>
+
+          <!-- Site Photos -->
+          <div class="form-group full-width">
+            <label>Site Photos</label>
+            <div class="file-upload-box" onclick="document.getElementById('sitePhotos').click()">
+              <p style="color: var(--primary-color); font-weight: 600;">Click to upload images</p>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">PNG, JPG, or WEBP (Max 5MB each)</p>
+              <input type="file" id="sitePhotos" multiple accept="image/*" onchange="handleFileSelect(event)" />
+            </div>
+            <div class="file-preview" id="filePreview">No files selected</div>
+          </div>
+
+          <!-- Problems / Remarks -->
+          <div class="form-group full-width">
+            <label for="remarks">Problems / Remarks</label>
+            <textarea id="remarks" placeholder="Mention material delays, weather interruptions, labor shortages, or safety issues..."></textarea>
+          </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions-bar">
+          <button type="button" class="btn btn-secondary" onclick="saveDraft()">Update Progress (Save Draft)</button>
+          <button type="submit" class="btn btn-primary">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Set default date to today
+    document.getElementById('updateDate').valueAsDate = new Date();
+
+    function updateRangeText(val) {
+      document.getElementById('rangeText').innerText = val + '%';
+    }
+
+    function handleFileSelect(event) {
+      const files = event.target.files;
+      const preview = document.getElementById('filePreview');
+      if (files.length === 0) {
+        preview.innerText = 'No files selected';
+        return;
+      }
+      const names = Array.from(files).map(f => f.name).join(', ');
+      preview.innerText = `Selected ${files.length} file(s): ${names}`;
+    }
+
+    function saveDraft() {
+      alert('Progress draft saved locally!');
+    }
+
+    function handleSubmit(e) {
+      e.preventDefault();
+      const formData = {
+        date: document.getElementById('updateDate').value,
+        progress: document.getElementById('progressPercent').value,
+        workCompleted: document.getElementById('workCompleted').value,
+        description: document.getElementById('description').value,
+        remarks: document.getElementById('remarks').value
+      };
+      console.log('Submitted Report:', formData);
+      alert('Site Progress Report submitted successfully!');
+    }
+  </script>
+</body>
+</html>

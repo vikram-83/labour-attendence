@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add New Project - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= PAGE HEADER BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-back:hover {
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    /* ================= FORM PANEL ================= */
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+      margin-bottom: 30px;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 900px) {
+      .form-group.full-width {
+        grid-column: span 1;
+      }
+    }
+
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group label span {
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      font-size: 0.9rem;
+      color: var(--text-main);
+      background-color: var(--bg-card);
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .input-icon-wrapper {
+      position: relative;
+    }
+
+    .input-icon-wrapper i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      font-size: 0.9rem;
+    }
+
+    .input-icon-wrapper .form-control {
+      padding-left: 38px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-cancel {
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .btn-cancel:hover {
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-user-gear"></i>
+      <h2>Contractor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../overview/overview.html"><i class="fa-solid fa-chart-line"></i> 📈 Overview</a></li>
+      <li><a class="menu-item" href="../labour-management/labour-management.html"><i class="fa-solid fa-users"></i> 👷 Labour Management</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-clipboard-check"></i> 📑 Daily Attendance</a></li>
+      <li><a class="menu-item" href="../my-projects/my-project.html"><i class="fa-solid fa-city"></i> 🏗️ My Projects</a></li>
+      <li><a class="menu-item active" href="../add-new-project/add-new-project.html"><i class="fa-solid fa-folder-plus"></i> ➕ Add Project</a></li>
+      <li><a class="menu-item" href="../salary-management/salary-management.html"><i class="fa-solid fa-file-invoice-dollar"></i> 💰 Salary & Wages</a></li>
+      <li><a class="menu-item" href="../payment-history/payment-history.html"><i class="fa-solid fa-receipt"></i> 💳 Payment History</a></li>
+      <li><a class="menu-item" href="../material-requests/material.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Material Requests</a></li>
+      <li><a class="menu-item" href="../vender/vender.html"><i class="fa-solid fa-store"></i> 🚚 Approved Vendors</a></li>
+      <li><a class="menu-item" href="../reports/report.html"><i class="fa-solid fa-chart-pie"></i> 📊 Audit Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notification.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-id-badge"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/setting.html"><i class="fa-solid fa-sliders"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="../SOS.html" style="color: #ef4444;"><i class="fa-solid fa-triangle-exclamation"></i> 🚨 Emergency SOS</a></li>
+      <li><a class="menu-item" onclick="goToLogout()"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:-- PM</span>
+        <span class="clock-date" id="live-date">---</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome / Page Header Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Add New Project</h1>
+          <p>Register and initialize a new construction or civil project on the portal.</p>
+        </div>
+        <a href="../projects/project.html" class="btn-back">
+          <i class="fa-solid fa-arrow-left"></i> Back to Projects
+        </a>
+      </div>
+
+      <!-- Add Project Form Panel -->
+      <div class="card-panel">
+        <div class="card-title">
+          <span><i class="fa-solid fa-folder-plus" style="color: var(--primary); margin-right: 8px;"></i> Project Configuration Details</span>
+        </div>
+
+        <form id="addProjectForm" onsubmit="handleProjectSubmit(event)">
+          <div class="form-grid">
+            
+            <!-- Project Name -->
+            <div class="form-group full-width">
+              <label for="projectName">Project Name <span>*</span></label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-building"></i>
+                <input type="text" id="projectName" class="form-control" placeholder="e.g. Metro Line Extension Phase 3" required />
+              </div>
+            </div>
+
+            <!-- Location -->
+            <div class="form-group">
+              <label for="projectLocation">Location / Site Address <span>*</span></label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-location-dot"></i>
+                <input type="text" id="projectLocation" class="form-control" placeholder="e.g. Satna Central" required />
+              </div>
+            </div>
+
+            <!-- Project Type -->
+            <div class="form-group">
+              <label for="projectType">Project Category <span>*</span></label>
+              <select id="projectType" class="form-control" required>
+                <option value="" disabled selected>Select Category</option>
+                <option value="Infrastructure">Infrastructure & Transit</option>
+                <option value="Civil Building">Commercial / Civil Building</option>
+                <option value="Highway">Highway & Bridges</option>
+                <option value="Industrial">Industrial Warehouse</option>
+              </select>
+            </div>
+
+            <!-- Estimated Budget -->
+            <div class="form-group">
+              <label for="projectBudget">Estimated Budget (INR) <span>*</span></label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+                <input type="number" id="projectBudget" class="form-control" placeholder="e.g. 12500000" required />
+              </div>
+            </div>
+
+            <!-- Assigned Contractor / Lead Manager -->
+            <div class="form-group">
+              <label for="projectManager">Assigned Contractor / Lead <span>*</span></label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-user-tie"></i>
+                <input type="text" id="projectManager" class="form-control" placeholder="e.g. Patel Builders & Co." required />
+              </div>
+            </div>
+
+            <!-- Start Date -->
+            <div class="form-group">
+              <label for="startDate">Planned Start Date <span>*</span></label>
+              <input type="date" id="startDate" class="form-control" required />
+            </div>
+
+            <!-- Estimated Completion Date -->
+            <div class="form-group">
+              <label for="endDate">Target Completion Date <span>*</span></label>
+              <input type="date" id="endDate" class="form-control" required />
+            </div>
+
+            <!-- Expected Workforce Allocation -->
+            <div class="form-group">
+              <label for="workforceCount">Expected Workforce Count</label>
+              <div class="input-icon-wrapper">
+                <i class="fa-solid fa-users"></i>
+                <input type="number" id="workforceCount" class="form-control" placeholder="e.g. 85" />
+              </div>
+            </div>
+
+            <!-- Initial Status -->
+            <div class="form-group">
+              <label for="projectStatus">Initial Status <span>*</span></label>
+              <select id="projectStatus" class="form-control" required>
+                <option value="Planning">Planning Phase</option>
+                <option value="On Track" selected>On Track (Active)</option>
+                <option value="Delayed">Delayed</option>
+              </select>
+            </div>
+
+            <!-- Description & Scope of Work -->
+            <div class="form-group full-width">
+              <label for="projectDescription">Project Scope & Notes</label>
+              <textarea id="projectDescription" class="form-control" placeholder="Enter key deliverables, site specifications, or contractual milestones..."></textarea>
+            </div>
+
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="form-actions">
+            <a href="../projects/project.html" class="btn-cancel">
+              <i class="fa-solid fa-xmark"></i> Cancel
+            </a>
+            <button type="submit" class="btn-submit">
+              <i class="fa-solid fa-check"></i> Save & Create Project
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script>
+    // Live Clock Functionality
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    // Form Submission Handler
+    function handleProjectSubmit(event) {
+      event.preventDefault();
+      
+      const projectName = document.getElementById('projectName').value;
+      
+      alert(`Project "${projectName}" has been created successfully!`);
+      
+      // Redirect back to project list page
+      window.location.href = "../projects/project.html";
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>

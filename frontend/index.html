@@ -1,363 +1,674 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <style>
-         * {
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Wage Attendance System - Smart Worker & Site Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f97316;
+      --bg-color: #0f172a;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --hover-bg: #f8fafc;
+      --active-bg: #eff6ff;
+      --success: #10b981;
+    }
+
+    * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     body {
-      background: linear-gradient(135deg, #f8fbff 0%, #eef4ff 100%);
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f172a 100%);
+      color: var(--text-main);
+      min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 100vh;
-      padding: 20px 10px;
+      padding: 24px 16px;
     }
 
-    .container {
-      background: #ffffff;
+    /* Main Container */
+    .app-card {
+      background: var(--card-bg);
       width: 100%;
-      max-width: 520px;
-      border-radius: 20px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
-      padding: 28px;
-      text-align: center;
+      max-width: 980px;
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* Hero Section */
-    .hero {
-      background: linear-gradient(135deg, #1e3c72, #2a5298);
+    @media (min-width: 820px) {
+      .app-card {
+        flex-direction: row;
+        min-height: 600px;
+      }
+    }
+
+    /* Left Sidebar / Hero Banner */
+    .hero-section {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 50%, #1d4ed8 100%);
       color: white;
-      border-radius: 12px;
-      padding: 20px 15px;
+      padding: 36px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-section::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      top: -100px;
+      right: -100px;
+      border-radius: 50%;
+    }
+
+    @media (min-width: 820px) {
+      .hero-section {
+        width: 44%;
+        padding: 44px 36px;
+      }
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      z-index: 1;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 24px;
     }
 
     .logo-box {
-      width: 60px;
-      height: 60px;
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 12px auto;
-      font-weight: bold;
+      font-weight: 800;
+      font-size: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #10b981;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .hero-section h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    .hero-section p {
       font-size: 14px;
-    }
-
-    .hero h1 {
-      font-size: 18px;
-      letter-spacing: 0.5px;
-      margin-bottom: 4px;
-    }
-
-    .hero p {
-      font-size: 13px;
       opacity: 0.9;
+      line-height: 1.5;
     }
 
     .illustration {
-      margin-top: 15px;
-      font-size: 32px;
+      font-size: 44px;
+      margin: 20px 0;
+      text-align: left;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.2));
     }
 
-    /* Role Selection */
+    /* Features List */
+    .features-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+      z-index: 1;
+    }
+
+    .feature-chip {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(6px);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Right Main Content Panel */
+    .content-section {
+      padding: 36px 28px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    @media (min-width: 820px) {
+      .content-section {
+        padding: 44px 38px;
+      }
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
     .section-title {
-      font-size: 16px;
-      color: #333;
-      margin-bottom: 16px;
-      font-weight: 600;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Role Cards Grid */
+    .role-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
     }
 
     .role-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border: 2px solid #e2e8f0;
+      border: 2px solid var(--border-color);
       border-radius: 14px;
-      padding: 16px 18px;
-      margin-bottom: 12px;
+      padding: 14px 18px;
       cursor: pointer;
-      transition: all 0.2s ease;
-      text-align: left;
-      width: 100%;
-      background: #fff;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none;
+      background: #ffffff;
     }
 
     .role-card:hover {
-      border-color: #2a5298;
-      background-color: #f8fafc;
+      border-color: var(--primary);
+      background-color: var(--hover-bg);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.08);
     }
 
     .role-card.selected {
-      border-color: #2a5298;
-      background-color: #ebf3fe;
+      border-color: var(--primary);
+      background-color: var(--active-bg);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
     }
 
-    .role-info h2 {
+    .role-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .role-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      transition: all 0.2s;
+    }
+
+    .role-card.selected .role-icon-box {
+      background: #dbeafe;
+    }
+
+    .role-details h2 {
       font-size: 15px;
-      color: #1e293b;
+      font-weight: 700;
+      color: var(--text-main);
       margin-bottom: 2px;
     }
 
-    .role-info p {
+    .role-details p {
       font-size: 12px;
-      color: #64748b;
+      color: var(--text-muted);
     }
 
     .arrow {
-      font-size: 18px;
+      font-size: 22px;
       color: #94a3b8;
+      font-weight: bold;
+      transition: transform 0.2s, color 0.2s;
     }
 
     .role-card.selected .arrow {
-      color: #2a5298;
+      color: var(--primary);
+      transform: translateX(4px);
     }
 
-    /* Actions */
+    /* Demo Quick Launch Pill Box */
+    .demo-bar {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 20px;
+    }
+
+    .demo-bar-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .demo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .demo-chip {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .demo-chip:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Actions Bottom Area */
+    .action-group {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
     .btn-continue {
       width: 100%;
-      padding: 14px;
-      background: #2a5298;
+      padding: 15px;
+      background: var(--primary);
       color: white;
       border: none;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 600;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
-      margin-top: 8px;
-      transition: opacity 0.2s;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-continue:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.4);
     }
 
     .btn-continue:disabled {
       background: #cbd5e1;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    .login-link {
-      margin-top: 16px;
-      font-size: 14px;
-      color: #64748b;
+    .footer-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
     }
 
     .login-link a {
-      color: #2a5298;
+      color: var(--primary);
       text-decoration: none;
       font-weight: 600;
     }
 
-    hr {
-      margin: 20px 0;
-      border: none;
-      border-top: 1px solid #e2e8f0;
-    }
-
-    /* Features List */
-    .features {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      text-align: left;
-      font-size: 12px;
-      color: #475569;
-    }
-
-    .feature-item {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .feature-item span {
-      color: #16a34a;
-      font-weight: bold;
-    }
-
-    /* Language Footer */
-    .lang-switcher {
-      margin-top: 20px;
-      font-size: 13px;
-      color: #64748b;
+    .login-link a:hover {
+      text-decoration: underline;
     }
 
     .lang-switcher span {
       cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      transition: all 0.15s;
     }
 
     .lang-switcher span.active {
-      color: #2a5298;
-      font-weight: bold;
+      color: var(--primary);
+      font-weight: 700;
+      background: #eff6ff;
     }
-
-    /* Language Footer */
-    .lang-switcher {
-      margin-top: 20px;
-      font-size: 13px;
-      color: #64748b;
-    }
-
-    .lang-switcher span {
-      cursor: pointer;
-    }
-
-    .lang-switcher span.active {
-      color: #2a5298;
-      font-weight: bold;
-    }
-
-    @media (min-width: 900px) {
-      body {
-        padding: 0;
-        align-items: stretch;
-      }
-
-      .container {
-        max-width: none;
-        width: 100%;
-        min-height: 100vh;
-        border-radius: 0;
-        padding: 40px 56px;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-      }
-
-      .hero {
-        padding: 28px 24px;
-      }
-
-      .section-title {
-        font-size: 20px;
-        margin-bottom: 18px;
-      }
-
-      .role-card {
-        padding: 18px 20px;
-        margin-bottom: 14px;
-      }
-
-      .btn-continue {
-        max-width: 280px;
-        align-self: center;
-      }
-    }
-    </style>
+  </style>
 </head>
 <body>
-    <div class="container">
-        <div class="hero">
-            <div class="logo-box">logo</div>
-            <h1>DAILY WAGE ATTENDANCE SYSTEM</h1>
-            <p>Smart Attendance & Salary Management</p>
-            <div class="illustration">🏗️📊👷</div>
-        </div>
 
-        <div class="section-title">CHOOSE YOUR PROFILE</div>
-        <div class="role-card" onclick="selectRole(this, 'labour')">
-            <div class="role-info">
-                <h2>👷 Labour</h2>
-                <p>Find Work & Mark Attendance</p>
+  <div class="app-card">
+    
+    <!-- Left Panel: Branding & Features -->
+    <div class="hero-section">
+      <div class="hero-top">
+        <div class="logo-container">
+          <div class="logo-box">🏗️</div>
+          <div>
+            <div class="status-badge" id="serverStatusBadge">
+              <span class="status-dot"></span>
+              <span id="serverStatusText">Live Server Online</span>
             </div>
-            <div class="arrow">›</div>
+          </div>
         </div>
+        <h1 id="appTitle">DAILY WAGE ATTENDANCE SYSTEM</h1>
+        <p id="appSubtitle">Smart Real-time Attendance, Geofencing, Payroll & Vendor Portal</p>
+      </div>
 
-        <div class="role-card" onclick="selectRole(this, 'contractor')">
-            <div class="role-info">
-                <h2>🏗️ Contractor</h2>
-                <p>Manage Workers & Payments</p>
-            </div>
-            <div class="arrow">›</div>
-        </div>
+      <div class="illustration">👷‍♂️ 🏗️ 🚚 🏢</div>
 
-        <div class="role-card" onclick="selectRole(this, 'company')">
-            <div class="role-info">
-                <h2>🏢 Company</h2>
-                <p>Manage Projects</p>
-            </div>
-            <div class="arrow">›</div>
-        </div>
-
-        <div class="role-card" onclick="selectRole(this, 'vendor')">
-            <div class="role-info">
-                <h2>🚚 Vendor</h2>
-                <p>Supply Materials</p>
-            </div>
-            <div class="arrow">›</div>
-        </div>
-
-        <button id="btn-continue" class="btn-continue" type="button" onclick="handleContinue()">Continue →</button>
-    <div class="login-link">
-        Already have an account ? <a href="#">Login</a>
-    </div>
-    <hr>
-    <div class="features">
-        <div class="feature-item"><span>✔</span>QR Attendance</div>
-        <div class="feature-item"><span>✔</span>Salary Tracking</div>
-        <div class="feature-item"><span>✔</span>Attendance History</div>
-        <div class="feature-item"><span>✔</span>GPS Tracking</div>
-        <div class="feature-item" style="grid-column: span 2;"><span>✔</span>Online-Payment</div>
+      <div class="features-list">
+        <div class="feature-chip">✔ QR Attendance</div>
+        <div class="feature-chip">✔ GPS Geofencing</div>
+        <div class="feature-chip">✔ Wage Calculation</div>
+        <div class="feature-chip">✔ Material Orders</div>
+        <div class="feature-chip">✔ SOS Emergency</div>
+      </div>
     </div>
 
-    <!-- Language Selector -->
-    <div class="lang-switcher">
-      <span class="active" onclick="setLanguage('en')">English</span> | 
-      <span onclick="setLanguage('hi')">हिन्दी</span>
+    <!-- Right Panel: Role Selection -->
+    <div class="content-section">
+      <div>
+        <div class="section-header">
+          <div class="section-title" id="chooseTitle">Select Your Profile</div>
+          <div class="lang-switcher">
+            <span id="langEn" class="active" onclick="setLanguage('en')">EN</span> | 
+            <span id="langHi" onclick="setLanguage('hi')">हिन्दी</span>
+          </div>
+        </div>
+
+        <!-- Role Selection Cards -->
+        <div class="role-grid">
+          <div class="role-card" onclick="selectRole(this, 'labour')">
+            <div class="role-left">
+              <div class="role-icon-box">👷</div>
+              <div class="role-details">
+                <h2 class="role-labour-title">Labour / Worker</h2>
+                <p class="role-labour-desc">Mark Attendance, View Salary & Leaves</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'contractor')">
+            <div class="role-left">
+              <div class="role-icon-box">🏗️</div>
+              <div class="role-details">
+                <h2 class="role-contractor-title">Contractor</h2>
+                <p class="role-contractor-desc">Manage Labour, Projects & Material Orders</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'company')">
+            <div class="role-left">
+              <div class="role-icon-box">🏢</div>
+              <div class="role-details">
+                <h2 class="role-company-title">Company / Builder</h2>
+                <p class="role-company-desc">Oversee Projects, Contractors & Payroll</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+
+          <div class="role-card" onclick="selectRole(this, 'vendor')">
+            <div class="role-left">
+              <div class="role-icon-box">🚚</div>
+              <div class="role-details">
+                <h2 class="role-vendor-title">Material Vendor</h2>
+                <p class="role-vendor-desc">Catalog Products, Receive Orders & Invoices</p>
+              </div>
+            </div>
+            <span class="arrow">›</span>
+          </div>
+        </div>
+
+        <!-- Quick 1-Click Demo Login Bar -->
+        <div class="demo-bar">
+          <div class="demo-bar-title" id="demoTitle">⚡ Quick 1-Click Demo Access</div>
+          <div class="demo-chips">
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('labour')">👷 Labour Demo</button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('contractor')">🏗️ Contractor Demo</button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('company')">🏢 Company Demo</button>
+            <button type="button" class="demo-chip" onclick="quickDemoLogin('vendor')">🚚 Vendor Demo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Footer -->
+      <div class="action-group">
+        <button id="continueBtn" class="btn-continue" disabled onclick="handleContinue()">
+          <span id="btnText">Continue to Portal</span> →
+        </button>
+
+        <div class="footer-links">
+          <div class="login-link">
+            <span id="hasAccountText">Need a new account?</span> 
+            <a href="pages/labour/resister.html" id="registerLinkText">Register here</a>
+          </div>
+          <div>
+            <span style="font-size:11px; opacity:0.8;">v2.0 Connected to MongoDB</span>
+          </div>
+        </div>
+      </div>
+
     </div>
+
   </div>
 
-<script>
-let selectedRole = null;
-const roleRoutes = {
-  labour: 'pages/labour/login.html',
-  contractor: 'pages/contractor/login.html',
-  company: 'pages/company/login.html',
-  vendor: 'pages/vendor/login.html'
-};
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    let selectedRole = null;
+
+    const rolePaths = {
+      labour: 'pages/labour/login.html',
+      contractor: 'pages/contractor/login.html',
+      company: 'pages/company/login.html',
+      vendor: 'pages/vendor/login.html'
+    };
+
+    const registerPaths = {
+      labour: 'pages/labour/resister.html',
+      contractor: 'pages/contractor/login.html',
+      company: 'pages/company/login.html',
+      vendor: 'pages/vendor/login.html'
+    };
+
+    const i18n = {
+      en: {
+        appTitle: "DAILY WAGE ATTENDANCE SYSTEM",
+        appSubtitle: "Smart Real-time Attendance, Geofencing, Payroll & Vendor Portal",
+        chooseTitle: "Select Your Profile",
+        labourTitle: "Labour / Worker",
+        labourDesc: "Mark Attendance, View Salary & Leaves",
+        contractorTitle: "Contractor",
+        contractorDesc: "Manage Labour, Projects & Material Orders",
+        companyTitle: "Company / Builder",
+        companyDesc: "Oversee Projects, Contractors & Payroll",
+        vendorTitle: "Material Vendor",
+        vendorDesc: "Catalog Products, Receive Orders & Invoices",
+        demoTitle: "⚡ Quick 1-Click Demo Access",
+        continueBtn: "Continue to Portal",
+        hasAccount: "Need a new account?",
+        register: "Register here"
+      },
+      hi: {
+        appTitle: "दैनिक वेतन उपस्थिति प्रणाली",
+        appSubtitle: "स्मार्ट रीयल-टाइम उपस्थिति, वेतन और विक्रेता पोर्टल",
+        chooseTitle: "अपनी भूमिका चुनें",
+        labourTitle: "मजदूर / कार्यकर्ता",
+        labourDesc: "उपस्थिति दर्ज करें, वेतन और छुट्टियां देखें",
+        contractorTitle: "ठेकेदार (Contractor)",
+        contractorDesc: "कर्मचारियों, परियोजनाओं और सामग्री का प्रबंधन करें",
+        companyTitle: "कंपनी / बिल्डर",
+        companyDesc: "परियोजनाओं और पेरोल की निगरानी करें",
+        vendorTitle: "सामग्री विक्रेता (Vendor)",
+        vendorDesc: "उत्पादों को सूचीबद्ध करें और ऑर्डर प्रबंधित करें",
+        demoTitle: "⚡ 1-क्लिक डेमो लॉगिन",
+        continueBtn: "पोर्टल पर आगे बढ़ें",
+        hasAccount: "नया खाता बनाना चाहते हैं?",
+        register: "यहाँ रजिस्टर करें"
+      }
+    };
 
     function selectRole(element, role) {
-      document.querySelectorAll('.role-card').forEach(card => {
-        card.classList.remove('selected');
-      });
-
+      document.querySelectorAll('.role-card').forEach(card => card.classList.remove('selected'));
       element.classList.add('selected');
       selectedRole = role;
 
-      const btn = document.getElementById('btn-continue');
-      if (btn) {
-        btn.disabled = false;
-      }
+      const btn = document.getElementById('continueBtn');
+      btn.disabled = false;
 
-      if (roleRoutes[role]) {
-        window.location.href = roleRoutes[role];
+      const regLink = document.getElementById('registerLinkText');
+      if (regLink && registerPaths[role]) {
+        regLink.href = registerPaths[role];
       }
     }
 
     function handleContinue() {
-      if (selectedRole && roleRoutes[selectedRole]) {
-        window.location.href = roleRoutes[selectedRole];
-      } else {
-        alert('Please select a role first.');
+      if (selectedRole && rolePaths[selectedRole]) {
+        window.location.href = rolePaths[selectedRole];
+      }
+    }
+
+    async function quickDemoLogin(role) {
+      const email = `${role}@demo.com`;
+      const password = 'demo123';
+      try {
+        if (window.Auth) {
+          const res = await window.Auth.login(email, password, role);
+          window.Auth.showToast(`Logged in as ${role.toUpperCase()}! Redirecting...`, 'success');
+          setTimeout(() => {
+            window.location.href = window.Auth.getDashboardUrl(role);
+          }, 400);
+        } else {
+          window.location.href = rolePaths[role];
+        }
+      } catch (err) {
+        window.location.href = rolePaths[role];
       }
     }
 
     function setLanguage(lang) {
-      if (lang === 'hi') {
-        alert('Language switched to Hindi');
-      } else {
-        alert('Language switched to English');
-      }
-    }
-</script>
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.getElementById('langHi').classList.toggle('active', lang === 'hi');
 
-    
+      const data = i18n[lang];
+      document.getElementById('appTitle').innerText = data.appTitle;
+      document.getElementById('appSubtitle').innerText = data.appSubtitle;
+      document.getElementById('chooseTitle').innerText = data.chooseTitle;
+      
+      document.querySelector('.role-labour-title').innerText = data.labourTitle;
+      document.querySelector('.role-labour-desc').innerText = data.labourDesc;
+
+      document.querySelector('.role-contractor-title').innerText = data.contractorTitle;
+      document.querySelector('.role-contractor-desc').innerText = data.contractorDesc;
+
+      document.querySelector('.role-company-title').innerText = data.companyTitle;
+      document.querySelector('.role-company-desc').innerText = data.companyDesc;
+
+      document.querySelector('.role-vendor-title').innerText = data.vendorTitle;
+      document.querySelector('.role-vendor-desc').innerText = data.vendorDesc;
+
+      document.getElementById('demoTitle').innerText = data.demoTitle;
+      document.getElementById('btnText').innerText = data.continueBtn;
+      document.getElementById('hasAccountText').innerText = data.hasAccount;
+      document.getElementById('registerLinkText').innerText = data.register;
+    }
+
+    // Check server health on page load
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/health');
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('serverStatusText').innerText = 'MongoDB Atlas Connected';
+        }
+      } catch {
+        document.getElementById('serverStatusText').innerText = 'Local Server Ready';
+      }
+    });
+  </script>
 </body>
 </html>

@@ -643,6 +643,8 @@
       </div>
     </div>
   </div>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
 
   <script>
     let isMobileVerified = false;
@@ -669,28 +671,57 @@
       }
     }
 
-    function sendMobileOTP() {
+    async function sendMobileOTP() {
       const mob = document.getElementById('mobileNumber').value.trim();
       const statusDiv = document.getElementById('otpStatus');
+      const sendBtn = document.getElementById('sendOtpBtn');
 
       if (!mob || mob.length < 10) {
-        alert('Please enter a valid 10-digit mobile number.');
+        window.Auth.showToast('Please enter a valid 10-digit mobile number.', 'warning');
         return;
       }
 
-      document.getElementById('mobileOtp').disabled = false;
-      document.getElementById('verifyOtpBtn').disabled = false;
-      document.getElementById('sendOtpBtn').innerText = 'Resend OTP';
+      sendBtn.disabled = true;
+      sendBtn.innerText = 'Sending...';
 
-      statusDiv.className = 'otp-status success';
-      statusDiv.innerText = 'OTP sent to +91 ' + mob + ' (Demo OTP: 1234)';
+      try {
+        const res = await window.Auth.sendOTP(mob, 'registration', 4);
+        document.getElementById('mobileOtp').disabled = false;
+        document.getElementById('verifyOtpBtn').disabled = false;
+        sendBtn.innerText = 'Resend OTP';
+        sendBtn.disabled = false;
+
+        statusDiv.className = 'otp-status success';
+        statusDiv.innerText = '✓ ' + (res.message || 'OTP sent successfully!');
+        if (res.demoOtp) {
+          statusDiv.innerText += ` (Demo OTP: ${res.demoOtp})`;
+        }
+        window.Auth.showToast('OTP sent to ' + mob, 'success');
+      } catch (err) {
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send OTP';
+        statusDiv.className = 'otp-status error';
+        statusDiv.innerText = '✕ ' + err.message;
+        window.Auth.showToast(err.message, 'error');
+      }
     }
 
-    function verifyMobileOTP() {
+    async function verifyMobileOTP() {
+      const mob = document.getElementById('mobileNumber').value.trim();
       const otp = document.getElementById('mobileOtp').value.trim();
       const statusDiv = document.getElementById('otpStatus');
+      const verifyBtn = document.getElementById('verifyOtpBtn');
 
-      if (otp === '1234') {
+      if (!otp) {
+        window.Auth.showToast('Please enter the OTP code', 'warning');
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.innerText = 'Verifying...';
+
+      try {
+        const res = await window.Auth.verifyOTP(mob, otp);
         isMobileVerified = true;
         statusDiv.className = 'otp-status success';
         statusDiv.innerText = '✓ Mobile Verified Successfully!';
@@ -698,18 +729,23 @@
         document.getElementById('mobileNumber').readOnly = true;
         document.getElementById('mobileOtp').disabled = true;
         document.getElementById('verifyOtpBtn').disabled = true;
+        verifyBtn.disabled = true;
         document.getElementById('sendOtpBtn').disabled = true;
-      } else {
+        window.Auth.showToast('Mobile verified successfully!', 'success');
+      } catch (err) {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = 'Verify';
         statusDiv.className = 'otp-status error';
-        statusDiv.innerText = '✕ Invalid OTP. Enter 1234.';
+        statusDiv.innerText = '✕ ' + err.message;
+        window.Auth.showToast(err.message, 'error');
       }
     }
 
-    document.getElementById('vendorRegisterForm').addEventListener('submit', function(e) {
+    document.getElementById('vendorRegisterForm').addEventListener('submit', async function(e) {
       e.preventDefault();
 
       if (!isMobileVerified) {
-        alert('Please verify your Mobile Number using OTP before submitting.');
+        window.Auth.showToast('Please verify your Mobile Number using OTP before submitting.', 'warning');
         return;
       }
 
@@ -717,20 +753,86 @@
       const confirmPass = document.getElementById('confirmPassword').value;
 
       if (pass !== confirmPass) {
-        alert('Passwords do not match!');
+        window.Auth.showToast('Passwords do not match!', 'error');
         return;
       }
 
-      alert('Vendor Registered Successfully! Pending verification by Admin.');
+      // Collect available vehicles
+      const vehicles = [];
+      document.querySelectorAll('#vehicleSection input[type=checkbox]:checked').forEach(cb => {
+        vehicles.push(cb.value);
+      });
+
+      // Collect categories
+      const categories = [];
+      document.querySelectorAll('#vendorRegisterForm .form-section:nth-of-type(6) input[type=checkbox]:checked').forEach(cb => {
+        categories.push(cb.value);
+      });
+
+      const vendorData = {
+        vendorId: document.getElementById('vendorId').value.trim(),
+        vendorName: document.getElementById('vendorName').value.trim(),
+        businessName: document.getElementById('businessName').value.trim(),
+        ownerName: document.getElementById('ownerName').value.trim(),
+        businessType: document.getElementById('businessType').value,
+        mobileNumber: document.getElementById('mobileNumber').value.trim(),
+        alternateMobile: document.getElementById('alternateMobile')?.value.trim() || '',
+        email: document.getElementById('email')?.value.trim() || '',
+        website: document.getElementById('website')?.value.trim() || '',
+        country: document.getElementById('country')?.value || 'India',
+        state: document.getElementById('state').value.trim(),
+        district: document.getElementById('district').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        village: document.getElementById('village')?.value.trim() || '',
+        pincode: document.getElementById('pincode').value.trim(),
+        fullAddress: document.getElementById('fullAddress').value.trim(),
+        deliveryRadiusKM: Number(document.getElementById('deliveryRadiusKM').value) || 50,
+        gstNumber: document.getElementById('gstNumber')?.value.trim() || '',
+        panNumber: document.getElementById('panNumber')?.value.trim() || '',
+        tradeLicenseNumber: document.getElementById('tradeLicenseNumber')?.value.trim() || '',
+        businessRegistrationNumber: document.getElementById('businessRegistrationNumber')?.value.trim() || '',
+        experienceYears: Number(document.getElementById('experienceYears')?.value) || 0,
+        accountHolderName: document.getElementById('accountHolderName').value.trim(),
+        bankName: document.getElementById('bankName').value.trim(),
+        accountNumber: document.getElementById('accountNumber').value.trim(),
+        ifscCode: document.getElementById('ifscCode').value.trim(),
+        upiId: document.getElementById('upiId')?.value.trim() || '',
+        hasOwnVehicle: document.getElementById('hasOwnVehicle').value,
+        availableVehicles: vehicles,
+        homeDeliveryAvailable: document.getElementById('homeDeliveryAvailable')?.value || 'true',
+        deliveryCharges: Number(document.getElementById('deliveryCharges')?.value) || 0,
+        categories: categories,
+        password: pass,
+        role: 'vendor'
+      };
+
+      try {
+        const result = await window.Auth.register(vendorData, 'vendor');
+        window.Auth.showToast('Vendor Registered Successfully! Redirecting...', 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || window.Auth.getDashboardUrl('vendor');
+        }, 800);
+      } catch (err) {
+        window.Auth.showToast(err.message || 'Registration failed', 'error');
+      }
     });
 
-    document.getElementById('vendorLoginForm').addEventListener('submit', function(e) {
-      if (window.loginWithBackend) return;
+    document.getElementById('vendorLoginForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      alert('Vendor Login Successful! Redirecting to Vendor Dashboard...');
+
+      const mobileOrEmail = document.getElementById('mobileOrEmail').value.trim();
+      const loginPassword = document.getElementById('loginPassword').value.trim();
+
+      try {
+        const result = await window.Auth.login(mobileOrEmail, loginPassword, 'vendor');
+        window.Auth.showToast('Vendor Login Successful! Opening Dashboard...', 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || window.Auth.getDashboardUrl('vendor');
+        }, 600);
+      } catch (err) {
+        window.Auth.showToast(err.message || 'Login failed. Please check credentials.', 'error');
+      }
     });
   </script>
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
 </body>
 </html>
