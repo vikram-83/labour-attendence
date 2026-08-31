@@ -1,34 +1,41 @@
 const mongoose = require("mongoose");
 
 const notificationSchema = new mongoose.Schema(
-    {
-        employeeId: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Employee"
-        },
-
-        title: String,
-
-        message: String,
-
-        type: {
-            type: String,
-            enum: ["Salary", "Project", "Safety", "General"]
-        },
-
-        createdAt: {
-            type: Date,
-            default: Date.now
-        },
-
-        read: {
-            type: Boolean,
-            default: false
-        }
-    }
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User"
+    },
+    employeeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Labour"
+    },
+    role: {
+      type: String,
+      enum: ["all", "labour", "contractor", "company", "vendor"]
+    },
+    title: {
+      type: String,
+      required: true
+    },
+    message: {
+      type: String,
+      required: true
+    },
+    type: {
+      type: String,
+      enum: ["Salary", "Project", "Safety", "Attendance", "Order", "General", "Emergency"],
+      default: "General"
+    },
+    read: {
+      type: Boolean,
+      default: false
+    },
+    link: String
+  },
+  {
+    timestamps: true
+  }
 );
 
-module.exports = mongoose.model(
-    "Notification",
-    notificationSchema
-);
+module.exports = mongoose.models.Notification || mongoose.model("Notification", notificationSchema);

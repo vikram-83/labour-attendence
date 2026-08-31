@@ -1,41 +1,10 @@
 const express = require("express");
-
 const router = express.Router();
+const { getDashboard } = require("../controllers/labourDashboardController");
+const { optionalAuth } = require("../middleware/authMiddleware");
 
-const {
-    getDashboard,
-    checkIn,
-    checkOut,
-    sendSOS
-} = require("../controllers/labourDashboardController");
-
-
-// Dashboard
-router.get(
-    "/dashboard/:employeeId",
-    getDashboard
-);
-
-
-// Check In
-router.post(
-    "/attendance/check-in",
-    checkIn
-);
-
-
-// Check Out
-router.post(
-    "/attendance/check-out",
-    checkOut
-);
-
-
-// SOS
-router.post(
-    "/sos",
-    sendSOS
-);
-
+router.get("/", optionalAuth, getDashboard);
+router.get("/:employeeId", optionalAuth, getDashboard);
+router.get("/labour/:labourId", optionalAuth, getDashboard);
 
 module.exports = router;

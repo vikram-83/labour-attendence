@@ -7,10 +7,13 @@ const allowRoles = (...roles) => {
       });
     }
 
-    if (!roles.includes(req.user.role)) {
+    const userRole = (req.user.role || "").toLowerCase();
+    const formattedRoles = roles.map(r => r.toLowerCase());
+
+    if (!formattedRoles.includes(userRole) && userRole !== "admin") {
       return res.status(403).json({
         success: false,
-        message: "You do not have permission to access this resource"
+        message: `Forbidden: Access restricted to [${roles.join(", ")}]. Current role: ${userRole}`
       });
     }
 

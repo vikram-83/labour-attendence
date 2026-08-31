@@ -1,53 +1,89 @@
 const mongoose = require("mongoose");
 
 const salarySchema = new mongoose.Schema(
-    {
-        employeeId: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Employee"
-        },
-
-        month: String,
-
-        year: Number,
-
-        presentDays: Number,
-
-        leaveDays: Number,
-
-        workingDays: Number,
-
-        grossSalary: Number,
-
-        bonus: {
-            type: Number,
-            default: 0
-        },
-
-        deductions: {
-            type: Number,
-            default: 0
-        },
-
-        netSalary: Number,
-
-        pendingPayment: {
-            type: Number,
-            default: 0
-        },
-
-        expectedPaymentDate: Date,
-
-        paymentMethod: String,
-
-        status: {
-            type: String,
-            default: "Processing"
-        }
+  {
+    labour: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Labour"
     },
-    {
-        timestamps: true
+    employeeId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Labour"
+    },
+    contractor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Contractor"
+    },
+    project: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Project"
+    },
+    month: {
+      type: String,
+      required: true
+    },
+    year: {
+      type: Number,
+      required: true
+    },
+    presentDays: {
+      type: Number,
+      default: 0
+    },
+    leaveDays: {
+      type: Number,
+      default: 0
+    },
+    workingDays: {
+      type: Number,
+      default: 26
+    },
+    dailyWage: {
+      type: Number,
+      default: 700
+    },
+    overtimePay: {
+      type: Number,
+      default: 0
+    },
+    bonus: {
+      type: Number,
+      default: 0
+    },
+    deductions: {
+      type: Number,
+      default: 0
+    },
+    grossSalary: {
+      type: Number,
+      default: 0
+    },
+    netSalary: {
+      type: Number,
+      default: 0
+    },
+    pendingPayment: {
+      type: Number,
+      default: 0
+    },
+    paidAmount: {
+      type: Number,
+      default: 0
+    },
+    paymentDate: Date,
+    paymentMethod: {
+      type: String,
+      default: "Direct Bank Transfer"
+    },
+    status: {
+      type: String,
+      enum: ["Paid", "Pending", "Processing"],
+      default: "Pending"
     }
+  },
+  {
+    timestamps: true
+  }
 );
 
-module.exports = mongoose.model("Salary", salarySchema);
+module.exports = mongoose.models.Salary || mongoose.model("Salary", salarySchema);
