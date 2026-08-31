@@ -6,7 +6,10 @@ const Contractor = require("../models/Contractor");
 const Labour = require("../models/Labour");
 const Vendor = require("../models/Vendor");
 const OTP = require("../models/otp");
-const generateOTP = require("../utils/generateOTP");
+// Local helper function (utils require karne ki zaroorat nagit addgit addhi padegi)
+const generateOTP = () => {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+};
 const transporter = require("../config/mail");
 
 const JWT_SECRET = process.env.JWT_SECRET || "labour-attendance-dev-secret-change-in-production";
