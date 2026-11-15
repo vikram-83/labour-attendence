@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendor Invoices</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; background: #f3f6fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 4vw, 40px); color: #fff; background: #1e2738; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header a { color: #fff; text-decoration: none; }
+    main { width: min(1100px, 100%); margin: 28px auto; padding: 0 16px; }
+    .panel { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1720330d; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid #e2e8f0; }
+    .panel-heading h2 { margin: 0; font-size: 1.1rem; }
+    .status { min-height: 24px; padding: 12px 20px; color: #64748b; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 13px 20px; border-top: 1px solid #e2e8f0; white-space: nowrap; }
+    th { color: #64748b; font-size: .78rem; text-transform: uppercase; }
+    .empty { padding: 30px 20px; text-align: center; color: #64748b; }
+    .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #e2e8f0; font-size: .78rem; }
+    @media (max-width: 600px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .panel-heading { align-items: flex-start; flex-direction: column; }
+      th, td { padding: 11px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Vendor Portal · Invoices</h1>
+    <a href="../dashboard.html">Back to dashboard</a>
+  </header>
+  <main>
+    <section class="panel" aria-labelledby="invoice-heading">
+      <div class="panel-heading">
+        <h2 id="invoice-heading">Invoice history</h2>
+        <span id="invoice-count">—</span>
+      </div>
+      <div id="invoice-status" class="status" role="status" aria-live="polite">Loading invoices…</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Invoice</th><th>Amount</th><th>Total</th><th>Due date</th><th>Status</th></tr>
+          </thead>
+          <tbody id="invoice-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="../../../js/api.js"></script>
+  <script src="../../../js/auth.js"></script>
+  <script>
+    const status = document.getElementById("invoice-status");
+    const rows = document.getElementById("invoice-rows");
+    const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
+
+    function addCell(row, value) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+
+    async function loadInvoices() {
+      const auth = window.Auth;
+      if (!auth || !auth.isLoggedIn() || auth.getRole() !== "vendor") {
+        window.location.replace(auth ? auth.getLoginPageUrl("vendor") : "../login.html");
+        return;
+      }
+
+      try {
+        const response = await window.labourApi("/vendor/invoices");
+        const invoices = Array.isArray(response.data) ? response.data : [];
+        document.getElementById("invoice-count").textContent = `${invoices.length} invoices`;
+        rows.replaceChildren();
+
+        if (invoices.length === 0) {
+          status.textContent = "No invoices are available yet.";
+          return;
+        }
+
+        invoices.forEach((invoice) => {
+          const row = document.createElement("tr");
+          addCell(row, invoice.invoiceNumber || "—");
+          addCell(row, currency.format(Number(invoice.amount) || 0));
+          addCell(row, currency.format(Number(invoice.totalAmount) || 0));
+          addCell(row, invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "—");
+          addCell(row, invoice.status || "Draft");
+          rows.appendChild(row);
+        });
+        status.textContent = "";
+      } catch (error) {
+        status.textContent = error.message || "Unable to load invoices.";
+      }
+    }
+
+    loadInvoices();
+  </script>
+</body>
+</html>

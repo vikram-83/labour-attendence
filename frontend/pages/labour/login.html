@@ -3,229 +3,643 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Labour Login - Daily Wage Attendance System</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <title>Labour Portal - Login & Register</title>
   <style>
-    :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --bg: #0f172a;
-      --card-bg: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
-
     body {
-      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
-      min-height: 100vh;
+      background-color: #3480f3;
+      color: #333;
       display: flex;
       justify-content: center;
       align-items: center;
+      min-height: 100vh;
       padding: 20px;
     }
 
-    .auth-card {
-      background: var(--card-bg);
+    .container {
+      background-color: #ffffff;
       width: 100%;
-      max-width: 440px;
-      border-radius: 24px;
-      padding: 36px 32px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: 28px;
-    }
-
-    .logo-badge {
-      width: 60px;
-      height: 60px;
-      background: #eff6ff;
-      color: var(--primary);
-      border-radius: 16px;
+      max-width: 950px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
       display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      background-color: #1e293b;
+      color: #ffffff;
+      text-align: center;
+      padding: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .portal-body {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .sidebar {
+      background-color: #0f172a;
+      color: #ffffff;
+      flex: 1;
+      min-width: 280px;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      font-size: 28px;
-      margin: 0 auto 16px auto;
-      border: 1px solid #dbeafe;
+      text-align: center;
     }
 
-    .auth-header h1 {
+    .sidebar .logo {
+      font-size: 18px;
+      font-weight: bold;
+      background: #334155;
+      padding: 8px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar .illustration {
+      font-size: 60px;
+      margin-bottom: 20px;
+    }
+
+    .sidebar h2 {
       font-size: 22px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 6px;
+      margin-bottom: 15px;
     }
 
-    .auth-header p {
+    .sidebar p {
       font-size: 13px;
-      color: var(--muted);
+      color: #94a3b8;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      line-height: 2;
+      text-align: left;
+    }
+
+    .sidebar ul li::before {
+      content: "✓ ";
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    .main-content {
+      flex: 2;
+      min-width: 320px;
+      padding: 30px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .tab-navigation {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      background-color: #e2e8f0;
+      color: #475569;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .form-section {
+      margin-bottom: 25px;
+    }
+
+    .form-section h3 {
+      font-size: 16px;
+      color: #2563eb;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 15px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
     .form-group {
-      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full-width {
+      grid-column: span 2;
     }
 
     .form-group label {
-      display: block;
       font-size: 13px;
       font-weight: 600;
-      color: var(--text);
-      margin-bottom: 8px;
+      margin-bottom: 4px;
+      color: #475569;
     }
 
-    .form-group input {
+    .form-group label span.required {
+      color: #ef4444;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
       width: 100%;
-      padding: 13px 16px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .form-group input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
     }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #2563eb;
+    }
+
+    .input-with-btn {
+      display: flex;
+      gap: 8px;
+    }
+
+    .input-with-btn input {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+    }
+
+    .btn-inline {
+      background-color: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-inline:hover {
+      background-color: #0369a1;
+    }
+
+    .btn-inline:disabled {
+      background-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .otp-status {
+      font-size: 11px;
+      margin-top: 4px;
+      font-weight: bold;
+    }
+
+    .otp-status.success { color: #16a34a; }
+    .otp-status.error { color: #dc2626; }
 
     .btn-submit {
       width: 100%;
-      padding: 14px;
-      background: var(--primary);
-      color: white;
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 12px;
       border: none;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: 700;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: bold;
       cursor: pointer;
-      transition: background 0.2s, transform 0.15s;
-      margin-top: 8px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: background 0.2s;
     }
 
     .btn-submit:hover {
-      background: var(--primary-dark);
-      transform: translateY(-1px);
+      background-color: #1d4ed8;
     }
 
-    .quick-fill-box {
-      background: #f8fafc;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 20px;
+    .toggle-link {
       text-align: center;
+      margin-top: 15px;
+      font-size: 14px;
     }
 
-    .quick-fill-btn {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-      margin-top: 4px;
-    }
-
-    .auth-footer {
-      text-align: center;
-      margin-top: 24px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .auth-footer a {
-      color: var(--primary);
+    .toggle-link a {
+      color: #2563eb;
       text-decoration: none;
-      font-weight: 600;
+      font-weight: bold;
+      cursor: pointer;
     }
 
-    .auth-footer a:hover {
-      text-decoration: underline;
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      .container {
+        max-width: 640px;
+        margin: auto;
+      }
+
+      .portal-body {
+        flex-direction: column;
+      }
+
+      .sidebar,
+      .main-content {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .sidebar {
+        padding: 22px 18px;
+      }
+
+      .main-content {
+        max-height: none;
+        overflow: visible;
+        padding: 22px 18px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .form-group.full-width {
+        grid-column: span 1;
+      }
     }
   </style>
 </head>
-<body>
+<body data-role="labour">
 
-  <div class="auth-card">
-    <div class="auth-header">
-      <div class="logo-badge">👷</div>
-      <h1>Worker / Labour Login</h1>
-      <p>Enter your Mobile number or Email to access your dashboard</p>
-    </div>
+  <div class="container">
+    <div class="header">Labour Portal</div>
 
-    <!-- Quick Demo Fill -->
-    <div class="quick-fill-box">
-      <div style="font-size: 11px; color: #64748b; font-weight: 600;">⚡ Quick Testing Demo Account</div>
-      <button type="button" class="quick-fill-btn" onclick="fillDemo()">
-        Fill: labour@demo.com / demo123
-      </button>
-    </div>
-
-    <form id="labourLoginForm" onsubmit="handleLabourLogin(event)">
-      <div class="form-group">
-        <label>Mobile Number or Email</label>
-        <input type="text" id="identifier" required placeholder="e.g. 9000000003 or labour@demo.com" />
+    <div class="portal-body">
+      <div class="sidebar">
+        <div class="logo">Labour Hub</div>
+        <div class="illustration" id="sidebarIcon">🏗️👷</div>
+        <h2 id="sidebarTitle">Labour Portal</h2>
+        <p id="sidebarDesc">Register as a labourer to find site work, record attendance, and manage your payments.</p>
+        <ul>
+          <li>Supervise Site Projects</li>
+          <li>Register & Manage Labour</li>
+          <li>Verify Daily Attendance</li>
+          <li>Request Materials & Payroll</li>
+        </ul>
       </div>
 
-      <div class="form-group">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-          <label style="margin-bottom: 0;">Password</label>
-          <a href="#" style="font-size: 12px; color: var(--primary); text-decoration: none;">Forgot?</a>
+      <div class="main-content">
+        <div class="tab-navigation">
+          <button type="button" class="tab-btn active" id="tabRegisterBtn" onclick="showTab('register')">Register</button>
+          <button type="button" class="tab-btn" id="tabLoginBtn" onclick="showTab('login')">Login</button>
         </div>
-        <input type="password" id="password" required placeholder="Enter password (default: demo123)" />
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm">
+          <h2>🏗️ Labour Registration</h2>
+          <br>
+
+          <div class="form-section">
+            <h3>Labour Information</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Labour Name <span class="required">*</span></label>
+                <input type="text" id="contractorName" required placeholder="Labour name">
+              </div>
+              <div class="form-group">
+                <label>Owner / Supervisor Name <span class="required">*</span></label>
+                <input type="text" id="ownerName" required placeholder="Full Name">
+              </div>
+              <div class="form-group">
+                <label>Email Address <span class="required">*</span></label>
+                <div class="input-with-btn">
+                  <input type="email" id="email" required placeholder="you@example.com">
+                  <button type="button" class="btn-inline" id="sendOtpBtn" onclick="sendEmailOTP()">Send OTP</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Enter Email OTP <span class="required">*</span></label>
+                <div class="input-with-btn">
+                  <input type="text" id="emailOtp" placeholder="6-digit OTP" disabled maxlength="6">
+                  <button type="button" class="btn-inline" id="verifyOtpBtn" onclick="verifyEmailOTP()" disabled>Verify</button>
+                </div>
+                <div id="otpStatus" class="otp-status"></div>
+              </div>
+              <div class="form-group">
+                <label>Mobile Number <span class="required">*</span></label>
+                <input type="tel" id="mobile" required placeholder="Mobile Number">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Professional Details</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>GST Number</label>
+                <input type="text" id="gst" placeholder="GST Number">
+              </div>
+              <div class="form-group">
+                <label>PAN Number</label>
+                <input type="text" id="pan" placeholder="PAN Number">
+              </div>
+              <div class="form-group">
+                <label>License / Registration No.</label>
+                <input type="text" id="registrationNo" placeholder="Registration or License No.">
+              </div>
+              <div class="form-group">
+                <label>Specialization</label>
+                <select id="specialization">
+                  <option value="Civil Construction">Civil Construction</option>
+                  <option value="Electrical Contractor">Electrical Contractor</option>
+                  <option value="Plumbing Contractor">Plumbing Contractor</option>
+                  <option value="Painting Contractor">Painting Contractor</option>
+                  <option value="Masonry & Concrete">Masonry & Concrete</option>
+                  <option value="Carpentry">Carpentry</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Office / Site Address</h3>
+            <div class="grid-2">
+              <div class="form-group full-width">
+                <label>Address</label>
+                <textarea id="address" placeholder="Complete Street Address"></textarea>
+              </div>
+              <div class="form-group"><label>City</label><input type="text" id="city" placeholder="City"></div>
+              <div class="form-group"><label>District</label><input type="text" id="district" placeholder="District"></div>
+              <div class="form-group"><label>State</label><input type="text" id="state" placeholder="State"></div>
+              <div class="form-group"><label>Pincode</label><input type="number" id="pincode" placeholder="Pincode"></div>
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>Account Security</h3>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Password <span class="required">*</span></label>
+                <input type="password" id="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Password">
+              </div>
+              <div class="form-group">
+                <label>Confirm Password <span class="required">*</span></label>
+                <input type="password" id="confirmPassword" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Confirm Password">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnRegister">REGISTER LABOUR</button>
+
+          <div class="toggle-link">
+            Already Have Account? <a onclick="showTab('login')">LOGIN</a>
+          </div>
+        </form>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="hidden">
+          <h2>🔑 Labour Login</h2>
+          <br>
+          <div class="form-group">
+            <label>Mobile Number / Email <span class="required">*</span></label>
+            <input type="text" id="loginId" required placeholder="Enter registered Email or Mobile">
+          </div>
+          <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <input type="password" id="loginPassword" required placeholder="Enter password">
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnLogin">LOGIN</button>
+
+          <div class="toggle-link">
+            New Labour ? <a onclick="showTab('register')">CREATE AN ACCOUNT</a>
+          </div>
+        </form>
       </div>
-
-      <button type="submit" class="btn-submit" id="submitBtn">Login to Labour Portal →</button>
-    </form>
-
-    <div class="auth-footer">
-      Don't have an account? <a href="resister.html">Register as Labour</a><br>
-      <a href="../../index.html" style="font-size: 12px; color: var(--muted); margin-top: 8px; display: inline-block;">← Back to Role Selection</a>
     </div>
   </div>
 
   <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
+<script src="../../js/auth.js"></script>
+
   <script>
-    function fillDemo() {
-      document.getElementById('identifier').value = 'labour@demo.com';
-      document.getElementById('password').value = 'demo123';
-    }
+    let isEmailVerified = false;
+    const portalRole = document.body.dataset.role;
 
-    async function handleLabourLogin(e) {
-      e.preventDefault();
-      const identifier = document.getElementById('identifier').value.trim();
-      const password = document.getElementById('password').value;
-      const btn = document.getElementById('submitBtn');
+    function showTab(tab) {
+      const regForm = document.getElementById('registerForm');
+      const loginForm = document.getElementById('loginForm');
+      const tabReg = document.getElementById('tabRegisterBtn');
+      const tabLog = document.getElementById('tabLoginBtn');
+      const icon = document.getElementById('sidebarIcon');
+      const desc = document.getElementById('sidebarDesc');
 
-      try {
-        btn.disabled = true;
-        btn.innerText = 'Logging in...';
-
-        const res = await window.Auth.login(identifier, password, 'labour');
-        window.Auth.showToast(`Welcome back, ${res.user?.name || 'Worker'}!`, 'success');
-
-        setTimeout(() => {
-          window.location.href = 'dashboard/dashboard.html';
-        }, 500);
-      } catch (err) {
-        window.Auth.showToast(err.message, 'error');
-        btn.disabled = false;
-        btn.innerText = 'Login to Labour Portal →';
+      if (tab === 'login') {
+        regForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        tabReg.classList.remove('active');
+        tabLog.classList.add('active');
+        icon.innerText = '🔑🏗️';
+        desc.innerText = 'Login to manage your assigned projects, attendance verification, and site labours.';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        tabLog.classList.remove('active');
+        tabReg.classList.add('active');
+        icon.innerText = '🏗️👷';
+        desc.innerText = `Register as a ${portalRole} to access your account and manage your work.`;
       }
     }
+
+    async function sendEmailOTP() {
+      const emailInput = document.getElementById('email').value.trim();
+      const statusDiv = document.getElementById('otpStatus');
+      const sendBtn = document.getElementById('sendOtpBtn');
+
+      if (!emailInput || !emailInput.includes('@')) {
+        Auth.showToast('Please enter a valid email address first.', 'warning');
+        return;
+      }
+
+      sendBtn.disabled = true;
+      sendBtn.innerText = 'Sending...';
+
+      try {
+        const res = await Auth.sendOTP(emailInput, 'registration');
+        document.getElementById('emailOtp').disabled = false;
+        document.getElementById('verifyOtpBtn').disabled = false;
+        sendBtn.innerText = 'Resend OTP';
+        sendBtn.disabled = false;
+
+        statusDiv.className = 'otp-status success';
+        statusDiv.innerText = '✓ ' + (res.message || 'OTP sent successfully!');
+        if (res.demoOtp) {
+          statusDiv.innerText += ` (Demo OTP: ${res.demoOtp})`;
+        }
+        Auth.showToast('OTP sent to ' + emailInput, 'success');
+      } catch (err) {
+        sendBtn.disabled = false;
+        sendBtn.innerText = 'Send OTP';
+        statusDiv.className = 'otp-status error';
+        statusDiv.innerText = '✕ ' + err.message;
+        Auth.showToast(err.message, 'error');
+      }
+    }
+
+    async function verifyEmailOTP() {
+      const emailInput = document.getElementById('email').value.trim();
+      const otpInput = document.getElementById('emailOtp').value.trim();
+      const statusDiv = document.getElementById('otpStatus');
+      const verifyBtn = document.getElementById('verifyOtpBtn');
+
+      if (!otpInput) {
+        Auth.showToast('Please enter the OTP code', 'warning');
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      verifyBtn.innerText = 'Verifying...';
+
+      try {
+        const res = await Auth.verifyOTP(emailInput, otpInput);
+        isEmailVerified = true;
+        statusDiv.className = 'otp-status success';
+        statusDiv.innerText = '✓ Email Verified Successfully!';
+        document.getElementById('email').readOnly = true;
+        document.getElementById('emailOtp').disabled = true;
+        verifyBtn.disabled = true;
+        document.getElementById('sendOtpBtn').disabled = true;
+        Auth.showToast('Email verified successfully!', 'success');
+      } catch (err) {
+        verifyBtn.disabled = false;
+        verifyBtn.innerText = 'Verify';
+        statusDiv.className = 'otp-status error';
+        statusDiv.innerText = '✕ ' + err.message;
+        Auth.showToast(err.message, 'error');
+      }
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      if (!isEmailVerified) {
+        Auth.showToast('Please verify your Email Address with OTP before registering.', 'warning');
+        return;
+      }
+
+      const pass = document.getElementById('password').value;
+      const confirmPass = document.getElementById('confirmPassword').value;
+
+      if (pass !== confirmPass) {
+        Auth.showToast('Passwords do not match!', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btnRegister');
+      btn.disabled = true;
+      btn.innerText = 'Registering...';
+
+      const accountName = document.getElementById('contractorName').value.trim();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const registrationData = {
+        name: ownerName || accountName,
+        ownerName,
+        email: document.getElementById('email').value.trim(),
+        mobile: document.getElementById('mobile').value.trim(),
+        gst: document.getElementById('gst').value.trim(),
+        pan: document.getElementById('pan').value.trim(),
+        registrationNo: document.getElementById('registrationNo').value.trim(),
+        specialization: document.getElementById('specialization').value,
+        address: document.getElementById('address').value.trim(),
+        city: document.getElementById('city').value.trim(),
+        district: document.getElementById('district').value.trim(),
+        state: document.getElementById('state').value.trim(),
+        pincode: document.getElementById('pincode').value.trim(),
+        password: pass,
+        role: portalRole
+      };
+      if (portalRole === 'labour') registrationData.fullName = ownerName || accountName;
+      if (portalRole === 'contractor' || portalRole === 'company') registrationData.companyName = accountName;
+      if (portalRole === 'vendor') registrationData.vendorName = accountName;
+
+      try {
+        const result = await Auth.register(registrationData, portalRole);
+        Auth.showToast(`${portalRole} registered successfully! Redirecting...`, 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
+        }, 1000);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = `REGISTER ${portalRole.toUpperCase()}`;
+        Auth.showToast(err.message || 'Registration failed', 'error');
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('loginId').value.trim();
+      const pass = document.getElementById('loginPassword').value.trim();
+      const btn = document.getElementById('btnLogin');
+
+      btn.disabled = true;
+      btn.innerText = 'Logging in...';
+
+      try {
+        const result = await Auth.login(id, pass, portalRole);
+        Auth.showToast('Login Successful! Opening Dashboard...', 'success');
+        setTimeout(() => {
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
+        }, 800);
+      } catch (err) {
+        btn.disabled = false;
+        btn.innerText = 'LOGIN';
+        Auth.showToast(err.message || 'Login failed. Please check credentials.', 'error');
+      }
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 30;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .notif-badge-top {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .user-avatar-top img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-action-outline {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-action-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ================= PROFILE LAYOUT GRID ================= */
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-header h2 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-main);
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    /* ================= LEFT COLUMN: PROFILE SUMMARY & AVATAR ================= */
+    .profile-cover {
+      height: 85px;
+      background: linear-gradient(135deg, var(--primary), #ff9248);
+    }
+
+    .avatar-section {
+      padding: 0 20px 20px;
+      text-align: center;
+      margin-top: -48px;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      overflow: hidden;
+    }
+
+    .avatar-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-upload-btn {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .avatar-upload-btn:hover { background: var(--primary-dark); }
+
+    .vendor-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 2px;
+    }
+
+    .vendor-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+      margin-bottom: 14px;
+    }
+
+    .avatar-actions {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .profile-meta-list {
+      list-style: none;
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .profile-meta-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.83rem;
+    }
+
+    .profile-meta-list li span:first-child {
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .profile-meta-list li strong {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    /* ================= RIGHT COLUMN: TABS & FORMS ================= */
+    .right-col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .section-tabs {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .inline-verified {
+      font-size: 0.72rem;
+      color: var(--success);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.87rem;
+      color: var(--text-main);
+      background: var(--bg-page);
+      outline: none;
+      transition: 0.2s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .form-input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .input-with-action {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-with-action .form-input {
+      padding-right: 40px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 0.92rem;
+      padding: 4px;
+    }
+    .eye-btn:hover { color: var(--primary); }
+
+    .form-actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* ================= KYC ACCOUNT VERIFICATION ================= */
+    .kyc-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kyc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .kyc-item {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .kyc-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kyc-badge {
+      padding: 3px 9px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kyc-verified { background: #dcfce7; color: #15803d; }
+    .kyc-pending { background: #fef3c7; color: #b45309; }
+    .kyc-action { background: #fee2e2; color: #b91c1c; }
+
+    /* ================= BANK ACCOUNT DETAILS ================= */
+    .bank-card-visual {
+      background: linear-gradient(135deg, #1e2738, #2d3b55);
+      color: #fff;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .bank-acc-num {
+      font-family: monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin: 6px 0;
+    }
+
+    /* ================= PASSWORD STRENGTH METER ================= */
+    .strength-meter-wrap {
+      margin-top: 6px;
+    }
+    .strength-bars {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .s-bar {
+      height: 5px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      transition: 0.25s;
+    }
+    .req-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-light);
+      margin-top: 8px;
+    }
+    .req-list li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .req-list li.met {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 36, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.22);
+      overflow: hidden;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { font-size: 1.02rem; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 960px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn, .mobile-close-btn { display: flex; }
+      .clock-date { display: none; }
+      .top-navbar { padding: 0 16px; }
+      .content-body { padding: 20px 16px; }
+      .form-grid, .req-list { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item active" href="profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="#" onclick="logoutVendor(); return false;"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">11:29:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge-top">4</span>
+        </a>
+        <a href="profile.html" class="user-profile-summary">
+          <div class="user-avatar-top" id="top-nav-avatar">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;" id="top-nav-biz">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);" id="top-nav-status">Vendor account</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Vendor Profile & Account Verification</h1>
+          <p>Manage your vendor profile picture, contact information, warehouse address, KYC verification, bank settlement details, and password security.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-action-outline" style="background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.28);" onclick="downloadProfileCard()">
+            <i class="fa-solid fa-id-card"></i> Export Vendor ID
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Profile Grid -->
+      <div class="profile-layout">
+        <!-- LEFT CARD: PROFILE PICTURE & VENDOR SUMMARY -->
+        <div class="card">
+          <div class="profile-cover"></div>
+          <div class="avatar-section">
+            <div class="avatar-wrapper" id="profile-avatar-box">
+              <span id="avatar-initials">VK</span>
+              <img id="avatar-img" src="" alt="Profile Picture" class="hidden"/>
+              <label for="avatar-file-input" class="avatar-upload-btn" title="Upload Profile Picture">
+                <i class="fa-solid fa-camera"></i>
+              </label>
+              <input type="file" id="avatar-file-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)"/>
+            </div>
+
+            <div class="vendor-title" id="card-vendor-name">Vikram Kumar Sharma</div>
+            <div class="vendor-subtitle" id="card-business-name">Vikram Enterprises</div>
+
+            <div class="verified-pill">
+              <i class="fa-solid fa-circle-check"></i> KYC & GST Verified Supplier
+            </div>
+
+            <div class="avatar-actions">
+              <button type="button" class="btn-action-outline" style="padding: 6px 11px; font-size: 0.78rem;" onclick="document.getElementById('avatar-file-input').click()">
+                <i class="fa-solid fa-upload"></i> Change Photo
+              </button>
+              <button type="button" id="remove-photo-btn" class="btn-action-outline hidden" style="padding: 6px 11px; font-size: 0.78rem; color: var(--danger);" onclick="removeAvatar()">
+                <i class="fa-solid fa-trash"></i> Remove
+              </button>
+            </div>
+
+            <ul class="profile-meta-list">
+              <li>
+                <span><i class="fa-solid fa-hashtag" style="color: var(--primary);"></i> Vendor ID</span>
+                <strong id="card-vendor-id">—</strong>
+              </li>
+              <li>
+                <span><i class="fa-solid fa-envelope" style="color: var(--primary);"></i> Email</span>
+                <strong id="card-email">—</strong>
+              </li>
+              <li>
+                <span><i class="fa-solid fa-phone" style="color: var(--primary);"></i> Mobile</span>
+                <strong id="card-mobile">—</strong>
+              </li>
+              <li>
+                <span><i class="fa-solid fa-location-dot" style="color: var(--primary);"></i> City</span>
+                <strong id="card-city">—</strong>
+              </li>
+              <li>
+                <span><i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> Member Since</span>
+                <strong id="card-member-since">—</strong>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: SECTION TABS & FORMS -->
+        <div class="right-col-stack">
+          <!-- Navigation Tabs -->
+          <div class="section-tabs">
+            <button class="tab-btn active" onclick="switchProfileTab('personal', this)">
+              <i class="fa-solid fa-user-pen"></i> Personal & Address
+            </button>
+            <button class="tab-btn" onclick="switchProfileTab('verification', this)">
+              <i class="fa-solid fa-shield-check"></i> Account Verification
+            </button>
+            <button class="tab-btn" onclick="switchProfileTab('bank', this)">
+              <i class="fa-solid fa-building-columns"></i> Bank Account Details
+            </button>
+            <button class="tab-btn" onclick="switchProfileTab('security', this)">
+              <i class="fa-solid fa-key"></i> Password Change
+            </button>
+          </div>
+
+          <!-- ================= TAB 1: PERSONAL & CONTACT DETAILS ================= -->
+          <div class="card" id="tab-personal">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-address-card" style="color: var(--primary);"></i> Vendor Contact & Warehouse Address</h2>
+              <span style="font-size: 0.78rem; color: var(--text-light);">Last updated: Today</span>
+            </div>
+            <div class="card-body">
+              <form onsubmit="savePersonalDetails(event)">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Owner / Account Name *</label>
+                    <input type="text" id="input-vendor-name" class="form-input" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Registered Firm / Store Name *</label>
+                    <input type="text" id="input-biz-name" class="form-input" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>
+                      Email Address *
+                      <span class="inline-verified"><i class="fa-solid fa-lock"></i> Contact updates require re-verification</span>
+                    </label>
+                    <input type="email" id="input-email" class="form-input" readonly required/>
+                  </div>
+                  <div class="form-group">
+                    <label>
+                      Mobile Number *
+                      <span class="inline-verified"><i class="fa-solid fa-lock"></i> Contact updates require re-verification</span>
+                    </label>
+                    <input type="tel" id="input-mobile" class="form-input" readonly required/>
+                  </div>
+                  <div class="form-group full-width">
+                    <label>Warehouse / Office Street Address *</label>
+                    <input type="text" id="input-street" class="form-input" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>City *</label>
+                    <input type="text" id="input-city" class="form-input" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>State *</label>
+                    <input type="text" id="input-state" class="form-input" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>PIN Code *</label>
+                    <input type="text" id="input-pincode" class="form-input" maxlength="10" inputmode="numeric" required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Nearest Landmark</label>
+                    <input type="text" id="input-landmark" class="form-input"/>
+                  </div>
+                </div>
+                <div class="form-actions-bar">
+                  <button type="button" class="btn-action-outline" onclick="resetPersonalForm()">Reset</button>
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- ================= TAB 2: ACCOUNT VERIFICATION ================= -->
+          <div class="card hidden" id="tab-verification">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-certificate" style="color: var(--primary);"></i> Account Verification & KYC Compliance</h2>
+              <span class="kyc-badge"><i class="fa-solid fa-shield-halved"></i> Verification status</span>
+            </div>
+            <div class="card-body">
+              <div class="kyc-banner">
+                <div>
+                    <strong id="kyc-summary" style="color: #15803d; font-size: 0.95rem; display: block;">Loading verification details…</strong>
+                    <span style="font-size: 0.82rem; color: #166534;">Verification status is shown only when confirmed by an administrator.</span>
+                  </div>
+              </div>
+
+              <div class="kyc-grid" id="kyc-cards-container">
+                <!-- Populated via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= TAB 3: BANK ACCOUNT DETAILS ================= -->
+          <div class="card hidden" id="tab-bank">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-building-columns" style="color: var(--primary);"></i> Bank Account Details (Settlement Payouts)</h2>
+              <button type="button" class="btn-action-outline" id="toggle-bank-edit-btn" onclick="toggleBankEditMode()">
+                <i class="fa-solid fa-pen"></i> Edit Bank Details
+              </button>
+            </div>
+            <div class="card-body">
+              <div class="bank-card-visual">
+                <div>
+                  <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8;">Primary Settlement Account</div>
+                    <div class="bank-acc-num" id="visual-acc-num">No account saved</div>
+                    <div style="font-size: 0.85rem; color: #e2e8f0;" id="visual-bank-holder">No settlement account saved</div>
+                </div>
+                <div style="text-align: right;">
+                  <span class="kyc-badge" style="margin-bottom: 8px;">Not verified</span>
+                  <div style="font-size: 0.8rem; color: #cbd5e1;" id="visual-ifsc">IFSC: —</div>
+                  <button type="button" class="btn-action-outline" style="margin-top: 8px; padding: 4px 10px; font-size: 0.75rem; background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.25);" onclick="toggleAccMask()">
+                    <i class="fa-solid fa-eye" id="mask-eye-icon"></i> <span id="mask-btn-text">Show Account No.</span>
+                  </button>
+                </div>
+              </div>
+
+              <form onsubmit="saveBankDetails(event)">
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label>Account Holder Name *</label>
+                    <input type="text" id="bank-holder" class="form-input bank-field" readonly required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Bank Name *</label>
+                    <input type="text" id="bank-name" class="form-input bank-field" readonly required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Account Number *</label>
+                    <input type="password" id="bank-acc" class="form-input bank-field" autocomplete="off" readonly required/>
+                  </div>
+                  <div class="form-group">
+                    <label>IFSC Code *</label>
+                    <input type="text" id="bank-ifsc" class="form-input bank-field" maxlength="11" style="text-transform: uppercase;" readonly required/>
+                  </div>
+                  <div class="form-group">
+                    <label>Account Type *</label>
+                    <select id="bank-type" class="form-select bank-field" disabled required>
+                      <option value="">Select account type</option>
+                      <option value="Current Account">Current Account</option>
+                      <option value="Savings Account">Savings Account</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Branch Name</label>
+                    <input type="text" id="bank-branch" class="form-input bank-field" readonly/>
+                  </div>
+                  <div class="form-group">
+                    <label>UPI ID</label>
+                    <input type="text" id="bank-upi" class="form-input bank-field" readonly/>
+                  </div>
+                </div>
+                <div class="form-actions-bar hidden" id="bank-save-actions">
+                  <button type="button" class="btn-action-outline" onclick="toggleBankEditMode(false)">Cancel</button>
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Update & Verify Bank Account</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- ================= TAB 4: PASSWORD CHANGE ================= -->
+          <div class="card hidden" id="tab-security">
+            <div class="card-header">
+              <h2><i class="fa-solid fa-lock" style="color: var(--primary);"></i> Password Change & Account Security</h2>
+              <span style="font-size: 0.78rem; color: var(--text-light);">Keep your password private</span>
+            </div>
+            <div class="card-body">
+              <form onsubmit="handlePasswordChange(event)">
+                <div class="form-grid">
+                  <div class="form-group full-width">
+                    <label>Current Password *</label>
+                    <div class="input-with-action">
+                      <input type="password" id="curr-pwd" class="form-input" placeholder="Enter your current password" required/>
+                      <button type="button" class="eye-btn" onclick="togglePwdVisibility('curr-pwd', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>New Password *</label>
+                    <div class="input-with-action">
+                      <input type="password" id="new-pwd" class="form-input" placeholder="Create strong new password" minlength="8" maxlength="72" oninput="evaluatePasswordStrength(this.value)" required/>
+                      <button type="button" class="eye-btn" onclick="togglePwdVisibility('new-pwd', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                    <div class="strength-meter-wrap">
+                      <div class="strength-bars">
+                        <div class="s-bar" id="s-bar-1"></div>
+                        <div class="s-bar" id="s-bar-2"></div>
+                        <div class="s-bar" id="s-bar-3"></div>
+                        <div class="s-bar" id="s-bar-4"></div>
+                      </div>
+                      <span id="strength-label" style="font-size: 0.76rem; font-weight: 700; color: var(--text-light);">Password Strength: Enter password</span>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label>Confirm New Password *</label>
+                    <div class="input-with-action">
+                      <input type="password" id="confirm-pwd" class="form-input" placeholder="Re-enter new password" minlength="8" maxlength="72" required/>
+                      <button type="button" class="eye-btn" onclick="togglePwdVisibility('confirm-pwd', this)"><i class="fa-solid fa-eye"></i></button>
+                    </div>
+                  </div>
+
+                  <div class="form-group full-width">
+                    <ul class="req-list">
+                      <li id="req-len"><i class="fa-regular fa-circle"></i> Minimum 8 characters</li>
+                      <li id="req-upper"><i class="fa-regular fa-circle"></i> At least 1 uppercase letter (A-Z)</li>
+                      <li id="req-num"><i class="fa-regular fa-circle"></i> At least 1 numeric digit (0-9)</li>
+                      <li id="req-spec"><i class="fa-regular fa-circle"></i> At least 1 special symbol (@, #, $, !)</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="form-actions-bar">
+                  <button type="reset" class="btn-action-outline" onclick="evaluatePasswordStrength('')">Clear</button>
+                  <button type="submit" class="btn-primary"><i class="fa-solid fa-shield-check"></i> Update Password</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; <span id="footer-year">2026</span> Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../my-business/my-business.html">My Business</a>
+          <a href="../payments/payments.html">Payments</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast-box">
+    <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <script src="../../../js/api.js"></script>
+  <script src="../../../js/auth.js"></script>
+  <script>
+    // 1. Account Verification Dataset
+    let kycDocuments = [
+      {
+        id: 'gst',
+        title: 'GSTIN Registration',
+        number: '23AABCV8921K1Z5',
+        status: 'Verified',
+        updated: 'Verified on 18 Jan 2024',
+        icon: 'fa-file-invoice-dollar'
+      },
+      {
+        id: 'pan',
+        title: 'Business & Proprietor PAN',
+        number: 'AABCV8921K',
+        status: 'Verified',
+        updated: 'NSDL Instant Match Passed',
+        icon: 'fa-id-card'
+      },
+      {
+        id: 'otp',
+        title: 'Mobile & Email 2FA Verification',
+        number: '+91 98260 45120',
+        status: 'Verified',
+        updated: 'Active & Protected',
+        icon: 'fa-mobile-screen-button'
+      },
+      {
+        id: 'trade',
+        title: 'Municipal Trade & Gumasta License',
+        number: 'LIC-IND-994120',
+        status: 'Action Required',
+        updated: 'Annual renewal copy due',
+        icon: 'fa-building-shield'
+      }
+    ];
+
+    let isAccMasked = true;
+    let isBankEditing = false;
+
+    // 2. Render KYC Verification Cards
+    function renderKycCards() {
+      const container = document.getElementById('kyc-cards-container');
+      container.innerHTML = '';
+
+      kycDocuments.forEach(doc => {
+        let badgeHTML = '';
+        let actionBtn = '';
+        if (doc.status === 'Verified') {
+          badgeHTML = `<span class="kyc-badge kyc-verified"><i class="fa-solid fa-circle-check"></i> Verified</span>`;
+        } else if (doc.status === 'Under Review') {
+          badgeHTML = `<span class="kyc-badge kyc-pending"><i class="fa-solid fa-clock"></i> Under Review</span>`;
+        } else {
+          badgeHTML = `<span class="kyc-badge kyc-action"><i class="fa-solid fa-triangle-exclamation"></i> Renewal Due</span>`;
+          actionBtn = `<button type="button" class="btn-primary" style="padding: 6px 12px; font-size: 0.78rem; margin-top: 4px; width: fit-content;" onclick="openVerifyModal('${doc.title}')"><i class="fa-solid fa-upload"></i> Upload Copy</button>`;
+        }
+
+        container.innerHTML += `
+          <div class="kyc-item">
+            <div class="kyc-item-top">
+              <strong style="font-size: 0.92rem; display: flex; align-items: center; gap: 8px;">
+                <i class="fa-solid ${doc.icon}" style="color: var(--primary);"></i> ${doc.title}
+              </strong>
+              ${badgeHTML}
+            </div>
+            <div style="font-family: monospace; font-size: 0.88rem; font-weight: 700; color: var(--text-main);">${doc.number}</div>
+            <div style="font-size: 0.77rem; color: var(--text-light);">${doc.updated}</div>
+            ${actionBtn}
+          </div>
+        `;
+      });
+    }
+
+    // 3. Switch Profile Tabs
+    function switchProfileTab(tabName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      ['personal', 'verification', 'bank', 'security'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    // 4. Profile Picture Upload & Removal
+    function handleAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Please select a valid image file (JPG, PNG, WebP).');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        const avatarImg = document.getElementById('avatar-img');
+        avatarImg.src = dataUrl;
+        avatarImg.classList.remove('hidden');
+        document.getElementById('avatar-initials').classList.add('hidden');
+        document.getElementById('remove-photo-btn').classList.remove('hidden');
+
+        // Also update Top Navbar avatar
+        document.getElementById('top-nav-avatar').innerHTML = `<img src="${dataUrl}" alt="VK"/>`;
+        showToast('Profile picture updated successfully!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeAvatar() {
+      document.getElementById('avatar-img').src = '';
+      document.getElementById('avatar-img').classList.add('hidden');
+      document.getElementById('avatar-initials').classList.remove('hidden');
+      document.getElementById('remove-photo-btn').classList.add('hidden');
+      document.getElementById('avatar-file-input').value = '';
+
+      const initials = getInitials(document.getElementById('input-biz-name').value);
+      document.getElementById('top-nav-avatar').innerText = initials;
+      showToast('Profile picture removed.');
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return name.slice(0, 2).toUpperCase() || 'VK';
+    }
+
+    // 5. Save & Reset Personal Details
+    function savePersonalDetails(e) {
+      e.preventDefault();
+      const vendorName = document.getElementById('input-vendor-name').value.trim();
+      const bizName = document.getElementById('input-biz-name').value.trim();
+      const email = document.getElementById('input-email').value.trim();
+      const mobile = document.getElementById('input-mobile').value.trim();
+      const city = document.getElementById('input-city').value.trim();
+      const state = document.getElementById('input-state').value;
+
+      document.getElementById('card-vendor-name').innerText = vendorName;
+      document.getElementById('card-business-name').innerText = bizName;
+      document.getElementById('card-email').innerText = email;
+      document.getElementById('card-mobile').innerText = mobile;
+      document.getElementById('card-city').innerText = `${city}, ${state.slice(0, 2).toUpperCase()}`;
+      document.getElementById('top-nav-biz').innerText = bizName;
+
+      const initials = getInitials(bizName);
+      document.getElementById('avatar-initials').innerText = initials;
+      if (document.getElementById('avatar-img').classList.contains('hidden')) {
+        document.getElementById('top-nav-avatar').innerText = initials;
+      }
+
+      showToast('Vendor profile & address details saved!');
+    }
+
+    function resetPersonalForm() {
+      document.getElementById('input-vendor-name').value = 'Vikram Kumar Sharma';
+      document.getElementById('input-biz-name').value = 'Vikram Enterprises';
+      document.getElementById('input-email').value = 'vikram@vikramenterprises.in';
+      document.getElementById('input-mobile').value = '+91 98260 45120';
+      document.getElementById('input-street').value = 'Plot No. 42, Sector-C, Sanwer Road Industrial Area';
+      document.getElementById('input-city').value = 'Indore';
+      document.getElementById('input-state').value = 'Madhya Pradesh';
+      document.getElementById('input-pincode').value = '452015';
+      document.getElementById('input-landmark').value = 'Opposite Avantika Gas Depot';
+      showToast('Form reset to last saved values.');
+    }
+
+    // 6. Bank Account Details Controls
+    function toggleAccMask() {
+      isAccMasked = !isAccMasked;
+      const fullAcc = document.getElementById('bank-acc').value;
+      const last4 = fullAcc.slice(-4);
+      document.getElementById('visual-acc-num').innerText = isAccMasked
+        ? `•••• •••• •••• ${last4}`
+        : fullAcc.replace(/(.{4})/g, '$1 ').trim();
+      document.getElementById('mask-btn-text').innerText = isAccMasked ? 'Show Account No.' : 'Hide Account No.';
+      document.getElementById('mask-eye-icon').className = isAccMasked ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+    }
+
+    function toggleBankEditMode(forceState) {
+      isBankEditing = typeof forceState === 'boolean' ? forceState : !isBankEditing;
+      document.querySelectorAll('.bank-field').forEach(el => {
+        if (el.tagName === 'SELECT') {
+          el.disabled = !isBankEditing;
+        } else {
+          el.readOnly = !isBankEditing;
+        }
+      });
+      document.getElementById('bank-save-actions').classList.toggle('hidden', !isBankEditing);
+      document.getElementById('toggle-bank-edit-btn').innerHTML = isBankEditing
+        ? '<i class="fa-solid fa-xmark"></i> Cancel Edit'
+        : '<i class="fa-solid fa-pen"></i> Edit Bank Details';
+    }
+
+    function saveBankDetails(e) {
+      e.preventDefault();
+      const holder = document.getElementById('bank-holder').value.trim();
+      const bankName = document.getElementById('bank-name').value.trim();
+      const accNum = document.getElementById('bank-acc').value.trim();
+      const ifsc = document.getElementById('bank-ifsc').value.trim().toUpperCase();
+
+      if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+        showToast('Invalid IFSC format (e.g., HDFC0001245).');
+        return;
+      }
+
+      document.getElementById('bank-ifsc').value = ifsc;
+      document.getElementById('visual-bank-holder').innerText = `${holder.toUpperCase()} • ${bankName}`;
+      document.getElementById('visual-ifsc').innerText = `IFSC: ${ifsc}`;
+      isAccMasked = true;
+      toggleAccMask();
+      toggleAccMask(); // refresh masked view
+      toggleBankEditMode(false);
+      showToast('Bank settlement account updated & verified!');
+    }
+
+    // 7. Password Strength & Update
+    function togglePwdVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        input.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function evaluatePasswordStrength(pwd) {
+      const hasLen = pwd.length >= 8;
+      const hasUpper = /[A-Z]/.test(pwd);
+      const hasNum = /[0-9]/.test(pwd);
+      const hasSpec = /[^A-Za-z0-9]/.test(pwd);
+
+      updateReqItem('req-len', hasLen);
+      updateReqItem('req-upper', hasUpper);
+      updateReqItem('req-num', hasNum);
+      updateReqItem('req-spec', hasSpec);
+
+      const score = [hasLen, hasUpper, hasNum, hasSpec].filter(Boolean).length;
+      const colors = ['#e2e8f0', '#dc2626', '#d97706', '#0284c7', '#16a34a'];
+      const labels = ['Enter password', 'Weak', 'Fair', 'Good', 'Strong'];
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('s-bar-' + i).style.background = i <= score ? colors[score] : '#e2e8f0';
+      }
+
+      const labelEl = document.getElementById('strength-label');
+      labelEl.innerText = `Password Strength: ${labels[score]}`;
+      labelEl.style.color = score === 0 ? 'var(--text-light)' : colors[score];
+    }
+
+    function updateReqItem(id, met) {
+      const el = document.getElementById(id);
+      el.classList.toggle('met', met);
+      el.querySelector('i').className = met ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle';
+    }
+
+    function handlePasswordChange(e) {
+      e.preventDefault();
+      const newPwd = document.getElementById('new-pwd').value;
+      const confirmPwd = document.getElementById('confirm-pwd').value;
+
+      if (newPwd.length < 8) {
+        showToast('New password must be at least 8 characters long.');
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        showToast('New password and confirm password do not match!');
+        return;
+      }
+
+      e.target.reset();
+      evaluatePasswordStrength('');
+      showToast('Account password changed successfully!');
+    }
+
+    // 8. KYC Upload Modal
+    function openVerifyModal(docTitle) {
+      const select = document.getElementById('kyc-doc-type');
+      for (let opt of select.options) {
+        if (opt.value.toLowerCase().includes(docTitle.toLowerCase().split(' ')[0])) {
+          select.value = opt.value;
+          break;
+        }
+      }
+      document.getElementById('verify-modal').classList.add('show');
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('verify-modal').classList.remove('show');
+    }
+
+    function handleKycUpload(e) {
+      e.preventDefault();
+      const docType = document.getElementById('kyc-doc-type').value;
+      const docNum = document.getElementById('kyc-doc-num').value.trim();
+
+      const tradeDoc = kycDocuments.find(d => d.id === 'trade');
+      if (tradeDoc && docType.includes('Trade')) {
+        tradeDoc.number = docNum;
+        tradeDoc.status = 'Under Review';
+        tradeDoc.updated = 'Submitted today • Verification in progress';
+      } else {
+        kycDocuments.push({
+          id: 'doc-' + Date.now(),
+          title: docType,
+          number: docNum,
+          status: 'Under Review',
+          updated: 'Submitted today • Verification in progress',
+          icon: 'fa-file-circle-check'
+        });
+      }
+
+      renderKycCards();
+      closeVerifyModal();
+      e.target.reset();
+      showToast(`${docType} uploaded for verification!`);
+    }
+
+    // Export Vendor ID Summary
+    function downloadProfileCard() {
+      const content = [
+        'VIKRAM ENTERPRISES - VENDOR PROFILE SUMMARY',
+        '===========================================',
+        `Vendor ID: #VND-2026-841`,
+        `Vendor Name: ${document.getElementById('input-vendor-name').value}`,
+        `Business Name: ${document.getElementById('input-biz-name').value}`,
+        `Email: ${document.getElementById('input-email').value}`,
+        `Mobile: ${document.getElementById('input-mobile').value}`,
+        `Address: ${document.getElementById('input-street').value}, ${document.getElementById('input-city').value}, ${document.getElementById('input-state').value} - ${document.getElementById('input-pincode').value}`,
+        `Settlement Bank: ${document.getElementById('bank-name').value} (IFSC: ${document.getElementById('bank-ifsc').value})`,
+        `KYC Status: Verified Supplier`
+      ].join('\n');
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'Vikram_Enterprises_Vendor_Profile.txt';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Vendor Profile ID card downloaded!');
+    }
+
+    // Toast Alert Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    // Sidebar & Live Clock
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = renderKycCards;
+  </script>
+  <script>
+    (() => {
+      let savedProfile = null;
+      let savedBankDetails = null;
+      let isBankEditing = false;
+      let isAccMasked = true;
+
+      const byId = id => document.getElementById(id);
+      const setValue = (id, value) => { byId(id).value = value || ''; };
+      const setText = (id, value) => { byId(id).textContent = value || '—'; };
+
+      function currentProfileForm() {
+        return {
+          ownerName: byId('input-vendor-name').value.trim(),
+          businessName: byId('input-biz-name').value.trim(),
+          email: byId('input-email').value.trim(),
+          phone: byId('input-mobile').value.trim(),
+          fullAddress: byId('input-street').value.trim(),
+          city: byId('input-city').value.trim(),
+          state: byId('input-state').value.trim(),
+          pincode: byId('input-pincode').value.trim(),
+          landmark: byId('input-landmark').value.trim()
+        };
+      }
+
+      function currentBankForm() {
+        return {
+          accountHolderName: byId('bank-holder').value.trim(),
+          bankName: byId('bank-name').value.trim(),
+          accountNumber: byId('bank-acc').value.trim(),
+          ifscCode: byId('bank-ifsc').value.trim().toUpperCase(),
+          accountType: byId('bank-type').value,
+          bankBranch: byId('bank-branch').value.trim(),
+          upiId: byId('bank-upi').value.trim()
+        };
+      }
+
+      function populateProfile(data) {
+        const vendor = data.vendor || {};
+        const user = data.user || {};
+        setValue('input-vendor-name', vendor.ownerName || user.name);
+        setValue('input-biz-name', vendor.businessName || vendor.vendorName);
+        setValue('input-email', user.email || vendor.email);
+        setValue('input-mobile', user.phone || vendor.phone);
+        setValue('input-street', vendor.fullAddress);
+        setValue('input-city', vendor.city);
+        setValue('input-state', vendor.state);
+        setValue('input-pincode', vendor.pincode);
+        setValue('input-landmark', vendor.landmark);
+
+        setText('card-vendor-name', vendor.ownerName || user.name);
+        setText('card-business-name', vendor.businessName || vendor.vendorName);
+        setText('card-vendor-id', vendor.vendorId);
+        setText('card-email', user.email || vendor.email);
+        setText('card-mobile', user.phone || vendor.phone);
+        setText('card-city', [vendor.city, vendor.state].filter(Boolean).join(', '));
+        setText('top-nav-biz', vendor.businessName || vendor.vendorName);
+        setText('top-nav-status', vendor.status || 'Vendor account');
+        setText('card-member-since', data.createdAt ? new Date(data.createdAt).toLocaleDateString() : '—');
+
+        const initials = getInitials(vendor.businessName || vendor.vendorName || user.name || '');
+        setText('avatar-initials', initials);
+        setText('top-nav-avatar', initials);
+
+        setValue('bank-holder', vendor.accountHolderName);
+        setValue('bank-name', vendor.bankName);
+        setValue('bank-acc', vendor.accountNumber);
+        setValue('bank-ifsc', vendor.ifscCode);
+        setValue('bank-type', vendor.accountType);
+        setValue('bank-branch', vendor.bankBranch);
+        setValue('bank-upi', vendor.upiId);
+        savedProfile = currentProfileForm();
+        savedBankDetails = currentBankForm();
+        updateBankVisuals();
+        renderKycCards(vendor);
+      }
+
+      function renderKycCards(vendor = {}) {
+        const documents = [
+          ['GST Registration', vendor.gstNumber, 'fa-file-invoice-dollar'],
+          ['Business PAN', vendor.panNumber, 'fa-id-card'],
+          ['Trade License', vendor.tradeLicenseNumber || vendor.businessRegistrationNumber, 'fa-building-shield']
+        ];
+        const container = byId('kyc-cards-container');
+        container.replaceChildren();
+        const supplied = documents.filter(([, number]) => Boolean(number)).length;
+        setText('kyc-summary', supplied ? `${supplied} registration detail${supplied === 1 ? '' : 's'} on file` : 'No verification documents on file');
+
+        documents.forEach(([title, number, icon]) => {
+          const item = document.createElement('div');
+          item.className = 'kyc-item';
+          const heading = document.createElement('div');
+          heading.className = 'kyc-item-top';
+          const name = document.createElement('strong');
+          name.style.cssText = 'font-size: .92rem; display: flex; align-items: center; gap: 8px;';
+          const symbol = document.createElement('i');
+          symbol.className = `fa-solid ${icon}`;
+          symbol.style.color = 'var(--primary)';
+          name.append(symbol, document.createTextNode(title));
+          const badge = document.createElement('span');
+          badge.className = `kyc-badge ${number ? 'kyc-pending' : 'kyc-action'}`;
+          badge.textContent = number ? 'Not verified' : 'Not provided';
+          heading.append(name, badge);
+          const reference = document.createElement('div');
+          reference.style.cssText = 'font-family: monospace; font-size: .88rem; font-weight: 700;';
+          reference.textContent = number || '—';
+          const note = document.createElement('div');
+          note.style.cssText = 'font-size: .77rem; color: var(--text-light);';
+          note.textContent = number ? 'Submitted details; administrator verification is not recorded.' : 'Add this information during registration or through vendor support.';
+          item.append(heading, reference, note);
+          container.appendChild(item);
+        });
+      }
+
+      function updateBankVisuals() {
+        const bank = currentBankForm();
+        const accountNumber = bank.accountNumber;
+        byId('visual-acc-num').textContent = accountNumber
+          ? (isAccMasked ? `•••• •••• ${accountNumber.slice(-4)}` : accountNumber.replace(/(.{4})/g, '$1 ').trim())
+          : 'No account saved';
+        byId('visual-bank-holder').textContent = bank.bankName
+          ? `${bank.accountHolderName.toUpperCase()} • ${bank.bankName}`
+          : 'No settlement account saved';
+        byId('visual-ifsc').textContent = `IFSC: ${bank.ifscCode || '—'}`;
+        byId('mask-btn-text').textContent = isAccMasked ? 'Show Account No.' : 'Hide Account No.';
+        byId('mask-eye-icon').className = isAccMasked ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+      }
+
+      async function loadProfile() {
+        const auth = window.Auth;
+        if (!auth || !auth.isLoggedIn() || auth.getRole() !== 'vendor') {
+          window.location.replace(auth ? auth.getLoginPageUrl('vendor') : '../login.html');
+          return;
+        }
+
+        try {
+          const response = await window.labourApi('/vendor/profile');
+          populateProfile(response);
+        } catch (error) {
+          if (error.status === 401 || error.status === 403) {
+            auth.logout();
+            return;
+          }
+          showToast(error.message || 'Unable to load vendor profile.');
+        }
+      }
+
+      window.savePersonalDetails = async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        if (button) button.disabled = true;
+        try {
+          const profile = currentProfileForm();
+          const response = await window.labourApi('/vendor/profile', {
+            method: 'PATCH',
+            body: {
+              ownerName: profile.ownerName,
+              businessName: profile.businessName,
+              fullAddress: profile.fullAddress,
+              city: profile.city,
+              state: profile.state,
+              pincode: profile.pincode,
+              landmark: profile.landmark
+            }
+          });
+          populateProfile(response);
+          const currentUser = window.Auth.getUser() || {};
+          currentUser.name = profile.ownerName;
+          window.localStorage.setItem('authUser', JSON.stringify(currentUser));
+          showToast(response.message || 'Vendor profile saved.');
+        } catch (error) {
+          showToast(error.message || 'Unable to save vendor profile.');
+        } finally {
+          if (button) button.disabled = false;
+        }
+      };
+
+      window.resetPersonalForm = () => {
+        if (!savedProfile) return;
+        setValue('input-vendor-name', savedProfile.ownerName);
+        setValue('input-biz-name', savedProfile.businessName);
+        setValue('input-email', savedProfile.email);
+        setValue('input-mobile', savedProfile.phone);
+        setValue('input-street', savedProfile.fullAddress);
+        setValue('input-city', savedProfile.city);
+        setValue('input-state', savedProfile.state);
+        setValue('input-pincode', savedProfile.pincode);
+        setValue('input-landmark', savedProfile.landmark);
+        showToast('Profile form reset to saved values.');
+      };
+
+      window.toggleBankEditMode = forceState => {
+        isBankEditing = typeof forceState === 'boolean' ? forceState : !isBankEditing;
+        document.querySelectorAll('.bank-field').forEach(field => {
+          if (field.tagName === 'SELECT') field.disabled = !isBankEditing;
+          else field.readOnly = !isBankEditing;
+        });
+        byId('bank-save-actions').classList.toggle('hidden', !isBankEditing);
+        byId('toggle-bank-edit-btn').innerHTML = isBankEditing
+          ? '<i class="fa-solid fa-xmark"></i> Cancel Edit'
+          : '<i class="fa-solid fa-pen"></i> Edit Bank Details';
+        if (!isBankEditing && savedBankDetails) {
+          Object.entries(savedBankDetails).forEach(([key, value]) => setValue({
+            accountHolderName: 'bank-holder',
+            bankName: 'bank-name',
+            accountNumber: 'bank-acc',
+            ifscCode: 'bank-ifsc',
+            accountType: 'bank-type',
+            bankBranch: 'bank-branch',
+            upiId: 'bank-upi'
+          }[key], value));
+          updateBankVisuals();
+        }
+      };
+
+      window.toggleAccMask = () => {
+        isAccMasked = !isAccMasked;
+        updateBankVisuals();
+      };
+
+      window.saveBankDetails = async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        if (button) button.disabled = true;
+        try {
+          const response = await window.labourApi('/vendor/profile/bank', {
+            method: 'PATCH',
+            body: currentBankForm()
+          });
+          savedBankDetails = currentBankForm();
+          updateBankVisuals();
+          window.toggleBankEditMode(false);
+          showToast(response.message || 'Bank details saved.');
+        } catch (error) {
+          showToast(error.message || 'Unable to save bank details.');
+        } finally {
+          if (button) button.disabled = false;
+        }
+      };
+
+      window.handlePasswordChange = async event => {
+        event.preventDefault();
+        const currentPassword = byId('curr-pwd').value;
+        const newPassword = byId('new-pwd').value;
+        const confirmPassword = byId('confirm-pwd').value;
+        if (newPassword !== confirmPassword) {
+          showToast('New password and confirmation do not match.');
+          return;
+        }
+        if (newPassword.length < 8 || newPassword.length > 72) {
+          showToast('Password must be between 8 and 72 characters.');
+          return;
+        }
+
+        const button = event.submitter;
+        if (button) button.disabled = true;
+        try {
+          const response = await window.labourApi('/auth/change-password', {
+            method: 'POST',
+            body: { currentPassword, newPassword }
+          });
+          event.target.reset();
+          evaluatePasswordStrength('');
+          showToast(response.message || 'Password updated.');
+        } catch (error) {
+          showToast(error.message || 'Unable to update password.');
+        } finally {
+          if (button) button.disabled = false;
+        }
+      };
+
+      window.openVerifyModal = () => showToast('KYC document upload is not configured. No file was uploaded.');
+      window.handleKycUpload = event => {
+        event.preventDefault();
+        showToast('KYC document upload is not configured. No file was uploaded.');
+      };
+      window.downloadProfileCard = () => {
+        const profile = currentProfileForm();
+        const content = [
+          'VENDOR PROFILE SUMMARY',
+          `Vendor ID: ${byId('card-vendor-id').textContent}`,
+          `Account Name: ${profile.ownerName}`,
+          `Business Name: ${profile.businessName}`,
+          `Email: ${profile.email}`,
+          `Mobile: ${profile.phone}`,
+          `Address: ${profile.fullAddress}, ${profile.city}, ${profile.state} - ${profile.pincode}`
+        ].join('\n');
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+        link.href = url;
+        link.download = 'vendor-profile.txt';
+        link.click();
+        URL.revokeObjectURL(url);
+      };
+      window.logoutVendor = () => window.Auth.logout();
+      window.onload = loadProfile;
+    })();
+  </script>
+</body>
+</html>

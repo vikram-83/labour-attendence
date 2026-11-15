@@ -1,0 +1,1821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vendor Products - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 30;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .notif-badge-top {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .btn-action-outline {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-action-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ================= KPI SUMMARY CARDS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+    }
+
+    .kpi-info h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .kpi-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* ================= FILTER & SEARCH BAR ================= */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      flex: 1;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 11px;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: var(--bg-page);
+      outline: none;
+      transition: 0.2s;
+    }
+    .search-box .form-input {
+      padding-left: 32px;
+      width: 240px;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    .view-toggle {
+      display: flex;
+      background: var(--bg-page);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: 0.2s;
+    }
+    .view-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* ================= PRODUCT TABLE VIEW ================= */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .table-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-header-bar h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-light);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fffaf5;
+    }
+
+    .prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 290px;
+    }
+
+    .prod-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .prod-name {
+      font-weight: 700;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      margin-bottom: 2px;
+    }
+
+    .prod-desc-short {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.3;
+    }
+
+    .cat-pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    .unit-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #fff7ed;
+      color: var(--primary-dark);
+      border: 1px solid #fed7aa;
+    }
+
+    /* Stock & Alert Indicators */
+    .stock-box {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .stock-val {
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .stock-alert-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stock-ok { color: var(--success); }
+    .stock-low { color: var(--warning); }
+    .stock-out { color: var(--danger); }
+
+    /* Availability Toggle Switch */
+    .avail-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: 0.2s;
+    }
+    .avail-yes {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .avail-yes:hover { background: #bbf7d0; }
+    .avail-no {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .avail-no:hover { background: #fecaca; }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      transition: 0.15s;
+    }
+    .btn-icon.restock:hover { border-color: var(--success); color: var(--success); background: #f0fdf4; }
+    .btn-icon.edit:hover { border-color: var(--info); color: var(--info); background: #f0f9ff; }
+    .btn-icon.del:hover { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+
+    /* ================= PRODUCT GRID VIEW ================= */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .product-grid-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-grid-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+      border-color: #cbd5e1;
+    }
+
+    .grid-img-wrap {
+      position: relative;
+      height: 165px;
+      background: #f1f5f9;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .grid-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .grid-cat-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(30, 39, 56, 0.88);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    .grid-avail-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    .grid-card-body {
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .grid-brand {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.4px;
+    }
+
+    .grid-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .grid-desc {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .grid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-color);
+      margin-top: 4px;
+    }
+
+    .grid-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+    .grid-price span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-light);
+    }
+
+    .grid-card-footer {
+      padding: 12px 16px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 36, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.22);
+      overflow: hidden;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 0.81rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .form-group .form-input,
+    .form-group .form-select,
+    .form-group .form-textarea {
+      width: 100%;
+      padding: 9px 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .img-preview-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+    .img-preview-strip img {
+      width: 56px;
+      height: 56px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+    }
+
+    .preset-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .preset-chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+    .preset-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn, .mobile-close-btn { display: flex; }
+      .clock-date { display: none; }
+      .top-navbar { padding: 0 16px; }
+      .content-body { padding: 20px 16px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .search-box .form-input { width: 100%; }
+      .form-row, .form-row-3 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item active" href="products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="showToast('Logging out of Vendor Portal...');"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">11:26:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge-top" id="top-low-stock-badge">2</span>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Product & Inventory Management</h1>
+          <p>Manage construction materials available for customers — cement, TMT steel, aggregates, bricks, electricals & paints.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-action-outline" style="background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.28);" onclick="exportCatalogCSV()">
+            <i class="fa-solid fa-file-csv"></i> Export Inventory
+          </button>
+          <button class="btn-primary" onclick="openProductModal()">
+            <i class="fa-solid fa-plus"></i> Add New Product
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Total Products</h3>
+            <div class="kpi-value" id="kpi-total-products">0</div>
+            <div class="kpi-sub" style="color: var(--info);">
+              <i class="fa-solid fa-layer-group"></i> Active Catalog SKUs
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>In Stock & Available</h3>
+            <div class="kpi-value" id="kpi-in-stock">0</div>
+            <div class="kpi-sub" style="color: var(--success);">
+              <i class="fa-solid fa-circle-check"></i> Ready for Site Dispatch
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #dcfce7; color: #16a34a;">
+            <i class="fa-solid fa-warehouse"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Low Stock Alerts</h3>
+            <div class="kpi-value" id="kpi-low-stock">0</div>
+            <div class="kpi-sub" style="color: var(--warning);">
+              <i class="fa-solid fa-triangle-exclamation"></i> Below Minimum Threshold
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Total Stock Valuation</h3>
+            <div class="kpi-value" id="kpi-stock-value">₹0</div>
+            <div class="kpi-sub" style="color: var(--purple);">
+              <i class="fa-solid fa-indian-rupee-sign"></i> Warehouse Asset Worth
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #ede9fe; color: #7c3aed;">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & View Control Bar -->
+      <div class="filter-bar">
+        <div class="filter-controls">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" class="form-input" placeholder="Search product, brand, SKU..." oninput="renderProducts()"/>
+          </div>
+          <select id="category-filter" class="form-select" onchange="renderProducts()">
+            <option value="All">Category: All Materials</option>
+            <option value="Cement & Concrete">Cement & Concrete</option>
+            <option value="Steel & TMT Bars">Steel & TMT Bars</option>
+            <option value="Aggregates & Sand">Aggregates & Sand</option>
+            <option value="Bricks & Blocks">Bricks & Blocks</option>
+            <option value="Electrical & Plumbing">Electrical & Plumbing</option>
+            <option value="Paints & Finishing">Paints & Finishing</option>
+          </select>
+          <select id="unit-filter" class="form-select" onchange="renderProducts()">
+            <option value="All">Unit: All (Bag/Ton/Kg/CFT/Piece)</option>
+            <option value="Bag">Bag</option>
+            <option value="Ton">Ton</option>
+            <option value="Kg">Kg</option>
+            <option value="CFT">CFT</option>
+            <option value="Piece">Piece</option>
+          </select>
+          <select id="avail-filter" class="form-select" onchange="renderProducts()">
+            <option value="All">Availability: All</option>
+            <option value="Available">Available</option>
+            <option value="Low Stock">Low Stock Alert</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </div>
+
+        <div class="view-toggle">
+          <button class="view-btn active" id="btn-table-view" onclick="switchView('table')">
+            <i class="fa-solid fa-table-list"></i> Table
+          </button>
+          <button class="view-btn" id="btn-grid-view" onclick="switchView('grid')">
+            <i class="fa-solid fa-grip"></i> Grid
+          </button>
+        </div>
+      </div>
+
+      <!-- ================= TABLE VIEW ================= -->
+      <div class="table-card" id="table-view-container">
+        <div class="table-header-bar">
+          <h2><i class="fa-solid fa-cubes" style="color: var(--primary);"></i> Construction Material Catalog</h2>
+          <span style="font-size: 0.82rem; color: var(--text-light);" id="showing-count">Showing all products</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Product & Description</th>
+                <th>Category</th>
+                <th>Brand</th>
+                <th>Unit</th>
+                <th>Price / Unit</th>
+                <th>Stock & Min Alert</th>
+                <th>Availability</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= GRID VIEW ================= -->
+      <div class="products-grid hidden" id="grid-view-container">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../orders/orders.html">Orders</a>
+          <a href="../payments/payments.html">Payments</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD / EDIT PRODUCT ================= -->
+  <div class="modal-backdrop" id="product-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title"><i class="fa-solid fa-box-open" style="color: var(--primary); margin-right: 6px;"></i> Add New Construction Material</h3>
+        <button class="modal-close" onclick="closeModal('product-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleSaveProduct(event)">
+        <input type="hidden" id="prod-id"/>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Product Name *</label>
+              <input type="text" id="prod-name" class="form-input" placeholder="e.g., UltraTech OPC 53 Grade Cement" required/>
+            </div>
+            <div class="form-group">
+              <label>Brand *</label>
+              <input type="text" id="prod-brand" class="form-input" placeholder="e.g., UltraTech, Tata Tiscon" required/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Category *</label>
+              <select id="prod-category" class="form-select" required>
+                <option value="Cement & Concrete">Cement & Concrete</option>
+                <option value="Steel & TMT Bars">Steel & TMT Bars</option>
+                <option value="Aggregates & Sand">Aggregates & Sand</option>
+                <option value="Bricks & Blocks">Bricks & Blocks</option>
+                <option value="Electrical & Plumbing">Electrical & Plumbing</option>
+                <option value="Paints & Finishing">Paints & Finishing</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Unit (Bag, Ton, Kg, CFT, Piece) *</label>
+              <select id="prod-unit" class="form-select" required>
+                <option value="Bag">Bag (50 Kg / Standard)</option>
+                <option value="Ton">Ton (Metric Ton)</option>
+                <option value="Kg">Kg (Kilogram)</option>
+                <option value="CFT">CFT (Cubic Feet)</option>
+                <option value="Piece">Piece (Per Unit / Coil / Brick)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>Price Per Unit (₹) *</label>
+              <input type="number" id="prod-price" class="form-input" placeholder="385" min="1" step="0.01" required/>
+            </div>
+            <div class="form-group">
+              <label>Available Stock *</label>
+              <input type="number" id="prod-stock" class="form-input" placeholder="250" min="0" required/>
+            </div>
+            <div class="form-group">
+              <label>Minimum Stock Alert *</label>
+              <input type="number" id="prod-min-stock" class="form-input" placeholder="50" min="1" required/>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Product Availability *</label>
+              <select id="prod-availability" class="form-select" required>
+                <option value="Available">Available (Active for Customers)</option>
+                <option value="Out of Stock">Out of Stock (Hidden / Backorder)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>SKU Code (Auto/Custom)</label>
+              <input type="text" id="prod-sku" class="form-input" placeholder="SKU-CEM-101"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Product Image URL</label>
+            <div class="img-preview-strip">
+              <img id="modal-img-preview" src="https://placehold.co/120x120/1e2738/ff6b00?text=Material" alt="Preview"/>
+              <div style="flex: 1;">
+                <input type="text" id="prod-image" class="form-input" placeholder="Paste image URL or select preset below" oninput="updateImagePreview(this.value)"/>
+                <div class="preset-chips">
+                  <button type="button" class="preset-chip" onclick="setPresetImage('https://placehold.co/300x200/334155/ffffff?text=Cement+Bag')">Cement</button>
+                  <button type="button" class="preset-chip" onclick="setPresetImage('https://placehold.co/300x200/1e293b/ff6b00?text=TMT+Steel+Bars')">TMT Steel</button>
+                  <button type="button" class="preset-chip" onclick="setPresetImage('https://placehold.co/300x200/92400e/fef3c7?text=River+Sand+CFT')">Sand / Aggregate</button>
+                  <button type="button" class="preset-chip" onclick="setPresetImage('https://placehold.co/300x200/b91c1c/ffffff?text=Red+Clay+Bricks')">Bricks</button>
+                  <button type="button" class="preset-chip" onclick="setPresetImage('https://placehold.co/300x200/0369a1/ffffff?text=Electrical+Wire')">Wire / Paint</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Product Description *</label>
+            <textarea id="prod-desc" class="form-textarea" rows="2" placeholder="Specify grade, ISI standards, dimensions, or bulk delivery terms..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-action-outline" onclick="closeModal('product-modal')">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Save Product</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: QUICK RESTOCK ================= -->
+  <div class="modal-backdrop" id="restock-modal">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-boxes-packing" style="color: var(--primary); margin-right: 6px;"></i> Quick Restock Inventory</h3>
+        <button class="modal-close" onclick="closeModal('restock-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleQuickRestock(event)">
+        <input type="hidden" id="restock-prod-id"/>
+        <div class="modal-body">
+          <div style="background: var(--bg-page); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <strong id="restock-prod-title" style="display: block; font-size: 0.95rem;">Product Name</strong>
+            <span id="restock-current-info" style="font-size: 0.8rem; color: var(--text-light);">Current Stock: 0</span>
+          </div>
+          <div class="form-group">
+            <label>Quantity to Add *</label>
+            <input type="number" id="restock-qty" class="form-input" placeholder="e.g., 100" min="1" required/>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-action-outline" onclick="closeModal('restock-modal')">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-plus"></i> Update Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: DELETE CONFIRMATION ================= -->
+  <div class="modal-backdrop" id="delete-modal">
+    <div class="modal-card" style="max-width: 400px;">
+      <div class="modal-header" style="background: var(--danger);">
+        <h3><i class="fa-solid fa-trash-can" style="margin-right: 6px;"></i> Delete Product</h3>
+        <button class="modal-close" onclick="closeModal('delete-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.9rem; line-height: 1.5;">
+          Are you sure you want to remove <strong id="delete-prod-name">this product</strong> from your construction material catalog?
+        </p>
+        <input type="hidden" id="delete-prod-id"/>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-action-outline" onclick="closeModal('delete-modal')">Cancel</button>
+        <button type="button" class="btn-danger" onclick="confirmDeleteProduct()"><i class="fa-solid fa-trash"></i> Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast-box">
+    <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <script>
+    // 1. Pre-populated Construction Material Inventory Dataset
+    let productsData = [
+      {
+        id: 1,
+        sku: 'SKU-CEM-101',
+        name: 'UltraTech OPC 53 Grade Cement',
+        category: 'Cement & Concrete',
+        brand: 'UltraTech',
+        unit: 'Bag',
+        price: 385,
+        stock: 420,
+        minStock: 100,
+        description: '50 Kg high-strength Ordinary Portland Cement ideal for RCC columns, beams, and heavy structural slabs.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/334155/ffffff?text=UltraTech+OPC+53'
+      },
+      {
+        id: 2,
+        sku: 'SKU-STL-204',
+        name: 'Tata Tiscon 550D TMT Steel Bar (12mm)',
+        category: 'Steel & TMT Bars',
+        brand: 'Tata Tiscon',
+        unit: 'Ton',
+        price: 58500,
+        stock: 18,
+        minStock: 5,
+        description: 'Earthquake-resistant Fe 550D thermo-mechanically treated reinforcement steel bars with superior bendability.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/1e293b/ff6b00?text=Tata+Tiscon+550D'
+      },
+      {
+        id: 3,
+        sku: 'SKU-AGG-309',
+        name: 'Washed River Sand (Zone II)',
+        category: 'Aggregates & Sand',
+        brand: 'Narmada Aggregates',
+        unit: 'CFT',
+        price: 68,
+        stock: 1850,
+        minStock: 500,
+        description: 'Silt-free, double-washed natural river sand graded for plastering, brickwork mortar, and concrete mixing.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/92400e/fef3c7?text=River+Sand+CFT'
+      },
+      {
+        id: 4,
+        sku: 'SKU-BRK-412',
+        name: 'First Class Red Clay Bricks (9x4x3")',
+        category: 'Bricks & Blocks',
+        brand: 'MP Kiln Works',
+        unit: 'Piece',
+        price: 9.5,
+        stock: 14500,
+        minStock: 3000,
+        description: 'Kiln-burnt high compressive strength red clay bricks with uniform edges and low water absorption.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/b91c1c/ffffff?text=Red+Clay+Bricks'
+      },
+      {
+        id: 5,
+        sku: 'SKU-ELC-515',
+        name: 'Finolex 2.5 sq.mm FR PVC Copper Wire (90m)',
+        category: 'Electrical & Plumbing',
+        brand: 'Finolex',
+        unit: 'Piece',
+        price: 1840,
+        stock: 6,
+        minStock: 15,
+        description: 'Flame-retardant multi-strand electrolytic copper house wiring coil (90 meters) for concealed conduit.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/0369a1/ffffff?text=Finolex+2.5mm'
+      },
+      {
+        id: 6,
+        sku: 'SKU-PNT-608',
+        name: 'Asian Paints TruCare Acrylic Wall Putty',
+        category: 'Paints & Finishing',
+        brand: 'Asian Paints',
+        unit: 'Kg',
+        price: 26,
+        stock: 80,
+        minStock: 120,
+        description: 'White cement-based water-resistant wall putty providing smooth, crack-free finish for interior & exterior walls.',
+        availability: 'Available',
+        image: 'https://placehold.co/300x200/0f766e/ffffff?text=TruCare+Putty'
+      },
+      {
+        id: 7,
+        sku: 'SKU-AGG-318',
+        name: '20mm Crushed Black Granite Aggregate (Gitti)',
+        category: 'Aggregates & Sand',
+        brand: 'Vindhya Crushers',
+        unit: 'CFT',
+        price: 48,
+        stock: 0,
+        minStock: 400,
+        description: 'Machine-crushed angular 20mm stone aggregate for M20/M25 grade concrete foundations and road sub-base.',
+        availability: 'Out of Stock',
+        image: 'https://placehold.co/300x200/475569/ffffff?text=20mm+Aggregate'
+      }
+    ];
+
+    let currentView = 'table';
+
+    function formatINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    // 2. Update Summary KPIs & Low Stock Badge
+    function updateKPIs() {
+      const totalProducts = productsData.length;
+      const inStockItems = productsData.filter(p => p.availability === 'Available' && p.stock > 0).length;
+      const lowStockItems = productsData.filter(p => p.stock <= p.minStock).length;
+      const totalValuation = productsData.reduce((sum, p) => sum + (p.price * p.stock), 0);
+
+      document.getElementById('kpi-total-products').innerText = totalProducts;
+      document.getElementById('kpi-in-stock').innerText = inStockItems;
+      document.getElementById('kpi-low-stock').innerText = lowStockItems;
+      document.getElementById('kpi-stock-value').innerText = formatINR(Math.round(totalValuation));
+      document.getElementById('top-low-stock-badge').innerText = lowStockItems;
+    }
+
+    // 3. Filter Helper
+    function getFilteredProducts() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const catFilter = document.getElementById('category-filter').value;
+      const unitFilter = document.getElementById('unit-filter').value;
+      const availFilter = document.getElementById('avail-filter').value;
+
+      return productsData.filter(p => {
+        const matchesSearch =
+          p.name.toLowerCase().includes(query) ||
+          p.brand.toLowerCase().includes(query) ||
+          p.sku.toLowerCase().includes(query) ||
+          p.description.toLowerCase().includes(query);
+
+        const matchesCat = catFilter === 'All' || p.category === catFilter;
+        const matchesUnit = unitFilter === 'All' || p.unit === unitFilter;
+
+        let matchesAvail = true;
+        if (availFilter === 'Available') {
+          matchesAvail = p.availability === 'Available' && p.stock > 0;
+        } else if (availFilter === 'Low Stock') {
+          matchesAvail = p.stock <= p.minStock;
+        } else if (availFilter === 'Out of Stock') {
+          matchesAvail = p.availability === 'Out of Stock' || p.stock === 0;
+        }
+
+        return matchesSearch && matchesCat && matchesUnit && matchesAvail;
+      });
+    }
+
+    // 4. Render Both Table and Grid Views
+    function renderProducts() {
+      updateKPIs();
+      const filtered = getFilteredProducts();
+      document.getElementById('showing-count').innerText = `Showing ${filtered.length} of ${productsData.length} construction materials`;
+
+      // Render Table
+      const tbody = document.getElementById('products-tbody');
+      tbody.innerHTML = '';
+
+      // Render Grid
+      const grid = document.getElementById('grid-view-container');
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding: 32px; color: var(--text-light);">No construction materials match your filter criteria.</td></tr>`;
+        grid.innerHTML = `<div style="grid-column: 1/-1; background:#fff; padding:40px; border-radius:12px; text-align:center; border:1px solid var(--border-color); color:var(--text-light);">No construction materials match your filter criteria.</div>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        const isOut = p.stock === 0 || p.availability === 'Out of Stock';
+        const isLow = p.stock > 0 && p.stock <= p.minStock;
+
+        let stockStatusHTML = '';
+        if (p.stock === 0) {
+          stockStatusHTML = `<span class="stock-alert-tag stock-out"><i class="fa-solid fa-circle-xmark"></i> Out of Stock (Min: ${p.minStock})</span>`;
+        } else if (isLow) {
+          stockStatusHTML = `<span class="stock-alert-tag stock-low"><i class="fa-solid fa-triangle-exclamation"></i> Low Stock! (Min: ${p.minStock})</span>`;
+        } else {
+          stockStatusHTML = `<span class="stock-alert-tag stock-ok"><i class="fa-solid fa-check"></i> Healthy (Min: ${p.minStock})</span>`;
+        }
+
+        const availClass = p.availability === 'Available' ? 'avail-yes' : 'avail-no';
+        const availIcon = p.availability === 'Available' ? 'fa-toggle-on' : 'fa-toggle-off';
+
+        // Table Row
+        tbody.innerHTML += `
+          <tr>
+            <td>
+              <div class="prod-cell">
+                <img src="${p.image}" alt="${p.name}" class="prod-thumb" onerror="this.src='https://placehold.co/100x100/1e2738/ff6b00?text=Item'"/>
+                <div>
+                  <div class="prod-name">${p.name}</div>
+                  <div style="font-size: 0.72rem; font-family: monospace; color: var(--primary); font-weight: 700; margin-bottom: 2px;">${p.sku}</div>
+                  <div class="prod-desc-short" title="${p.description}">${p.description}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="cat-pill">${p.category}</span></td>
+            <td><strong>${p.brand}</strong></td>
+            <td><span class="unit-badge">${p.unit}</span></td>
+            <td><strong>${formatINR(p.price)}</strong><div style="font-size:0.74rem; color:var(--text-light);">per ${p.unit}</div></td>
+            <td>
+              <div class="stock-box">
+                <span class="stock-val">${p.stock.toLocaleString('en-IN')} ${p.unit}s</span>
+                ${stockStatusHTML}
+              </div>
+            </td>
+            <td>
+              <button class="avail-toggle ${availClass}" onclick="toggleAvailability(${p.id})" title="Click to toggle customer visibility">
+                <i class="fa-solid ${availIcon}"></i> ${p.availability}
+              </button>
+            </td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-icon restock" onclick="openRestockModal(${p.id})" title="Quick Restock"><i class="fa-solid fa-plus"></i></button>
+                <button class="btn-icon edit" onclick="openProductModal(${p.id})" title="Edit Product"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-icon del" onclick="openDeleteModal(${p.id})" title="Delete Product"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+
+        // Grid Card
+        grid.innerHTML += `
+          <div class="product-grid-card">
+            <div class="grid-img-wrap">
+              <img src="${p.image}" alt="${p.name}" onerror="this.src='https://placehold.co/300x200/1e2738/ff6b00?text=Material'"/>
+              <span class="grid-cat-badge">${p.category}</span>
+              <div class="grid-avail-badge">
+                <button class="avail-toggle ${availClass}" onclick="toggleAvailability(${p.id})">
+                  <i class="fa-solid ${availIcon}"></i> ${p.availability}
+                </button>
+              </div>
+            </div>
+            <div class="grid-card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="grid-brand">${p.brand}</span>
+                <span style="font-size:0.72rem; font-family:monospace; color:var(--text-light);">${p.sku}</span>
+              </div>
+              <div class="grid-title">${p.name}</div>
+              <div class="grid-desc">${p.description}</div>
+              <div class="grid-meta">
+                <div class="grid-price">${formatINR(p.price)} <span>/ ${p.unit}</span></div>
+                <div style="text-align:right;">
+                  <div style="font-weight:700; font-size:0.86rem;">Stock: ${p.stock.toLocaleString('en-IN')}</div>
+                  ${stockStatusHTML}
+                </div>
+              </div>
+            </div>
+            <div class="grid-card-footer">
+              <button class="btn-action-outline" style="padding: 5px 10px; font-size: 0.78rem;" onclick="openRestockModal(${p.id})">
+                <i class="fa-solid fa-plus" style="color: var(--success);"></i> Restock
+              </button>
+              <div class="action-btns">
+                <button class="btn-icon edit" onclick="openProductModal(${p.id})" title="Edit Product"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="btn-icon del" onclick="openDeleteModal(${p.id})" title="Delete Product"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 5. Switch Table / Grid View
+    function switchView(mode) {
+      currentView = mode;
+      document.getElementById('btn-table-view').classList.toggle('active', mode === 'table');
+      document.getElementById('btn-grid-view').classList.toggle('active', mode === 'grid');
+      document.getElementById('table-view-container').classList.toggle('hidden', mode !== 'table');
+      document.getElementById('grid-view-container').classList.toggle('hidden', mode !== 'grid');
+    }
+
+    // 6. Toggle Product Availability
+    function toggleAvailability(id) {
+      const prod = productsData.find(p => p.id === id);
+      if (!prod) return;
+      prod.availability = prod.availability === 'Available' ? 'Out of Stock' : 'Available';
+      renderProducts();
+      showToast(`${prod.name} marked as "${prod.availability}".`);
+    }
+
+    // 7. Add / Edit Product Modal
+    function openProductModal(id = null) {
+      const modalTitle = document.getElementById('modal-title');
+      if (id) {
+        const p = productsData.find(item => item.id === id);
+        if (!p) return;
+        modalTitle.innerHTML = `<i class="fa-solid fa-pen-to-square" style="color: var(--primary); margin-right: 6px;"></i> Edit Product (${p.sku})`;
+        document.getElementById('prod-id').value = p.id;
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-brand').value = p.brand;
+        document.getElementById('prod-category').value = p.category;
+        document.getElementById('prod-unit').value = p.unit;
+        document.getElementById('prod-price').value = p.price;
+        document.getElementById('prod-stock').value = p.stock;
+        document.getElementById('prod-min-stock').value = p.minStock;
+        document.getElementById('prod-availability').value = p.availability;
+        document.getElementById('prod-sku').value = p.sku;
+        document.getElementById('prod-image').value = p.image;
+        document.getElementById('prod-desc').value = p.description;
+        updateImagePreview(p.image);
+      } else {
+        modalTitle.innerHTML = `<i class="fa-solid fa-box-open" style="color: var(--primary); margin-right: 6px;"></i> Add New Construction Material`;
+        document.getElementById('prod-id').value = '';
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-brand').value = '';
+        document.getElementById('prod-category').value = 'Cement & Concrete';
+        document.getElementById('prod-unit').value = 'Bag';
+        document.getElementById('prod-price').value = '';
+        document.getElementById('prod-stock').value = '';
+        document.getElementById('prod-min-stock').value = '50';
+        document.getElementById('prod-availability').value = 'Available';
+        document.getElementById('prod-sku').value = 'SKU-MAT-' + Math.floor(700 + Math.random() * 299);
+        const defaultImg = 'https://placehold.co/300x200/1e2738/ff6b00?text=Construction+Material';
+        document.getElementById('prod-image').value = defaultImg;
+        document.getElementById('prod-desc').value = '';
+        updateImagePreview(defaultImg);
+      }
+      document.getElementById('product-modal').classList.add('show');
+    }
+
+    function updateImagePreview(url) {
+      const img = document.getElementById('modal-img-preview');
+      img.src = url && url.trim() !== '' ? url : 'https://placehold.co/120x120/1e2738/ff6b00?text=Material';
+    }
+
+    function setPresetImage(url) {
+      document.getElementById('prod-image').value = url;
+      updateImagePreview(url);
+    }
+
+    function handleSaveProduct(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('prod-id').value;
+      const name = document.getElementById('prod-name').value.trim();
+      const brand = document.getElementById('prod-brand').value.trim();
+      const category = document.getElementById('prod-category').value;
+      const unit = document.getElementById('prod-unit').value;
+      const price = parseFloat(document.getElementById('prod-price').value);
+      const stock = parseInt(document.getElementById('prod-stock').value, 10);
+      const minStock = parseInt(document.getElementById('prod-min-stock').value, 10);
+      let availability = document.getElementById('prod-availability').value;
+      const sku = document.getElementById('prod-sku').value.trim() || ('SKU-' + Date.now().toString().slice(-4));
+      const image = document.getElementById('prod-image').value.trim() || 'https://placehold.co/300x200/1e2738/ff6b00?text=Material';
+      const description = document.getElementById('prod-desc').value.trim();
+
+      if (stock === 0) availability = 'Out of Stock';
+
+      if (idVal) {
+        const idx = productsData.findIndex(p => p.id === parseInt(idVal, 10));
+        if (idx !== -1) {
+          productsData[idx] = { id: parseInt(idVal, 10), sku, name, category, brand, unit, price, stock, minStock, description, availability, image };
+          showToast(`Product "${name}" updated successfully!`);
+        }
+      } else {
+        const newId = productsData.length > 0 ? Math.max(...productsData.map(p => p.id)) + 1 : 1;
+        productsData.unshift({ id: newId, sku, name, category, brand, unit, price, stock, minStock, description, availability, image });
+        showToast(`New material "${name}" added to catalog!`);
+      }
+
+      renderProducts();
+      closeModal('product-modal');
+    }
+
+    // 8. Quick Restock Modal
+    function openRestockModal(id) {
+      const p = productsData.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('restock-prod-id').value = p.id;
+      document.getElementById('restock-prod-title').innerText = `${p.name} (${p.brand})`;
+      document.getElementById('restock-current-info').innerText = `Current Stock: ${p.stock} ${p.unit}s • Min Alert: ${p.minStock} ${p.unit}s`;
+      document.getElementById('restock-qty').value = '';
+      document.getElementById('restock-modal').classList.add('show');
+    }
+
+    function handleQuickRestock(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('restock-prod-id').value, 10);
+      const qty = parseInt(document.getElementById('restock-qty').value, 10);
+      const p = productsData.find(item => item.id === id);
+      if (p && qty > 0) {
+        p.stock += qty;
+        if (p.stock > 0 && p.availability === 'Out of Stock') {
+          p.availability = 'Available';
+        }
+        renderProducts();
+        closeModal('restock-modal');
+        showToast(`Added +${qty} ${p.unit}s to ${p.name}!`);
+      }
+    }
+
+    // 9. Delete Product Modal
+    function openDeleteModal(id) {
+      const p = productsData.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('delete-prod-id').value = p.id;
+      document.getElementById('delete-prod-name').innerText = `${p.name} (${p.sku})`;
+      document.getElementById('delete-modal').classList.add('show');
+    }
+
+    function confirmDeleteProduct() {
+      const id = parseInt(document.getElementById('delete-prod-id').value, 10);
+      const target = productsData.find(p => p.id === id);
+      productsData = productsData.filter(p => p.id !== id);
+      renderProducts();
+      closeModal('delete-modal');
+      if (target) showToast(`Deleted "${target.name}" from inventory.`);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    // 10. Export CSV
+    function exportCatalogCSV() {
+      const headers = ['SKU', 'Product Name', 'Category', 'Brand', 'Unit', 'Price Per Unit (INR)', 'Available Stock', 'Minimum Stock Alert', 'Availability', 'Description'];
+      const rows = productsData.map(p => [
+        p.sku, `"${p.name}"`, `"${p.category}"`, `"${p.brand}"`, p.unit, p.price, p.stock, p.minStock, p.availability, `"${p.description}"`
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'Vikram_Enterprises_Products_Inventory.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Product inventory exported to CSV!');
+    }
+
+    // Toast Alert Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    // Responsive Sidebar & Live Clock
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = renderProducts;
+  </script>
+</body>
+</html>

@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Deliveries Management - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= WELCOME BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* ================= STATS CARDS ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .stat-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+    .stat-card .label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* ================= FILTER & TABS BAR ================= */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .delivery-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .search-filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    /* ================= CARD PANEL & TABLE ================= */
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.1s;
+    }
+    .data-table tr:hover { background: #fafafa; }
+    .data-table tr:last-child { border-bottom: none; }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+    .badge-purple { background: #ede9fe; color: var(--purple); }
+
+    .btn-action {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 5px 8px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-action:hover { background: var(--bg-page); color: var(--primary); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    /* ================= MODALS ================= */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 12px;
+      width: 500px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+
+    /* ================= PROFESSIONAL FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <h2>Vendor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item active" href="deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = '../login.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">10:30:00 AM</span>
+        <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+      </div>
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Delivery Management & Logistics</h1>
+          <p>TMS Logistics Dashboard — Track customer delivery addresses, assigned drivers, vehicle numbers, and proof of delivery.</p>
+        </div>
+        <button class="btn-primary" onclick="openDispatchModal()">
+          <i class="fa-solid fa-plus"></i> New Dispatch Assignment
+        </button>
+      </div>
+
+      <!-- Statistics KPI Cards -->
+      <div class="stats-grid">
+        <div class="stat-card" onclick="filterTab('All', document.querySelector('.tab-btn'))">
+          <div>
+            <div class="label">All Deliveries</div>
+            <div class="value" id="kpi-all">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fff7ed; color: var(--primary);"><i class="fa-solid fa-truck-ramp-box"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Pending', document.querySelectorAll('.tab-btn')[1])">
+          <div>
+            <div class="label">Pending</div>
+            <div class="value" id="kpi-pending" style="color: var(--info);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #e0f2fe; color: var(--info);"><i class="fa-solid fa-clock"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('In Transit', document.querySelectorAll('.tab-btn')[2])">
+          <div>
+            <div class="label">In Transit</div>
+            <div class="value" id="kpi-transit" style="color: var(--warning);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fef3c7; color: var(--warning);"><i class="fa-solid fa-truck-fast"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Delivered', document.querySelectorAll('.tab-btn')[3])">
+          <div>
+            <div class="label">Delivered Orders</div>
+            <div class="value" id="kpi-delivered" style="color: var(--success);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #dcfce7; color: var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Cancelled', document.querySelectorAll('.tab-btn')[4])">
+          <div>
+            <div class="label">Cancelled</div>
+            <div class="value" id="kpi-cancelled" style="color: var(--danger);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fee2e2; color: var(--danger);"><i class="fa-solid fa-ban"></i></div>
+        </div>
+      </div>
+
+      <!-- Filters & Tabs Bar -->
+      <div class="filter-bar">
+        <div class="delivery-tabs">
+          <button class="tab-btn active" onclick="filterTab('All', this)">All Deliveries</button>
+          <button class="tab-btn" onclick="filterTab('Pending', this)">Pending Deliveries</button>
+          <button class="tab-btn" onclick="filterTab('In Transit', this)">In Transit</button>
+          <button class="tab-btn" onclick="filterTab('Delivered', this)">Delivered Orders</button>
+          <button class="tab-btn" onclick="filterTab('Cancelled', this)">Cancelled Deliveries</button>
+        </div>
+        <div class="search-filter-group">
+          <input type="text" class="form-control" id="search-input" placeholder="Search Order ID, Driver, Address..." onkeyup="applyFilters()" />
+        </div>
+      </div>
+
+      <!-- Main Deliveries Table Panel -->
+      <div class="card-panel">
+        <div class="card-title">
+          <span><i class="fa-solid fa-list-check" style="color: var(--primary); margin-right: 8px;"></i> Live Delivery Dispatches</span>
+          <span style="font-size: 0.82rem; color: var(--text-light);" id="table-count">Showing dispatches</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Delivery Address</th>
+                <th>Assign Delivery Person</th>
+                <th>Vehicle Number</th>
+                <th>Delivery Date & Time</th>
+                <th>Delivery Proof</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="deliveries-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Professional Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../orders/orders.html">Orders</a>
+          <a href="../reports/reports.html">Reports</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / Assign Dispatch Modal -->
+  <div class="modal-overlay" id="dispatchModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-truck-field" style="color: var(--primary);"></i> Assign Delivery & Logistics</h3>
+        <button style="background:none; border:none; font-size:1.2rem; cursor:pointer;" onclick="closeDispatchModal()">&times;</button>
+      </div>
+      <form id="dispatchForm" onsubmit="handleDispatchSubmit(event)">
+        <div class="form-group">
+          <label>Order ID</label>
+          <input type="text" class="form-control" id="input-order-id" required placeholder="e.g. #ORD-107" />
+        </div>
+        <div class="form-group">
+          <label>Customer Delivery Address</label>
+          <input type="text" class="form-control" id="input-address" required placeholder="e.g. Civil Lines, Satna (MP)" />
+        </div>
+        <div class="form-group">
+          <label>Assign Delivery Person</label>
+          <select class="form-control" id="input-driver" required>
+            <option value="Ramesh Kumar">Ramesh Kumar</option>
+            <option value="Santosh Singh">Santosh Singh</option>
+            <option value="Vikram Yadav">Vikram Yadav</option>
+            <option value="Manoj Verma">Manoj Verma</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vehicle Number</label>
+          <input type="text" class="form-control" id="input-vehicle" required placeholder="e.g. MP-19-CA-4582" />
+        </div>
+        <div class="form-group">
+          <label>Delivery Date & Time</label>
+          <input type="datetime-local" class="form-control" id="input-datetime" required />
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <select class="form-control" id="input-status" required>
+            <option value="Pending">Pending</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Delivered">Delivered</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" style="background: var(--text-light);" onclick="closeDispatchModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Save Dispatch</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Upload Proof Modal -->
+  <div class="modal-overlay" id="proofModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-image" style="color: var(--primary);"></i> Upload Delivery Proof / Image</h3>
+        <button style="background:none; border:none; font-size:1.2rem; cursor:pointer;" onclick="closeProofModal()">&times;</button>
+      </div>
+      <form id="proofForm" onsubmit="handleProofSubmit(event)">
+        <input type="hidden" id="proof-order-id" />
+        <div class="form-group">
+          <label>Select Proof Image (Signed receipt, site photo, etc.)</label>
+          <input type="file" class="form-control" id="input-proof-file" accept="image/*" required />
+        </div>
+        <div class="form-group">
+          <label>Verification Notes</label>
+          <input type="text" class="form-control" id="input-proof-notes" placeholder="e.g. Delivered to site manager" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary" style="background: var(--text-light);" onclick="closeProofModal()">Cancel</button>
+          <button type="submit" class="btn-primary">Upload & Verify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Robust Backend-Ready JavaScript Logic -->
+  <script>
+    // 1. Initial Dataset (Ready for backend API integration / MongoDB / Node.js)
+    let deliveriesData = [
+      { id: '#ORD-101', address: 'Shanti Nagar, Satna (MP)', driver: 'Ramesh Kumar', vehicle: 'MP-19-CA-4582', datetime: '13 Nov 2026, 02:30 PM', proof: 'Signed Receipt', status: 'Delivered' },
+      { id: '#ORD-102', address: 'Civil Lines, Near Bus Stand', driver: 'Santosh Singh', vehicle: 'MP-19-B-9821', datetime: '13 Nov 2026, 04:00 PM', proof: 'Pending', status: 'In Transit' },
+      { id: '#ORD-103', address: 'AKS University Campus Hostel', driver: 'Vikram Yadav', vehicle: 'UP-72-T-4412', datetime: '14 Nov 2026, 11:00 AM', proof: 'None', status: 'Pending' },
+      { id: '#ORD-104', address: 'NH-30 Highway Construction Site', driver: 'Manoj Verma', vehicle: 'MP-19-H-1102', datetime: '12 Nov 2026, 01:15 PM', proof: 'Site Photo', status: 'Delivered' },
+      { id: '#ORD-105', address: 'Rewa Road, Circuit House', driver: 'Ramesh Kumar', vehicle: 'MP-19-CA-4582', datetime: '13 Nov 2026, 05:30 PM', proof: 'Pending', status: 'In Transit' },
+      { id: '#ORD-106', address: 'Collectorate Square, Satna', driver: 'Santosh Singh', vehicle: 'MP-19-B-9821', datetime: '10 Nov 2026, 10:00 AM', proof: 'Cancelled Log', status: 'Cancelled' }
+    ];
+
+    let currentFilter = 'All';
+
+    // 2. Initialize Page
+    function initDeliveries() {
+      updateKPIs();
+      applyFilters();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-all').innerText = deliveriesData.length;
+      document.getElementById('kpi-pending').innerText = deliveriesData.filter(d => d.status === 'Pending').length;
+      document.getElementById('kpi-transit').innerText = deliveriesData.filter(d => d.status === 'In Transit').length;
+      document.getElementById('kpi-delivered').innerText = deliveriesData.filter(d => d.status === 'Delivered').length;
+      document.getElementById('kpi-cancelled').innerText = deliveriesData.filter(d => d.status === 'Cancelled').length;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('deliveries-table-body');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-light); padding: 25px;">No delivery dispatches found matching criteria.</td></tr>`;
+        document.getElementById('table-count').innerText = 'Showing 0 dispatches';
+        return;
+      }
+
+      document.getElementById('table-count').innerText = `Showing ${data.length} dispatches`;
+
+      data.forEach(d => {
+        let badgeClass = 'badge-info';
+        if (d.status === 'Delivered') badgeClass = 'badge-success';
+        else if (d.status === 'In Transit') badgeClass = 'badge-warning';
+        else if (d.status === 'Cancelled') badgeClass = 'badge-danger';
+        else if (d.status === 'Pending') badgeClass = 'badge-purple';
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${d.id}</strong></td>
+            <td>${d.address}</td>
+            <td><i class="fa-solid fa-user-tie" style="color: var(--primary); margin-right: 4px;"></i> ${d.driver}</td>
+            <td><code>${d.vehicle}</code></td>
+            <td>${d.datetime}</td>
+            <td>
+              <span style="font-size: 0.82rem; color: var(--text-light);">
+                <i class="fa-solid fa-image" style="color: var(--info);"></i> ${d.proof}
+              </span>
+            </td>
+            <td><span class="badge ${badgeClass}">${d.status}</span></td>
+            <td>
+              <button class="btn-action" title="Upload Proof" onclick="openProofModal('${d.id}')"><i class="fa-solid fa-upload"></i></button>
+              <button class="btn-action" title="Edit Dispatch" onclick="alert('Editing dispatch for ${d.id}')"><i class="fa-solid fa-pen-to-square"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // 3. Filtering & Tab Logic
+    function filterTab(status, btnElement) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      btnElement.classList.add('active');
+      currentFilter = status;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const searchVal = document.getElementById('search-input').value.toLowerCase();
+      let filtered = deliveriesData;
+
+      if (currentFilter !== 'All') {
+        filtered = filtered.filter(d => d.status === currentFilter);
+      }
+
+      if (searchVal.trim() !== '') {
+        filtered = filtered.filter(d => 
+          d.id.toLowerCase().includes(searchVal) ||
+          d.address.toLowerCase().includes(searchVal) ||
+          d.driver.toLowerCase().includes(searchVal) ||
+          d.vehicle.toLowerCase().includes(searchVal)
+        );
+      }
+
+      renderTable(filtered);
+    }
+
+    // 4. Modal Controls (Dispatch)
+    function openDispatchModal() {
+      document.getElementById('dispatchModal').style.display = 'flex';
+    }
+    function closeDispatchModal() {
+      document.getElementById('dispatchModal').style.display = 'none';
+    }
+
+    function handleDispatchSubmit(e) {
+      e.preventDefault();
+      const rawDate = document.getElementById('input-datetime').value;
+      const formattedDate = rawDate ? new Date(rawDate).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '13 Nov 2026, 12:00 PM';
+
+      const newDispatch = {
+        id: document.getElementById('input-order-id').value,
+        address: document.getElementById('input-address').value,
+        driver: document.getElementById('input-driver').value,
+        vehicle: document.getElementById('input-vehicle').value,
+        datetime: formattedDate,
+        proof: 'Pending',
+        status: document.getElementById('input-status').value
+      };
+
+      deliveriesData.unshift(newDispatch);
+      initDeliveries();
+      closeDispatchModal();
+      document.getElementById('dispatchForm').reset();
+    }
+
+    // 5. Modal Controls (Proof Upload)
+    function openProofModal(orderId) {
+      document.getElementById('proof-order-id').value = orderId;
+      document.getElementById('proofModal').style.display = 'flex';
+    }
+    function closeProofModal() {
+      document.getElementById('proofModal').style.display = 'none';
+    }
+
+    function handleProofSubmit(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('proof-order-id').value;
+      const notes = document.getElementById('input-proof-notes').value || 'Verified Image';
+
+      const target = deliveriesData.find(d => d.id === orderId);
+      if (target) {
+        target.proof = notes;
+        target.status = 'Delivered'; // Auto update status to delivered upon proof upload
+      }
+
+      initDeliveries();
+      closeProofModal();
+      document.getElementById('proofForm').reset();
+      alert(`Proof uploaded successfully for ${orderId}! Status updated to Delivered.`);
+    }
+
+    // 6. Live Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = initDeliveries;
+  </script>
+</body>
+</html>

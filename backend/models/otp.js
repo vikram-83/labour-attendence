@@ -26,6 +26,10 @@ const otpSchema = new mongoose.Schema({
     enum: ["registration", "login", "reset", "verification"],
     default: "registration"
   },
+  verifiedAt: {
+    type: Date,
+    default: null
+  },
   expiresAt: {
     type: Date,
     default: () => new Date(Date.now() + 10 * 60 * 1000), // 10 mins

@@ -1,0 +1,1669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Payments - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 30;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .notif-badge-top {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-action-outline {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-action-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ================= KPI SUMMARY CARDS ================= */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+    }
+
+    .kpi-info h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-light);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    .kpi-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    /* ================= FILTER BAR & TABS ================= */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .notif-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .filter-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box i {
+      position: absolute;
+      left: 11px;
+      color: var(--text-light);
+      font-size: 0.85rem;
+    }
+
+    .form-input, .form-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-main);
+      background: var(--bg-page);
+      outline: none;
+      transition: 0.2s;
+    }
+    .search-box .form-input {
+      padding-left: 32px;
+      width: 220px;
+    }
+    .form-input:focus, .form-select:focus {
+      border-color: var(--primary);
+      background: #fff;
+    }
+
+    /* ================= TABLES & CARDS ================= */
+    .table-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+
+    .table-header-bar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .table-header-bar h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 13px 16px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-light);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    td {
+      padding: 14px 16px;
+      font-size: 0.87rem;
+      border-bottom: 1px solid var(--border-color);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: #fffaf5;
+    }
+
+    .txn-link {
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .txn-link:hover { text-decoration: underline; }
+
+    /* Payment Method Badges */
+    .method-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+    }
+    .method-upi { color: #7c3aed; background: #f5f3ff; border-color: #ddd6fe; }
+    .method-bank { color: #0284c7; background: #f0f9ff; border-color: #bae6fd; }
+    .method-cash { color: #16a34a; background: #f0fdf4; border-color: #bbf7d0; }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .status-received, .status-settled, .status-refunded {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-pending, .status-processing {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .status-failed {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-xs {
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: #fff;
+      color: var(--text-main);
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-xs:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-xs.success:hover { border-color: var(--success); color: var(--success); background: #f0fdf4; }
+    .btn-xs.retry:hover { border-color: var(--danger); color: var(--danger); background: #fef2f2; }
+
+    /* ================= VENDOR SETTLEMENT BANNER ================= */
+    .settlement-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      padding: 20px;
+      background: #fffaf5;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .settlement-box {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .settlement-box span.label {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .settlement-box strong.val {
+      font-size: 1.25rem;
+      color: var(--text-main);
+      display: block;
+    }
+
+    .settlement-box small {
+      font-size: 0.76rem;
+      color: var(--text-light);
+      margin-top: 4px;
+      display: block;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 24, 36, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 500px;
+      box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+      overflow: hidden;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-header {
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { font-size: 1.05rem; font-weight: 700; }
+    .modal-close {
+      background: none;
+      border: none;
+      color: #cbd5e1;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .form-group .form-input, .form-group .form-select {
+      width: 100%;
+      padding: 10px 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 14px 20px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Receipt Styling */
+    .receipt-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      padding: 18px;
+      background: #fafafa;
+    }
+    .receipt-top {
+      text-align: center;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      font-size: 0.86rem;
+    }
+    .receipt-row span:first-child { color: var(--text-light); }
+    .receipt-row span:last-child { font-weight: 600; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 200;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn, .mobile-close-btn { display: flex; }
+      .clock-date { display: none; }
+      .top-navbar { padding: 0 16px; }
+      .content-body { padding: 20px 16px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+      .search-box .form-input { width: 100%; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item active" href="payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="showToast('Logging out of Vendor Portal...');"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">11:23:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge-top">4</span>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Payments, Transactions & Vendor Settlements</h1>
+          <p>Track total revenue, received & pending payments, UPI/Cash/Bank transaction logs, refund history, and bank settlements.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-action-outline" style="background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.28);" onclick="exportCSV()">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+          <button class="btn-primary" onclick="openRecordModal()">
+            <i class="fa-solid fa-plus"></i> Record Payment
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Total Revenue</h3>
+            <div class="kpi-value" id="kpi-total">₹0</div>
+            <div class="kpi-sub" style="color: var(--info);">
+              <i class="fa-solid fa-chart-line"></i> Gross Billed Volume
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #e0f2fe; color: #0284c7;">
+            <i class="fa-solid fa-sack-dollar"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Received Payments</h3>
+            <div class="kpi-value" id="kpi-received">₹0</div>
+            <div class="kpi-sub" style="color: var(--success);">
+              <i class="fa-solid fa-circle-check"></i> <span id="kpi-received-count">0</span> Successful Txns
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #dcfce7; color: #16a34a;">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Pending Payments</h3>
+            <div class="kpi-value" id="kpi-pending">₹0</div>
+            <div class="kpi-sub" style="color: var(--warning);">
+              <i class="fa-solid fa-clock"></i> <span id="kpi-pending-count">0</span> Awaiting Clearance
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #fef3c7; color: #d97706;">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-info">
+            <h3>Failed Transactions</h3>
+            <div class="kpi-value" id="kpi-failed">₹0</div>
+            <div class="kpi-sub" style="color: var(--danger);">
+              <i class="fa-solid fa-circle-exclamation"></i> <span id="kpi-failed-count">0</span> Requires Action
+            </div>
+          </div>
+          <div class="kpi-icon" style="background: #fee2e2; color: #dc2626;">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs & Filters -->
+      <div class="filter-bar">
+        <div class="notif-tabs">
+          <button class="tab-btn active" onclick="switchSection('history', this)">
+            <i class="fa-solid fa-list-check"></i> Payment History
+          </button>
+          <button class="tab-btn" onclick="switchSection('settlement', this)">
+            <i class="fa-solid fa-building-columns"></i> Vendor Settlement
+          </button>
+          <button class="tab-btn" onclick="switchSection('refunds', this)">
+            <i class="fa-solid fa-rotate-left"></i> Refund History (<span id="refund-tab-count">3</span>)
+          </button>
+        </div>
+
+        <div class="filter-controls" id="history-filters">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" class="form-input" placeholder="Search Txn ID, Order, Client..." oninput="renderPaymentsTable()"/>
+          </div>
+          <select id="method-filter" class="form-select" onchange="renderPaymentsTable()">
+            <option value="All">Method: All (UPI/Cash/Bank)</option>
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Bank">Bank Transfer</option>
+          </select>
+          <select id="status-filter" class="form-select" onchange="renderPaymentsTable()">
+            <option value="All">Status: All</option>
+            <option value="Received">Received</option>
+            <option value="Pending">Pending</option>
+            <option value="Failed">Failed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 1: PAYMENT HISTORY ================= -->
+      <div class="table-card" id="section-history">
+        <div class="table-header-bar">
+          <h2><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Payment History & Transaction Ledger</h2>
+          <span style="font-size: 0.82rem; color: var(--text-light);" id="showing-count">Showing all transactions</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Transaction ID</th>
+                <th>Order / Customer</th>
+                <th>Payment Method</th>
+                <th>Payment Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="payments-tbody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 2: VENDOR SETTLEMENT ================= -->
+      <div class="table-card hidden" id="section-settlement">
+        <div class="table-header-bar">
+          <h2><i class="fa-solid fa-building-columns" style="color: var(--primary);"></i> Vendor Settlement & Bank Payouts</h2>
+          <button class="btn-primary" onclick="requestInstantSettlement()">
+            <i class="fa-solid fa-bolt"></i> Request Instant Settlement
+          </button>
+        </div>
+
+        <div class="settlement-overview">
+          <div class="settlement-box">
+            <span class="label">Available for Next Settlement</span>
+            <strong class="val" style="color: var(--success);" id="unsettled-balance">₹68,500</strong>
+            <small>Auto-payout scheduled: Nov 15, 2026 (T+2 Cycle)</small>
+          </div>
+          <div class="settlement-box">
+            <span class="label">Total Settled to Bank (FY 2026)</span>
+            <strong class="val">₹10,16,500</strong>
+            <small>Across 14 verified payout batches</small>
+          </div>
+          <div class="settlement-box">
+            <span class="label">Registered Settlement Bank Account</span>
+            <strong class="val" style="font-size: 1.05rem;">HDFC Bank •••• 4829</strong>
+            <small>IFSC: HDFC0001245 • Vikram Enterprises (Verified)</small>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Settlement ID</th>
+                <th>Billing Cycle</th>
+                <th>Gross Amount</th>
+                <th>Platform & TDS (1.5%)</th>
+                <th>Net Settled Amount</th>
+                <th>Settlement Date & UTR</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="settlements-tbody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ================= SECTION 3: REFUND HISTORY ================= -->
+      <div class="table-card hidden" id="section-refunds">
+        <div class="table-header-bar">
+          <h2><i class="fa-solid fa-rotate-left" style="color: var(--danger);"></i> Refund History & Adjustments</h2>
+          <span style="font-size: 0.82rem; color: var(--text-light);">Cancelled orders & damaged material return adjustments</span>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Refund ID</th>
+                <th>Original Txn ID</th>
+                <th>Order & Customer</th>
+                <th>Refund Method</th>
+                <th>Refund Date</th>
+                <th>Reason</th>
+                <th>Refund Amount</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="refunds-tbody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../orders/orders.html">Orders</a>
+          <a href="../invoices/invoices.html">Invoices</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RECORD NEW PAYMENT ================= -->
+  <div class="modal-backdrop" id="record-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-wallet" style="color: var(--primary); margin-right: 6px;"></i> Record Manual / Offline Payment</h3>
+        <button class="modal-close" onclick="closeModal('record-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="handleAddPayment(event)">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Order ID *</label>
+              <input type="text" id="new-order-id" class="form-input" placeholder="#ORD-108" required/>
+            </div>
+            <div class="form-group">
+              <label>Amount (₹ INR) *</label>
+              <input type="number" id="new-amount" class="form-input" placeholder="25000" min="1" required/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Customer / Construction Site Name *</label>
+            <input type="text" id="new-customer" class="form-input" placeholder="e.g., Sharma Infra Projects" required/>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Payment Method *</label>
+              <select id="new-method" class="form-select" required>
+                <option value="UPI">UPI (GPay / PhonePe / BHIM)</option>
+                <option value="Bank">Bank Transfer (NEFT / RTGS / IMPS)</option>
+                <option value="Cash">Cash Receipt</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Payment Status *</label>
+              <select id="new-status" class="form-select" required>
+                <option value="Received">Received</option>
+                <option value="Pending">Pending</option>
+                <option value="Failed">Failed</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Payment Date *</label>
+            <input type="date" id="new-date" class="form-input" required/>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-action-outline" onclick="closeModal('record-modal')">Cancel</button>
+          <button type="submit" class="btn-primary"><i class="fa-solid fa-check"></i> Save Transaction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: TRANSACTION RECEIPT ================= -->
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-invoice" style="color: var(--primary); margin-right: 6px;"></i> Payment Transaction Receipt</h3>
+        <button class="modal-close" onclick="closeModal('receipt-modal')"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="receipt-content">
+        <!-- Populated via JS -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-action-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Print Receipt</button>
+        <button type="button" class="btn-primary" onclick="closeModal('receipt-modal')">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div class="toast" id="toast-box">
+    <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
+    <span id="toast-msg">Notification</span>
+  </div>
+
+  <script>
+    // 1. Realistic Construction & Vendor Payment Dataset
+    let paymentsData = [
+      {
+        txnId: 'TXN-984519',
+        orderId: '#ORD-107',
+        customer: 'Rahul Sharma (Civil Lines Site)',
+        method: 'UPI',
+        refNote: 'UPI Ref: 631894021541',
+        date: '13 Nov 2026, 10:42 AM',
+        amount: 18500,
+        status: 'Received'
+      },
+      {
+        txnId: 'TXN-984518',
+        orderId: '#ORD-106',
+        customer: 'Patel Builders & Developers',
+        method: 'Bank',
+        refNote: 'RTGS UTR: HDFCR520261112981',
+        date: '12 Nov 2026, 04:15 PM',
+        amount: 142000,
+        status: 'Received'
+      },
+      {
+        txnId: 'TXN-984517',
+        orderId: '#ORD-105',
+        customer: 'Verma Constructions',
+        method: 'Bank',
+        refNote: 'NEFT Clearance Pending',
+        date: '12 Nov 2026, 11:20 AM',
+        amount: 64500,
+        status: 'Pending'
+      },
+      {
+        txnId: 'TXN-984516',
+        orderId: '#ORD-104',
+        customer: 'Metro Rail Sub-Contractors',
+        method: 'UPI',
+        refNote: 'Bank Server Timeout (Err U30)',
+        date: '11 Nov 2026, 06:05 PM',
+        amount: 24500,
+        status: 'Failed'
+      },
+      {
+        txnId: 'TXN-984515',
+        orderId: '#ORD-103',
+        customer: 'Singhania Hardware & Sites',
+        method: 'Cash',
+        refNote: 'Cash Voucher #CV-409',
+        date: '10 Nov 2026, 02:30 PM',
+        amount: 32000,
+        status: 'Received'
+      },
+      {
+        txnId: 'TXN-984514',
+        orderId: '#ORD-102',
+        customer: 'Aarav Infra Heights',
+        method: 'UPI',
+        refNote: 'UPI Ref: 631400928174',
+        date: '09 Nov 2026, 01:10 PM',
+        amount: 34000,
+        status: 'Received'
+      },
+      {
+        txnId: 'TXN-984513',
+        orderId: '#ORD-101',
+        customer: 'Khandelwal Associates',
+        method: 'Cash',
+        refNote: 'Site Engineer Handover Due',
+        date: '08 Nov 2026, 05:45 PM',
+        amount: 28000,
+        status: 'Pending'
+      },
+      {
+        txnId: 'TXN-984512',
+        orderId: '#ORD-099',
+        customer: 'Apex Highway Works',
+        method: 'Bank',
+        refNote: 'IMPS Insufficient Limit',
+        date: '07 Nov 2026, 12:18 PM',
+        amount: 14500,
+        status: 'Failed'
+      }
+    ];
+
+    // 2. Vendor Settlement Dataset
+    let settlementsData = [
+      {
+        settlementId: 'STL-2026-114',
+        period: '06 Nov – 12 Nov 2026',
+        gross: 194500,
+        deductions: 2918,
+        net: 191582,
+        date: '13 Nov 2026 • UTR: HDFC00984122',
+        status: 'Settled'
+      },
+      {
+        settlementId: 'STL-2026-113',
+        period: '30 Oct – 05 Nov 2026',
+        gross: 285000,
+        deductions: 4275,
+        net: 280725,
+        date: '06 Nov 2026 • UTR: HDFC00971104',
+        status: 'Settled'
+      },
+      {
+        settlementId: 'STL-2026-112',
+        period: '23 Oct – 29 Oct 2026',
+        gross: 312000,
+        deductions: 4680,
+        net: 307320,
+        date: '30 Oct 2026 • UTR: HDFC00958910',
+        status: 'Settled'
+      },
+      {
+        settlementId: 'STL-2026-111',
+        period: '16 Oct – 22 Oct 2026',
+        gross: 240500,
+        deductions: 3607,
+        net: 236893,
+        date: '23 Oct 2026 • UTR: HDFC00941082',
+        status: 'Settled'
+      }
+    ];
+
+    // 3. Refund History Dataset
+    let refundsData = [
+      {
+        refundId: 'RFD-704',
+        origTxnId: 'TXN-984498',
+        orderId: '#ORD-096',
+        customer: 'Chauhan Builders',
+        method: 'UPI',
+        date: '11 Nov 2026',
+        reason: 'Order Cancelled Before Dispatch',
+        amount: 9500,
+        status: 'Refunded'
+      },
+      {
+        refundId: 'RFD-703',
+        origTxnId: 'TXN-984481',
+        orderId: '#ORD-091',
+        customer: 'Narmada Traders',
+        method: 'Bank',
+        date: '08 Nov 2026',
+        reason: '12 Damaged Cement Bags Returned',
+        amount: 4440,
+        status: 'Refunded'
+      },
+      {
+        refundId: 'RFD-702',
+        origTxnId: 'TXN-984465',
+        orderId: '#ORD-087',
+        customer: 'Global Estate Corp',
+        method: 'Bank',
+        date: '13 Nov 2026',
+        reason: 'Duplicate Payment Reversal',
+        amount: 15000,
+        status: 'Processing'
+      }
+    ];
+
+    let unsettledAmount = 68500;
+
+    // Format INR currency
+    function formatINR(num) {
+      return '₹' + Number(num).toLocaleString('en-IN');
+    }
+
+    // Update KPI Cards dynamically
+    function updateKPIs() {
+      let received = 0, pending = 0, failed = 0;
+      let recCount = 0, penCount = 0, failCount = 0;
+
+      paymentsData.forEach(p => {
+        if (p.status === 'Received') {
+          received += p.amount;
+          recCount++;
+        } else if (p.status === 'Pending') {
+          pending += p.amount;
+          penCount++;
+        } else if (p.status === 'Failed') {
+          failed += p.amount;
+          failCount++;
+        }
+      });
+
+      const total = received + pending;
+      document.getElementById('kpi-total').innerText = formatINR(total);
+      document.getElementById('kpi-received').innerText = formatINR(received);
+      document.getElementById('kpi-pending').innerText = formatINR(pending);
+      document.getElementById('kpi-failed').innerText = formatINR(failed);
+
+      document.getElementById('kpi-received-count').innerText = recCount;
+      document.getElementById('kpi-pending-count').innerText = penCount;
+      document.getElementById('kpi-failed-count').innerText = failCount;
+    }
+
+    // Render Payment History Table
+    function renderPaymentsTable() {
+      const tbody = document.getElementById('payments-tbody');
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const methodFilter = document.getElementById('method-filter').value;
+      const statusFilter = document.getElementById('status-filter').value;
+
+      const filtered = paymentsData.filter(p => {
+        const matchesQuery =
+          p.txnId.toLowerCase().includes(query) ||
+          p.orderId.toLowerCase().includes(query) ||
+          p.customer.toLowerCase().includes(query);
+        const matchesMethod = methodFilter === 'All' || p.method === methodFilter;
+        const matchesStatus = statusFilter === 'All' || p.status === statusFilter;
+        return matchesQuery && matchesMethod && matchesStatus;
+      });
+
+      document.getElementById('showing-count').innerText = `Showing ${filtered.length} of ${paymentsData.length} transactions`;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding: 30px; color: var(--text-light);">No transactions match your search or filter criteria.</td></tr>`;
+        return;
+      }
+
+      filtered.forEach(p => {
+        let methodBadge = '';
+        if (p.method === 'UPI') {
+          methodBadge = `<span class="method-pill method-upi"><i class="fa-solid fa-mobile-screen-button"></i> UPI</span>`;
+        } else if (p.method === 'Bank') {
+          methodBadge = `<span class="method-pill method-bank"><i class="fa-solid fa-building-columns"></i> Bank</span>`;
+        } else {
+          methodBadge = `<span class="method-pill method-cash"><i class="fa-solid fa-money-bill-wave"></i> Cash</span>`;
+        }
+
+        let statusBadge = '';
+        if (p.status === 'Received') {
+          statusBadge = `<span class="status-badge status-received"><i class="fa-solid fa-circle-check"></i> Received</span>`;
+        } else if (p.status === 'Pending') {
+          statusBadge = `<span class="status-badge status-pending"><i class="fa-solid fa-clock"></i> Pending</span>`;
+        } else {
+          statusBadge = `<span class="status-badge status-failed"><i class="fa-solid fa-circle-xmark"></i> Failed</span>`;
+        }
+
+        let extraAction = '';
+        if (p.status === 'Pending') {
+          extraAction = `<button class="btn-xs success" onclick="markPaymentReceived('${p.txnId}')" title="Confirm Payment"><i class="fa-solid fa-check"></i> Mark Paid</button>`;
+        } else if (p.status === 'Failed') {
+          extraAction = `<button class="btn-xs retry" onclick="retryFailedPayment('${p.txnId}')" title="Retry Payment"><i class="fa-solid fa-rotate-right"></i> Retry</button>`;
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td>
+              <a class="txn-link" onclick="viewReceipt('${p.txnId}')">${p.txnId}</a>
+              <div style="font-size: 0.74rem; color: var(--text-light); margin-top: 2px;">${p.refNote}</div>
+            </td>
+            <td>
+              <strong>${p.orderId}</strong>
+              <div style="font-size: 0.8rem; color: var(--text-light);">${p.customer}</div>
+            </td>
+            <td>${methodBadge}</td>
+            <td style="font-size: 0.83rem; color: var(--text-main);">${p.date}</td>
+            <td><strong style="font-size: 0.95rem;">${formatINR(p.amount)}</strong></td>
+            <td>${statusBadge}</td>
+            <td>
+              <div class="action-btns">
+                <button class="btn-xs" onclick="viewReceipt('${p.txnId}')"><i class="fa-solid fa-receipt"></i> Receipt</button>
+                ${extraAction}
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // Render Settlements Table
+    function renderSettlementsTable() {
+      const tbody = document.getElementById('settlements-tbody');
+      tbody.innerHTML = '';
+      settlementsData.forEach(s => {
+        const badgeClass = s.status === 'Settled' ? 'status-settled' : 'status-processing';
+        const iconClass = s.status === 'Settled' ? 'fa-circle-check' : 'fa-spinner fa-spin';
+        tbody.innerHTML += `
+          <tr>
+            <td><strong style="font-family: monospace; color: var(--primary);">${s.settlementId}</strong></td>
+            <td>${s.period}</td>
+            <td>${formatINR(s.gross)}</td>
+            <td style="color: var(--danger);">- ${formatINR(s.deductions)}</td>
+            <td><strong style="color: var(--success); font-size: 0.95rem;">${formatINR(s.net)}</strong></td>
+            <td style="font-size: 0.82rem;">${s.date}</td>
+            <td><span class="status-badge ${badgeClass}"><i class="fa-solid ${iconClass}"></i> ${s.status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // Render Refunds Table
+    function renderRefundsTable() {
+      const tbody = document.getElementById('refunds-tbody');
+      tbody.innerHTML = '';
+      document.getElementById('refund-tab-count').innerText = refundsData.length;
+
+      refundsData.forEach(r => {
+        const badgeClass = r.status === 'Refunded' ? 'status-refunded' : 'status-processing';
+        tbody.innerHTML += `
+          <tr>
+            <td><strong style="font-family: monospace; color: var(--danger);">${r.refundId}</strong></td>
+            <td><span style="font-family: monospace;">${r.origTxnId}</span></td>
+            <td><strong>${r.orderId}</strong><div style="font-size:0.78rem; color:var(--text-light);">${r.customer}</div></td>
+            <td><span class="method-pill">${r.method}</span></td>
+            <td>${r.date}</td>
+            <td style="font-size: 0.82rem;">${r.reason}</td>
+            <td><strong style="color: var(--danger);">${formatINR(r.amount)}</strong></td>
+            <td><span class="status-badge ${badgeClass}">${r.status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // Switch Main Tabs
+    function switchSection(sectionName, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('section-history').classList.add('hidden');
+      document.getElementById('section-settlement').classList.add('hidden');
+      document.getElementById('section-refunds').classList.add('hidden');
+      document.getElementById('history-filters').classList.toggle('hidden', sectionName !== 'history');
+
+      document.getElementById('section-' + sectionName).classList.remove('hidden');
+    }
+
+    // Mark Pending Payment as Received
+    function markPaymentReceived(txnId) {
+      const target = paymentsData.find(p => p.txnId === txnId);
+      if (target) {
+        target.status = 'Received';
+        target.refNote = 'Verified & Cleared Manually';
+        unsettledAmount += target.amount;
+        document.getElementById('unsettled-balance').innerText = formatINR(unsettledAmount);
+        updateKPIs();
+        renderPaymentsTable();
+        showToast(`Payment ${txnId} (${formatINR(target.amount)}) marked as Received!`);
+      }
+    }
+
+    // Retry Failed Transaction
+    function retryFailedPayment(txnId) {
+      const target = paymentsData.find(p => p.txnId === txnId);
+      if (target) {
+        target.status = 'Pending';
+        target.refNote = 'Payment Link Re-sent to Client';
+        updateKPIs();
+        renderPaymentsTable();
+        showToast(`Payment retry link sent for ${txnId} (${target.orderId}).`);
+      }
+    }
+
+    // Request Instant Vendor Settlement
+    function requestInstantSettlement() {
+      if (unsettledAmount <= 0) {
+        showToast('No unsettled balance available right now.');
+        return;
+      }
+      const fee = Math.round(unsettledAmount * 0.015);
+      const net = unsettledAmount - fee;
+      const newId = 'STL-2026-' + (115 + settlementsData.length);
+
+      settlementsData.unshift({
+        settlementId: newId,
+        period: 'Instant On-Demand Payout',
+        gross: unsettledAmount,
+        deductions: fee,
+        net: net,
+        date: '13 Nov 2026 • Processing IMPS',
+        status: 'Processing'
+      });
+
+      unsettledAmount = 0;
+      document.getElementById('unsettled-balance').innerText = formatINR(0);
+      renderSettlementsTable();
+      showToast(`Instant Settlement ${newId} initiated for ${formatINR(net)}!`);
+    }
+
+    // Modal Helpers
+    function openRecordModal() {
+      document.getElementById('new-date').valueAsDate = new Date();
+      document.getElementById('record-modal').classList.add('show');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function handleAddPayment(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('new-order-id').value.trim();
+      const amount = parseFloat(document.getElementById('new-amount').value);
+      const customer = document.getElementById('new-customer').value.trim();
+      const method = document.getElementById('new-method').value;
+      const status = document.getElementById('new-status').value;
+      const rawDate = document.getElementById('new-date').value;
+
+      const formattedDate = new Date(rawDate).toLocaleDateString('en-GB', {
+        day: '2-digit', month: 'short', year: 'numeric'
+      }) + ', ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+      const newTxnId = 'TXN-' + Math.floor(984520 + Math.random() * 900);
+
+      paymentsData.unshift({
+        txnId: newTxnId,
+        orderId: orderId.startsWith('#') ? orderId : '#' + orderId,
+        customer: customer,
+        method: method,
+        refNote: `Manual Entry (${method})`,
+        date: formattedDate,
+        amount: amount,
+        status: status
+      });
+
+      if (status === 'Received') {
+        unsettledAmount += amount;
+        document.getElementById('unsettled-balance').innerText = formatINR(unsettledAmount);
+      }
+
+      updateKPIs();
+      renderPaymentsTable();
+      closeModal('record-modal');
+      e.target.reset();
+      showToast(`Transaction ${newTxnId} (${formatINR(amount)}) added!`);
+    }
+
+    // View Transaction Receipt Modal
+    function viewReceipt(txnId) {
+      const p = paymentsData.find(item => item.txnId === txnId);
+      if (!p) return;
+
+      document.getElementById('receipt-content').innerHTML = `
+        <div class="receipt-box">
+          <div class="receipt-top">
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--bg-sidebar);">VIKRAM ENTERPRISES</div>
+            <div style="font-size: 0.78rem; color: var(--text-light);">GSTIN: 23AABCV8921K1Z5 • Verified Vendor</div>
+            <div style="margin-top: 10px; font-size: 1.6rem; font-weight: 800; color: var(--primary);">${formatINR(p.amount)}</div>
+            <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-main); margin-top: 2px;">Status: ${p.status.toUpperCase()}</div>
+          </div>
+          <div class="receipt-row"><span>Transaction ID</span><span>${p.txnId}</span></div>
+          <div class="receipt-row"><span>Order Reference</span><span>${p.orderId}</span></div>
+          <div class="receipt-row"><span>Customer / Site</span><span>${p.customer}</span></div>
+          <div class="receipt-row"><span>Payment Method</span><span>${p.method}</span></div>
+          <div class="receipt-row"><span>Payment Date</span><span>${p.date}</span></div>
+          <div class="receipt-row"><span>Reference / UTR</span><span>${p.refNote}</span></div>
+        </div>
+      `;
+      document.getElementById('receipt-modal').classList.add('show');
+    }
+
+    // Export CSV
+    function exportCSV() {
+      const headers = ['Transaction ID', 'Order ID', 'Customer', 'Payment Method', 'Payment Date', 'Amount (INR)', 'Status'];
+      const rows = paymentsData.map(p => [
+        p.txnId, p.orderId, `"${p.customer}"`, p.method, `"${p.date}"`, p.amount, p.status
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'Vikram_Enterprises_Payments_2026.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast('Payments ledger exported to CSV!');
+    }
+
+    // Toast Alert Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    // Sidebar & Live Clock
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Initialize Page
+    window.onload = function () {
+      updateKPIs();
+      renderPaymentsTable();
+      renderSettlementsTable();
+      renderRefundsTable();
+    };
+  </script>
+</body>
+</html>

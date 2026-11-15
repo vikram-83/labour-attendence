@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs");
 const express = require("express");
 const cors = require("cors");
+const mongoose = require("mongoose");
 const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
@@ -39,7 +40,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     success: true,
     message: "Labour Attendance API is running seamlessly",
-    database: process.env.MONGO_URI ? "MongoDB Atlas Connected" : "In-Memory Mode",
+    database: mongoose.connection.readyState === 1 ? "Connected" : "In-Memory Mode",
     timestamp: new Date().toISOString()
   });
 });
@@ -95,7 +96,8 @@ const frontendPath = path.join(__dirname, "..", "frontend");
 const urlAliases = {
   // Labour aliases
   "/pages/labour/login3.html": "/pages/labour/login.html",
-  "/pages/labour/register.html": "/pages/labour/resister.html",
+  "/pages/labour/register.html": "/pages/labour/login.html",
+  "/pages/labour/resister.html": "/pages/labour/login.html",
   "/pages/labour/logout/log-out.html": "/index.html",
 
   // Contractor aliases
@@ -125,11 +127,9 @@ const urlAliases = {
 // Route rewrite middleware before serve-static
 app.use((req, res, next) => {
   const cleanUrl = req.path;
-  if (urlAliases[cleanUrl]) {
-    const dest = path.join(frontendPath, urlAliases[cleanUrl]);
-    if (fs.existsSync(dest)) {
-      return res.sendFile(dest);
-    }
+  const destination = urlAliases[cleanUrl];
+  if (destination && fs.existsSync(path.join(frontendPath, destination))) {
+    return res.redirect(302, destination);
   }
   next();
 });

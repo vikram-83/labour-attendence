@@ -1,13 +1,12 @@
 const nodemailer = require("nodemailer");
 
+const emailConfigured = process.env.DISABLE_EMAIL !== "true" && Boolean(process.env.EMAIL_USER && process.env.EMAIL_PASS);
+
 const transporter = (() => {
-  if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-    console.warn("EMAIL_USER or EMAIL_PASS is not set. Email sending is disabled.");
+  if (!emailConfigured) {
+    console.warn("Email sending is disabled.");
     return {
-      sendMail: async (options) => {
-        console.log("[mail] OTP email skipped in demo mode:", options);
-        return true;
-      },
+      sendMail: async () => true
     };
   }
 
@@ -21,5 +20,7 @@ const transporter = (() => {
     },
   });
 })();
+
+transporter.isConfigured = emailConfigured;
 
 module.exports = transporter;

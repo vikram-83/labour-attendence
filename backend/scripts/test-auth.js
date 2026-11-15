@@ -1,171 +1,139 @@
-﻿const http = require('http');
+const assert = require("node:assert/strict");
+process.env.DISABLE_EMAIL = "true";
+global.__labourUsers = [];
+global.__labourCompanies = [];
+global.__labourContractors = [];
+global.__labourLabours = [];
+global.__labourVendors = [];
+global.__labourOTPs = [];
 
-function post(path, body, token) {
-  return new Promise((resolve, reject) => {
-    const data = JSON.stringify(body || {});
-    const headers = {
-      'Content-Type': 'application/json',
-      'Content-Length': Buffer.byteLength(data)
-    };
-    if (token) headers['Authorization'] = `Bearer ${token}`;
+const {
+  register,
+  login,
+  sendOTP,
+  verifyOTP,
+  resetPassword,
+  changePassword
+} = require("../controllers/authController");
 
-    const req = http.request({
-      hostname: 'localhost',
-      port: 5000,
-      path: '/api' + path,
-      method: 'POST',
-      headers
-    }, (res) => {
-      let responseBody = '';
-      res.on('data', chunk => responseBody += chunk);
-      res.on('end', () => {
-        try {
-          resolve({ status: res.statusCode, data: JSON.parse(responseBody) });
-        } catch {
-          resolve({ status: res.statusCode, data: responseBody });
-        }
-      });
-    });
-    req.on('error', reject);
-    req.write(data);
-    req.end();
-  });
+function createResponse() {
+  return {
+    statusCode: 200,
+    body: null,
+    status(code) {
+      this.statusCode = code;
+      return this;
+    },
+    json(body) {
+      this.body = body;
+      return this;
+    }
+  };
 }
 
-function get(path, token) {
-  return new Promise((resolve, reject) => {
-    const headers = {};
-    if (token) headers['Authorization'] = `Bearer ${token}`;
-
-    const req = http.request({
-      hostname: 'localhost',
-      port: 5000,
-      path: '/api' + path,
-      method: 'GET',
-      headers
-    }, (res) => {
-      let responseBody = '';
-      res.on('data', chunk => responseBody += chunk);
-      res.on('end', () => {
-        try {
-          resolve({ status: res.statusCode, data: JSON.parse(responseBody) });
-        } catch {
-          resolve({ status: res.statusCode, data: responseBody });
-        }
-      });
-    });
-    req.on('error', reject);
-    req.end();
-  });
+async function call(handler, body, user) {
+  const response = createResponse();
+  await handler({ body, user }, response);
+  return response;
 }
 
-async function testAll() {
-  console.log('--- 1. Health Check ---');
-  const health = await get('/health');
-  console.log('Health:', health.status, health.data);
+async function testAuthentication() {
+  const registration = {
+    role: "vendor",
+    name: "Vendor Owner",
+    vendorName: "Vendor Materials",
+    businessName: "Vendor Materials Ltd",
+    email: "  Vendor.Test@example.com ",
+    mobile: "+91 98765 43210",
+    password: "StrongPass123!"
+  };
 
-  console.log('\n--- 2. Send OTP (Email) ---');
-  const otpRes = await post('/auth/send-otp', { identifier: 'test_contractor@domain.com', type: 'registration' });
-  console.log('Send OTP:', otpRes.status, otpRes.data);
+  const unverified = await call(register, registration);
+  assert.equal(unverified.statusCode, 403);
 
-  console.log('\n--- 3. Verify OTP ---');
-  const verifyRes = await post('/auth/verify-otp', {
-    identifier: 'test_contractor@domain.com',
-    otp: otpRes.data.demoOtp || '123456'
+  const sentOtp = await call(sendOTP, { identifier: registration.email, type: "registration" });
+  assert.equal(sentOtp.statusCode, 200);
+  assert.ok(sentOtp.body.demoOtp);
+
+  const verifiedOtp = await call(verifyOTP, {
+    identifier: registration.email,
+    otp: sentOtp.body.demoOtp
   });
-  console.log('Verify OTP:', verifyRes.status, verifyRes.data);
+  assert.equal(verifiedOtp.statusCode, 200);
 
-  console.log('\n--- 4. Register Company ---');
-  const uniqueId = Date.now();
-  const companyReg = await post('/auth/register', {
-    companyName: 'Acme Builders Ltd ' + uniqueId,
-    ownerName: 'Alice Director',
-    email: `company_${uniqueId}@example.com`,
-    mobile: '98765' + String(uniqueId).slice(-5),
-    gst: '27AABCU9603R1ZM',
-    industry: 'Construction',
-    address: '123 Tech Park',
-    password: 'Password123',
-    role: 'company'
+  const registered = await call(register, registration);
+  assert.equal(registered.statusCode, 201, registered.body.message);
+  assert.equal(registered.body.user.email, "vendor.test@example.com");
+  assert.equal(registered.body.profile.businessName, "Vendor Materials Ltd");
+
+  const duplicate = await call(register, {
+    ...registration,
+    role: "company",
+    email: "VENDOR.TEST@EXAMPLE.COM",
+    mobile: "9123456789"
   });
-  console.log('Company Register:', companyReg.status, companyReg.data.message, 'Token received:', Boolean(companyReg.data.token));
+  assert.equal(duplicate.statusCode, 409);
 
-  console.log('\n--- 5. Login Company ---');
-  const companyLogin = await post('/auth/login', {
-    identifier: `company_${uniqueId}@example.com`,
-    password: 'Password123',
-    role: 'company'
+  const missingPassword = await call(register, {
+    ...registration,
+    email: "new.vendor@example.com",
+    password: ""
   });
-  console.log('Company Login:', companyLogin.status, companyLogin.data.message, 'Role:', companyLogin.data.user ? companyLogin.data.user.role : 'none');
+  assert.equal(missingPassword.statusCode, 400);
 
-  console.log('\n--- 6. Test /me Protected Route ---');
-  const meRes = await get('/auth/me', companyLogin.data.token);
-  console.log('Me:', meRes.status, meRes.data.user ? meRes.data.user.email : 'error', 'Profile:', meRes.data.profile ? (meRes.data.profile.companyName || 'profile loaded') : 'none');
-
-  console.log('\n--- 7. Register Contractor ---');
-  const contractorReg = await post('/auth/register', {
-    contractorName: 'Bob Contractor ' + uniqueId,
-    ownerName: 'Bob Builder',
-    email: `contractor_${uniqueId}@example.com`,
-    mobile: '98888' + String(uniqueId).slice(-5),
-    specialization: 'Civil Construction',
-    address: '456 Site Rd',
-    password: 'Password123',
-    role: 'contractor'
+  const resetOtp = await call(sendOTP, { identifier: registration.email, type: "reset" });
+  assert.equal(resetOtp.statusCode, 200);
+  const rejectedReset = await call(resetPassword, {
+    identifier: registration.email,
+    otp: "000000",
+    newPassword: "ReplacementPass123!"
   });
-  console.log('Contractor Register:', contractorReg.status, contractorReg.data.message);
-
-  console.log('\n--- 8. Register Labour ---');
-  const labourReg = await post('/auth/register', {
-    fullName: 'Ramesh Kumar ' + uniqueId,
-    email: `labour_${uniqueId}@example.com`,
-    mobile: '97777' + String(uniqueId).slice(-5),
-    skills: ['Masonry', 'Plumbing'],
-    experience: 4,
-    bankName: 'State Bank of India',
-    accountNumber: '1234567890',
-    ifscCode: 'SBIN0001234',
-    password: 'Password123',
-    role: 'labour'
+  assert.equal(rejectedReset.statusCode, 400);
+  const acceptedReset = await call(resetPassword, {
+    identifier: registration.email,
+    otp: resetOtp.body.demoOtp,
+    newPassword: "ReplacementPass123!"
   });
-  console.log('Labour Register:', labourReg.status, labourReg.data.message);
+  assert.equal(acceptedReset.statusCode, 200);
 
-  console.log('\n--- 9. Register Vendor ---');
-  const vendorReg = await post('/auth/register', {
-    vendorName: 'Suresh Hardware ' + uniqueId,
-    businessName: 'Suresh Supplies',
-    ownerName: 'Suresh Patel',
-    businessType: 'Cement Supplier',
-    email: `vendor_${uniqueId}@example.com`,
-    mobile: '96666' + String(uniqueId).slice(-5),
-    deliveryRadiusKM: 60,
-    hasOwnVehicle: true,
-    categories: ['Cement', 'Steel'],
-    password: 'Password123',
-    role: 'vendor'
+  const successfulLogin = await call(login, {
+    identifier: "VENDOR.TEST@example.com",
+    password: "ReplacementPass123!",
+    role: "vendor"
   });
-  console.log('Vendor Register:', vendorReg.status, vendorReg.data.message);
+  assert.equal(successfulLogin.statusCode, 200, successfulLogin.body.message);
+  assert.ok(successfulLogin.body.token);
 
-  console.log('\n--- 10. Role Mismatch Prevention Test ---');
-  const wrongRoleLogin = await post('/auth/login', {
-    identifier: `labour_${uniqueId}@example.com`,
-    password: 'Password123',
-    role: 'company'
+  const rejectedLogin = await call(login, {
+    identifier: "vendor.test@example.com",
+    password: "demo123",
+    role: "vendor"
   });
-  console.log('Role Mismatch Test (expected 403):', wrongRoleLogin.status, wrongRoleLogin.data.message);
+  assert.equal(rejectedLogin.statusCode, 401);
 
-  console.log('\n--- 11. Invalid Password Test ---');
-  const wrongPassLogin = await post('/auth/login', {
-    identifier: `labour_${uniqueId}@example.com`,
-    password: 'WrongPassword',
-    role: 'labour'
+  const userId = successfulLogin.body.user.id;
+  const rejectedChange = await call(changePassword, {
+    currentPassword: "wrong-current",
+    newPassword: "AnotherPassword123!"
+  }, { id: userId });
+  assert.equal(rejectedChange.statusCode, 401);
+  const acceptedChange = await call(changePassword, {
+    currentPassword: "ReplacementPass123!",
+    newPassword: "AnotherPassword123!"
+  }, { id: userId });
+  assert.equal(acceptedChange.statusCode, 200);
+
+  const loginAfterChange = await call(login, {
+    identifier: registration.email,
+    password: "AnotherPassword123!",
+    role: "vendor"
   });
-  console.log('Wrong Password Test (expected 401):', wrongPassLogin.status, wrongPassLogin.data.message);
+  assert.equal(loginAfterChange.statusCode, 200);
 
-  console.log('\nALL AUTHENTICATION TESTS PASSED SUCCESSFULLY!');
+  console.log("Authentication tests passed.");
 }
 
-module.exports = { testAll };
-if (require.main === module) {
-  testAll().catch(console.error);
-}
+testAuthentication().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

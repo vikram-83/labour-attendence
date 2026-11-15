@@ -174,6 +174,8 @@
     .form-group input,
     .form-group select,
     .form-group textarea {
+      width: 100%;
+      min-width: 0;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
@@ -199,6 +201,8 @@
 
     .input-with-btn input {
       flex: 1;
+      width: 0;
+      min-width: 0;
     }
 
     .btn-inline {
@@ -265,6 +269,38 @@
       display: none !important;
     }
 
+    @media (max-width: 900px) {
+      body {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      .container {
+        max-width: 640px;
+        margin: auto;
+      }
+
+      .portal-body {
+        flex-direction: column;
+      }
+
+      .sidebar,
+      .main-content {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .sidebar {
+        padding: 22px 18px;
+      }
+
+      .main-content {
+        max-height: none;
+        overflow: visible;
+        padding: 22px 18px;
+      }
+    }
+
     @media (max-width: 600px) {
       .grid-2 {
         grid-template-columns: 1fr;
@@ -275,7 +311,7 @@
     }
   </style>
 </head>
-<body>
+<body data-role="contractor">
 
   <div class="container">
     <div class="header">Contractor Portal</div>
@@ -285,7 +321,7 @@
         <div class="logo">Contractor Hub</div>
         <div class="illustration" id="sidebarIcon">🏗️👷</div>
         <h2 id="sidebarTitle">Contractor Portal</h2>
-        <p id="sidebarDesc">Register as a contractor to manage site tasks, supervise labours, record attendance, and request project materials.</p>
+        <p id="sidebarDesc">Register as a contractor to manage site tasks, supervise labour, record attendance, and request project materials.</p>
         <ul>
           <li>Supervise Site Projects</li>
           <li>Register & Manage Labour</li>
@@ -387,11 +423,11 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>Password <span class="required">*</span></label>
-                <input type="password" id="password" required placeholder="Password">
+                <input type="password" id="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Password">
               </div>
               <div class="form-group">
                 <label>Confirm Password <span class="required">*</span></label>
-                <input type="password" id="confirmPassword" required placeholder="Confirm Password">
+                <input type="password" id="confirmPassword" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Confirm Password">
               </div>
             </div>
           </div>
@@ -426,11 +462,12 @@
     </div>
   </div>
 
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
+<script src="../../js/api.js"></script>
+<script src="../../js/auth.js"></script>
 
   <script>
     let isEmailVerified = false;
+    const portalRole = document.body.dataset.role;
 
     function showTab(tab) {
       const regForm = document.getElementById('registerForm');
@@ -453,7 +490,7 @@
         tabLog.classList.remove('active');
         tabReg.classList.add('active');
         icon.innerText = '🏗️👷';
-        desc.innerText = 'Register as a contractor to manage site tasks, supervise labours, record attendance, and request project materials.';
+        desc.innerText = `Register as a ${portalRole} to access your account and manage your work.`;
       }
     }
 
@@ -545,9 +582,11 @@
       btn.disabled = true;
       btn.innerText = 'Registering...';
 
-      const contractorData = {
-        contractorName: document.getElementById('contractorName').value.trim(),
-        ownerName: document.getElementById('ownerName').value.trim(),
+      const accountName = document.getElementById('contractorName').value.trim();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const registrationData = {
+        name: ownerName || accountName,
+        ownerName,
         email: document.getElementById('email').value.trim(),
         mobile: document.getElementById('mobile').value.trim(),
         gst: document.getElementById('gst').value.trim(),
@@ -560,18 +599,21 @@
         state: document.getElementById('state').value.trim(),
         pincode: document.getElementById('pincode').value.trim(),
         password: pass,
-        role: 'contractor'
+        role: portalRole
       };
+      if (portalRole === 'labour') registrationData.fullName = ownerName || accountName;
+      if (portalRole === 'contractor' || portalRole === 'company') registrationData.companyName = accountName;
+      if (portalRole === 'vendor') registrationData.vendorName = accountName;
 
       try {
-        const result = await Auth.register(contractorData, 'contractor');
-        Auth.showToast('Contractor Registered Successfully! Redirecting...', 'success');
+        const result = await Auth.register(registrationData, portalRole);
+        Auth.showToast(`${portalRole} registered successfully! Redirecting...`, 'success');
         setTimeout(() => {
-          window.location.href = result.redirectUrl || Auth.getDashboardUrl('contractor');
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
         }, 1000);
       } catch (err) {
         btn.disabled = false;
-        btn.innerText = 'REGISTER CONTRACTOR';
+        btn.innerText = `REGISTER ${portalRole.toUpperCase()}`;
         Auth.showToast(err.message || 'Registration failed', 'error');
       }
     });
@@ -587,10 +629,10 @@
       btn.innerText = 'Logging in...';
 
       try {
-        const result = await Auth.login(id, pass, 'contractor');
+        const result = await Auth.login(id, pass, portalRole);
         Auth.showToast('Login Successful! Opening Dashboard...', 'success');
         setTimeout(() => {
-          window.location.href = result.redirectUrl || Auth.getDashboardUrl('contractor');
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
         }, 800);
       } catch (err) {
         btn.disabled = false;
@@ -600,4 +642,4 @@
     });
   </script>
 </body>
-</html>
+</html>

@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Business Settings - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 20;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .verification-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .verification-pill.verified {
+      background: rgba(22, 163, 74, 0.2);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+    }
+    .verification-pill.pending {
+      background: rgba(217, 119, 6, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    /* ================= SETTINGS LAYOUT GRID ================= */
+    .business-grid {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+      align-items: start;
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ================= LEFT COLUMN: LOGO & VERIFICATION CARD ================= */
+    .logo-upload-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 10px 0 18px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 18px;
+    }
+
+    .logo-preview-box {
+      width: 110px;
+      height: 110px;
+      border-radius: 16px;
+      border: 2px dashed #cbd5e1;
+      background: var(--bg-page);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .logo-preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .logo-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-light);
+      font-size: 0.78rem;
+      gap: 6px;
+    }
+
+    .logo-placeholder i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .btn-upload-logo {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-upload-logo:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .verification-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .verification-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+    .verification-row:last-child { margin-bottom: 0; }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+
+    /* ================= FORM FIELDS ================= */
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-group label span.req {
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    /* ================= SERVICE AREAS TAGS ================= */
+    .tags-input-wrapper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .service-tags-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 36px;
+      padding: 8px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    .area-tag {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .area-tag i.fa-location-dot {
+      color: var(--primary);
+    }
+
+    .area-tag button {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+    .area-tag button:hover { color: var(--danger); }
+
+    /* ================= WORKING HOURS SCHEDULE ================= */
+    .hours-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hours-row {
+      display: grid;
+      grid-template-columns: 120px 95px 1fr;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .day-label {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .time-inputs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-inputs input[type="time"] {
+      padding: 5px 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.84rem;
+      background: #fff;
+      color: var(--text-main);
+    }
+
+    .closed-label {
+      font-size: 0.84rem;
+      color: var(--text-light);
+      font-style: italic;
+    }
+
+    /* ================= BUTTONS & TOAST ================= */
+    .form-actions-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .toast-alert {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 14px 20px;
+      border-radius: 10px;
+      border-left: 4px solid var(--success);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      z-index: 200;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    /* ================= RESPONSIVE MEDIA QUERIES ================= */
+    @media (max-width: 1024px) {
+      .business-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .mobile-menu-btn, .mobile-close-btn {
+        display: flex;
+      }
+      .clock-date {
+        display: none;
+      }
+      .top-navbar {
+        padding: 0 16px;
+      }
+      .content-body {
+        padding: 20px 16px;
+      }
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .hours-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item active" href="my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = '../login.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">10:52:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;" id="nav-business-name">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Header Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>My Business Profile & Storefront Settings</h1>
+          <p>Manage your registered company identity, GST compliance, service locations, and operating hours.</p>
+        </div>
+        <div id="banner-verification-badge" class="verification-pill verified">
+          <i class="fa-solid fa-circle-check"></i> Business Verified (GSTIN Active)
+        </div>
+      </div>
+
+      <!-- Main Settings Form -->
+      <form id="businessProfileForm" onsubmit="saveBusinessProfile(event)">
+        <div class="business-grid">
+
+          <!-- LEFT COLUMN: Business Logo & Verification Status -->
+          <div>
+            <div class="card-panel">
+              <div class="card-title">
+                <span><i class="fa-solid fa-image" style="color: var(--primary); margin-right: 8px;"></i> Business Logo</span>
+              </div>
+
+              <div class="logo-upload-wrapper">
+                <div class="logo-preview-box" id="logo-preview-container">
+                  <div class="logo-placeholder" id="logo-placeholder">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Upload Logo</span>
+                  </div>
+                  <img id="logo-preview-img" src="" alt="Business Logo" style="display: none;" />
+                </div>
+                <input type="file" id="input-business-logo" accept="image/*" style="display: none;" onchange="previewBusinessLogo(event)" />
+                <button type="button" class="btn-upload-logo" onclick="document.getElementById('input-business-logo').click()">
+                  <i class="fa-solid fa-camera"></i> Change Business Logo
+                </button>
+                <span style="font-size: 0.76rem; color: var(--text-light); margin-top: 8px;">PNG, JPG or SVG (Max 2MB, 400x400px)</span>
+              </div>
+
+              <!-- Business Verification Status Card -->
+              <div class="card-title" style="margin-top: 6px;">
+                <span><i class="fa-solid fa-shield-halved" style="color: var(--primary); margin-right: 8px;"></i> Verification Status</span>
+              </div>
+
+              <div class="verification-box">
+                <div class="verification-row">
+                  <span style="color: var(--text-light); font-weight: 600;">Account Status:</span>
+                  <span class="badge badge-success" id="status-badge-display"><i class="fa-solid fa-check-circle"></i> Verified</span>
+                </div>
+                <div class="verification-row">
+                  <span style="color: var(--text-light); font-weight: 600;">GST Verification:</span>
+                  <span class="badge badge-info"><i class="fa-solid fa-file-shield"></i> Validated</span>
+                </div>
+                <div class="verification-row">
+                  <span style="color: var(--text-light); font-weight: 600;">KYC Documents:</span>
+                  <span style="font-weight: 700; color: var(--text-main);">Approved</span>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Verification Status (Admin / Demo Control)</label>
+                <select class="form-control" id="input-verification-status" onchange="updateVerificationUI()">
+                  <option value="Verified">Verified</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Action Required">Action Required</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Business Information, Service Areas & Working Hours -->
+          <div>
+            <!-- Core Business Information -->
+            <div class="card-panel">
+              <div class="card-title">
+                <span><i class="fa-solid fa-briefcase" style="color: var(--primary); margin-right: 8px;"></i> General Business Details</span>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Business Name <span class="req">*</span></label>
+                  <input type="text" class="form-control" id="input-business-name" required value="Vikram Building & Hardware Suppliers" />
+                </div>
+
+                <div class="form-group">
+                  <label>Business Category <span class="req">*</span></label>
+                  <select class="form-control" id="input-business-category" required>
+                    <option value="Building & Construction Materials" selected>Building & Construction Materials</option>
+                    <option value="Cement & Structural Steel">Cement & Structural Steel</option>
+                    <option value="Electrical & Lighting Supplies">Electrical & Lighting Supplies</option>
+                    <option value="Plumbing & Sanitaryware">Plumbing & Sanitaryware</option>
+                    <option value="Paints, Tiles & Hardware">Paints, Tiles & Hardware</option>
+                    <option value="Heavy Equipment & Machinery">Heavy Equipment & Machinery</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label>Contact Number <span class="req">*</span></label>
+                  <input type="tel" class="form-control" id="input-contact-number" required value="+91 98265 43210" />
+                </div>
+
+                <div class="form-group">
+                  <label>GST Number (GSTIN) <span class="req">*</span></label>
+                  <input type="text" class="form-control" id="input-gst-number" required maxlength="15" style="text-transform: uppercase; font-family: monospace;" value="23AABCV8921F1Z5" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Business Address <span class="req">*</span></label>
+                <input type="text" class="form-control" id="input-business-address" required value="Plot No. 42, Industrial Area, Rewa Road, Satna, Madhya Pradesh - 485001" />
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Business Description</label>
+                <textarea class="form-control" id="input-business-description" placeholder="Describe your products, bulk supply capacity, and specialties...">Authorized wholesale and B2B distributor of OPC/PPC Cement, TMT Steel Bars, CPVC Plumbing Pipes, and commercial electrical hardware across Satna and neighboring districts.</textarea>
+              </div>
+            </div>
+
+            <!-- Service Areas Card -->
+            <div class="card-panel">
+              <div class="card-title">
+                <span><i class="fa-solid fa-map-location-dot" style="color: var(--primary); margin-right: 8px;"></i> Service Areas & Delivery Zones</span>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Add City, Locality, or Pin Code</label>
+                <div class="tags-input-wrapper">
+                  <input type="text" class="form-control" id="new-area-input" placeholder="e.g. Maihar, Nagod, 485001..." onkeypress="handleAreaKeyPress(event)" />
+                  <button type="button" class="btn-primary" onclick="addServiceArea()">
+                    <i class="fa-solid fa-plus"></i> Add Area
+                  </button>
+                </div>
+                <div class="service-tags-container" id="service-areas-container">
+                  <!-- Populated dynamically via JS -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Working Hours Card -->
+            <div class="card-panel">
+              <div class="card-title">
+                <span><i class="fa-regular fa-clock" style="color: var(--primary); margin-right: 8px;"></i> Business Working Hours</span>
+                <button type="button" class="btn-upload-logo" onclick="applyMondayToAll()" style="font-size: 0.78rem; padding: 5px 10px;">
+                  Copy Monday to Mon–Sat
+                </button>
+              </div>
+
+              <div class="hours-list" id="working-hours-container">
+                <!-- Populated dynamically via JS -->
+              </div>
+
+              <div class="form-actions-bar" style="margin-top: 20px;">
+                <button type="button" class="btn-secondary" onclick="resetBusinessForm()">Discard Changes</button>
+                <button type="submit" class="btn-primary">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Business Profile
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../products/products.html">Products</a>
+          <a href="../orders/orders.html">Orders</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Save Notification Toast -->
+  <div class="toast-alert" id="saveToast">
+    <i class="fa-solid fa-circle-check" style="color: #4ade80; font-size: 1.2rem;"></i>
+    <span>Business profile updated successfully!</span>
+  </div>
+
+  <!-- Backend-Ready JavaScript -->
+  <script>
+    // 1. Backend-Ready Business State Object (Maps directly to MongoDB Vendor/Business Schema)
+    let businessData = {
+      businessName: "Vikram Building & Hardware Suppliers",
+      businessLogo: "",
+      businessCategory: "Building & Construction Materials",
+      businessAddress: "Plot No. 42, Industrial Area, Rewa Road, Satna, Madhya Pradesh - 485001",
+      contactNumber: "+91 98265 43210",
+      gstNumber: "23AABCV8921F1Z5",
+      businessDescription: "Authorized wholesale and B2B distributor of OPC/PPC Cement, TMT Steel Bars, CPVC Plumbing Pipes, and commercial electrical hardware across Satna and neighboring districts.",
+      serviceAreas: ["Satna City", "Civil Lines", "Maihar", "Nagod", "Rewa Road", "Chitrakoot"],
+      verificationStatus: "Verified",
+      workingHours: [
+        { day: "Monday", isOpen: true, openTime: "09:00", closeTime: "20:00" },
+        { day: "Tuesday", isOpen: true, openTime: "09:00", closeTime: "20:00" },
+        { day: "Wednesday", isOpen: true, openTime: "09:00", closeTime: "20:00" },
+        { day: "Thursday", isOpen: true, openTime: "09:00", closeTime: "20:00" },
+        { day: "Friday", isOpen: true, openTime: "09:00", closeTime: "20:00" },
+        { day: "Saturday", isOpen: true, openTime: "09:30", closeTime: "18:30" },
+        { day: "Sunday", isOpen: false, openTime: "10:00", closeTime: "14:00" }
+      ]
+    };
+
+    // 2. Initialize UI
+    function initBusinessPage() {
+      renderServiceAreas();
+      renderWorkingHours();
+      updateVerificationUI();
+    }
+
+    // 3. Logo Preview Handler
+    function previewBusinessLogo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        businessData.businessLogo = e.target.result;
+        const img = document.getElementById('logo-preview-img');
+        const placeholder = document.getElementById('logo-placeholder');
+        img.src = e.target.result;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // 4. Verification Status Updater
+    function updateVerificationUI() {
+      const status = document.getElementById('input-verification-status').value;
+      businessData.verificationStatus = status;
+
+      const bannerBadge = document.getElementById('banner-verification-badge');
+      const cardBadge = document.getElementById('status-badge-display');
+
+      if (status === 'Verified') {
+        bannerBadge.className = 'verification-pill verified';
+        bannerBadge.innerHTML = '<i class="fa-solid fa-circle-check"></i> Business Verified (GSTIN Active)';
+        cardBadge.className = 'badge badge-success';
+        cardBadge.innerHTML = '<i class="fa-solid fa-check-circle"></i> Verified';
+      } else if (status === 'Under Review') {
+        bannerBadge.className = 'verification-pill pending';
+        bannerBadge.innerHTML = '<i class="fa-solid fa-hourglass-half"></i> Verification Under Review';
+        cardBadge.className = 'badge badge-warning';
+        cardBadge.innerHTML = '<i class="fa-solid fa-clock"></i> Under Review';
+      } else {
+        bannerBadge.className = 'verification-pill pending';
+        bannerBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Verification Action Required';
+        cardBadge.className = 'badge badge-warning';
+        cardBadge.innerHTML = '<i class="fa-solid fa-exclamation-circle"></i> Action Required';
+      }
+    }
+
+    // 5. Service Areas Manager
+    function renderServiceAreas() {
+      const container = document.getElementById('service-areas-container');
+      container.innerHTML = '';
+
+      if (businessData.serviceAreas.length === 0) {
+        container.innerHTML = '<span style="font-size: 0.82rem; color: var(--text-light);">No service areas added yet.</span>';
+        return;
+      }
+
+      businessData.serviceAreas.forEach((area, index) => {
+        container.innerHTML += `
+          <span class="area-tag">
+            <i class="fa-solid fa-location-dot"></i> ${area}
+            <button type="button" onclick="removeServiceArea(${index})" title="Remove">&times;</button>
+          </span>
+        `;
+      });
+    }
+
+    function addServiceArea() {
+      const input = document.getElementById('new-area-input');
+      const val = input.value.trim();
+      if (val && !businessData.serviceAreas.includes(val)) {
+        businessData.serviceAreas.push(val);
+        renderServiceAreas();
+      }
+      input.value = '';
+    }
+
+    function handleAreaKeyPress(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addServiceArea();
+      }
+    }
+
+    function removeServiceArea(index) {
+      businessData.serviceAreas.splice(index, 1);
+      renderServiceAreas();
+    }
+
+    // 6. Working Hours Renderer & Controls
+    function renderWorkingHours() {
+      const container = document.getElementById('working-hours-container');
+      container.innerHTML = '';
+
+      businessData.workingHours.forEach((item, index) => {
+        container.innerHTML += `
+          <div class="hours-row">
+            <div class="day-label">${item.day}</div>
+            <label class="toggle-switch">
+              <input type="checkbox" ${item.isOpen ? 'checked' : ''} onchange="toggleDayOpen(${index}, this.checked)" />
+              <span style="color: ${item.isOpen ? 'var(--success)' : 'var(--text-light)'};">${item.isOpen ? 'Open' : 'Closed'}</span>
+            </label>
+            <div>
+              ${item.isOpen ? `
+                <div class="time-inputs">
+                  <input type="time" value="${item.openTime}" onchange="updateDayTime(${index}, 'openTime', this.value)" />
+                  <span style="color: var(--text-light); font-size: 0.82rem;">to</span>
+                  <input type="time" value="${item.closeTime}" onchange="updateDayTime(${index}, 'closeTime', this.value)" />
+                </div>
+              ` : `<span class="closed-label">Closed for business</span>`}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function toggleDayOpen(index, isOpen) {
+      businessData.workingHours[index].isOpen = isOpen;
+      renderWorkingHours();
+    }
+
+    function updateDayTime(index, field, val) {
+      businessData.workingHours[index][field] = val;
+    }
+
+    function applyMondayToAll() {
+      const mon = businessData.workingHours[0];
+      for (let i = 1; i <= 5; i++) {
+        businessData.workingHours[i].isOpen = mon.isOpen;
+        businessData.workingHours[i].openTime = mon.openTime;
+        businessData.workingHours[i].closeTime = mon.closeTime;
+      }
+      
+      renderWorkingHours();
+    }
+
+    // 7. Form Submit (Ready for Express/MongoDB PUT /api/vendor/business)
+    async function saveBusinessProfile(e) {
+      e.preventDefault();
+
+      businessData.businessName = document.getElementById('input-business-name').value;
+      businessData.businessCategory = document.getElementById('input-business-category').value;
+      businessData.contactNumber = document.getElementById('input-contact-number').value;
+      businessData.gstNumber = document.getElementById('input-gst-number').value.toUpperCase();
+      businessData.businessAddress = document.getElementById('input-business-address').value;
+      businessData.businessDescription = document.getElementById('input-business-description').value;
+
+      document.getElementById('nav-business-name').innerText = businessData.businessName;
+
+      // Example Backend API Call:
+      // await fetch('http://localhost:5000/api/vendor/business', {
+      //   method: 'PUT',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify(businessData)
+      // });
+
+      const toast = document.getElementById('saveToast');
+      toast.style.display = 'flex';
+      setTimeout(() => { toast.style.display = 'none'; }, 3200);
+    }
+
+    function resetBusinessForm() {
+      document.getElementById('input-business-name').value = businessData.businessName;
+      document.getElementById('input-business-category').value = businessData.businessCategory;
+      document.getElementById('input-contact-number').value = businessData.contactNumber;
+      document.getElementById('input-gst-number').value = businessData.gstNumber;
+      document.getElementById('input-business-address').value = businessData.businessAddress;
+      document.getElementById('input-business-description').value = businessData.businessDescription;
+    }
+
+    // 8. Responsive Mobile Sidebar Toggle & Live Clock
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = initBusinessPage;
+  </script>
+</body>
+</html>

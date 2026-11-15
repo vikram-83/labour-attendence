@@ -10,6 +10,7 @@ const {
   registerVendor,
   login,
   me,
+  changePassword,
   forgotPassword,
   resetPassword,
   logout
@@ -30,6 +31,7 @@ router.post("/register/vendor", registerVendor);
 // Authentication & Session routes
 router.post("/login", login);
 router.get("/me", protect, me);
+router.post("/change-password", protect, changePassword);
 router.post("/logout", logout);
 
 // Password recovery routes

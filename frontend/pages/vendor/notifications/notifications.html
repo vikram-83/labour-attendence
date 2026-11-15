@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Notifications - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 20;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .notif-badge-top {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .banner-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= NOTIFICATIONS FILTER & CONTROLS ================= */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .notif-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .action-btn-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-action-outline {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+    .btn-action-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* ================= NOTIFICATIONS LIST ================= */
+    .notifications-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .notif-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .notif-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      border-color: #cbd5e1;
+    }
+    .notif-card.unread {
+      background: #fffaf5;
+      border-left: 4px solid var(--primary);
+    }
+
+    .notif-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .notif-content {
+      flex: 1;
+    }
+
+    .notif-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .notif-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-time {
+      font-size: 0.78rem;
+      color: var(--text-light);
+    }
+
+    .notif-desc {
+      font-size: 0.88rem;
+      color: var(--text-light);
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .notif-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .notif-link {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .notif-link:hover { text-decoration: underline; }
+
+    .badge-unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      color: var(--text-light);
+    }
+    .empty-state i {
+      font-size: 3rem;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn, .mobile-close-btn { display: flex; }
+      .clock-date { display: none; }
+      .top-navbar { padding: 0 16px; }
+      .content-body { padding: 20px 16px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="../orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item active" href="notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = '../login.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">10:55:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge-top" id="top-unread-count">4</span>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Notifications & Alert Center</h1>
+          <p>Real-time updates across customer orders, logistics dispatches, payments, low stock warnings, and system logs.</p>
+        </div>
+        <div class="banner-actions">
+          <button class="btn-action-outline" style="background: rgba(255,255,255,0.1); color: #fff; border-color: rgba(255,255,255,0.3);" onclick="markAllAsRead()">
+            <i class="fa-solid fa-check-double"></i> Mark All as Read
+          </button>
+          <button class="btn-action-outline" style="background: rgba(220, 38, 38, 0.2); color: #f87171; border-color: rgba(248, 113, 113, 0.4);" onclick="clearAllNotifications()">
+            <i class="fa-solid fa-trash-can"></i> Clear All
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div class="notif-tabs">
+          <button class="tab-btn active" onclick="filterNotifications('All', this)">All Notifications</button>
+          <button class="tab-btn" onclick="filterNotifications('Unread', this)">Unread (<span id="tab-unread-count">4</span>)</button>
+          <button class="tab-btn" onclick="filterNotifications('New Order Received', this)">Orders</button>
+          <button class="tab-btn" onclick="filterNotifications('New Payment Received', this)">Payments</button>
+          <button class="tab-btn" onclick="filterNotifications('Delivery Assigned', this)">Logistics</button>
+          <button class="tab-btn" onclick="filterNotifications('Low Stock Alert', this)">Inventory</button>
+          <button class="tab-btn" onclick="filterNotifications('System Notifications', this)">System</button>
+        </div>
+      </div>
+
+      <!-- Notifications List Container -->
+      <div class="notifications-list" id="notifications-container">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../orders/orders.html">Orders</a>
+          <a href="../my-business/my-business.html">My Business</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Backend-Ready JavaScript Logic -->
+  <script>
+    // 1. Notification Dataset (Backend Ready / MongoDB Mongoose schema model compatible)
+    let notificationsData = [
+      {
+        id: 1,
+        type: 'New Order Received',
+        title: 'New Order Received (#ORD-107)',
+        description: 'Customer Rahul Sharma placed an order for 50 Bags of UltraTech Cement (Total: ₹18,500).',
+        time: '10 minutes ago',
+        unread: true,
+        icon: 'fa-bag-shopping',
+        iconBg: '#fff7ed',
+        iconColor: '#ff6b00',
+        linkText: 'View Order Details',
+        linkUrl: '../orders/orders.html'
+      },
+      {
+        id: 2,
+        type: 'New Payment Received',
+        title: 'Payment Credited (₹34,000)',
+        description: 'Payment of ₹34,000 for Order #ORD-102 has been successfully credited to your registered bank account via UPI.',
+        time: '1 hour ago',
+        unread: true,
+        icon: 'fa-indian-rupee-sign',
+        iconBg: '#dcfce7',
+        iconColor: '#16a34a',
+        linkText: 'View Payment History',
+        linkUrl: '../payments/payments.html'
+      },
+      {
+        id: 3,
+        type: 'Delivery Assigned',
+        title: 'Delivery Assigned & Dispatched',
+        description: 'Driver Santosh Singh assigned to Order #ORD-102. Vehicle MP-19-B-9821 is currently in transit to Civil Lines.',
+        time: '3 hours ago',
+        unread: true,
+        icon: 'fa-truck-fast',
+        iconBg: '#fef3c7',
+        iconColor: '#d97706',
+        linkText: 'Track Delivery',
+        linkUrl: '../deliveries/deliveries.html'
+      },
+      {
+        id: 4,
+        type: 'Low Stock Alert',
+        title: 'Low Stock Warning: Finolex Wire',
+        description: 'Inventory count for "Finolex 2.5mm Wire" has dropped to 6 units. Restock soon to prevent fulfillment delays.',
+        time: '5 hours ago',
+        unread: true,
+        icon: 'fa-triangle-exclamation',
+        iconBg: '#fee2e2',
+        iconColor: '#dc2626',
+        linkText: 'Manage Inventory',
+        linkUrl: '../products/products.html'
+      },
+      {
+        id: 5,
+        type: 'Order Cancelled',
+        title: 'Order Cancelled (#ORD-105)',
+        description: 'Order #ORD-105 for Wall Putty & Primer (₹9,500) was cancelled by the customer due to project timeline shift.',
+        time: 'Yesterday',
+        unread: false,
+        icon: 'fa-ban',
+        iconBg: '#fee2e2',
+        iconColor: '#dc2626',
+        linkText: 'View Cancelled Orders',
+        linkUrl: '../orders/orders.html'
+      },
+      {
+        id: 6,
+        type: 'Invoice Generated',
+        title: 'Tax Invoice Generated (#INV-2026-089)',
+        description: 'Automated GST tax invoice #INV-2026-089 has been generated for Patel Builders contract billing cycle.',
+        time: 'Yesterday',
+        unread: false,
+        icon: 'fa-file-invoice-dollar',
+        iconBg: '#e0f2fe',
+        iconColor: '#0284c7',
+        linkText: 'Download Invoice',
+        linkUrl: '../invoices/invoices.html'
+      },
+      {
+        id: 7,
+        type: 'Customer Request',
+        title: 'New Bulk Quote Inquiry',
+        description: 'Amit Verma submitted a custom quote request for 15 Tons TMT Steel Bars for a highway bridge project.',
+        time: '2 days ago',
+        unread: false,
+        icon: 'fa-comments',
+        iconBg: '#ede9fe',
+        iconColor: '#7c3aed',
+        linkText: 'Respond to Inquiry',
+        linkUrl: '../orders/orders.html'
+      },
+      {
+        id: 8,
+        type: 'System Notifications',
+        title: 'Vendor Portal Security & Backup',
+        description: 'System maintenance completed successfully. All business data and transaction logs are securely backed up.',
+        time: '3 days ago',
+        unread: false,
+        icon: 'fa-shield-halved',
+        iconBg: '#e2e8f0',
+        iconColor: '#475569',
+        linkText: 'System Status',
+        linkUrl: '../settings/settings.html'
+      }
+    ];
+
+    let currentFilter = 'All';
+
+    // 2. Render Notifications
+    function renderNotifications() {
+      const container = document.getElementById('notifications-container');
+      container.innerHTML = '';
+
+      let filtered = notificationsData;
+      if (currentFilter === 'Unread') {
+        filtered = notificationsData.filter(n => n.unread);
+      } else if (currentFilter !== 'All') {
+        filtered = notificationsData.filter(n => n.type === currentFilter);
+      }
+
+      // Update badge counts
+      const unreadCount = notificationsData.filter(n => n.unread).length;
+      document.getElementById('top-unread-count').innerText = unreadCount;
+      document.getElementById('tab-unread-count').innerText = unreadCount;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <i class="fa-regular fa-bell-slash"></i>
+            <h3>No notifications found</h3>
+            <p style="margin-top: 6px;">You are all caught up! There are no alerts matching this filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(n => {
+        container.innerHTML += `
+          <div class="notif-card ${n.unread ? 'unread' : ''}" id="notif-${n.id}">
+            <div class="notif-icon-box" style="background: ${n.iconBg}; color: ${n.iconColor};">
+              <i class="fa-solid ${n.icon}"></i>
+            </div>
+            <div class="notif-content">
+              <div class="notif-header-row">
+                <div class="notif-title">
+                  ${n.title}
+                  ${n.unread ? '<span class="badge-unread-dot" title="Unread"></span>' : ''}
+                </div>
+                <div class="notif-time">${n.time}</div>
+              </div>
+              <div class="notif-desc">${n.description}</div>
+              <div class="notif-actions">
+                <a href="${n.linkUrl}" class="notif-link">${n.linkText} <i class="fa-solid fa-arrow-right" style="font-size: 0.72rem;"></i></a>
+                ${n.unread ? `<button class="btn-action-outline" style="font-size: 0.75rem; padding: 3px 8px;" onclick="markAsRead(${n.id})">Mark as Read</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // 3. Filter Actions
+    function filterNotifications(filterType, btnElement) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnElement) btnElement.classList.add('active');
+      currentFilter = filterType;
+      renderNotifications();
+    }
+
+    // 4. Mark Single as Read
+    function markAsRead(id) {
+      const target = notificationsData.find(n => n.id === id);
+      if (target) {
+        target.unread = false;
+        renderNotifications();
+      }
+    }
+
+    // 5. Mark All as Read
+    function markAllAsRead() {
+      notificationsData.forEach(n => n.unread = false);
+      renderNotifications();
+    }
+
+    // 6. Clear All Notifications
+    function clearAllNotifications() {
+      if (confirm('Are you sure you want to clear all notifications?')) {
+        notificationsData = [];
+        renderNotifications();
+      }
+    }
+
+    // 7. Responsive Sidebar & Live Clock
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = renderNotifications;
+  </script>
+</body>
+</html>

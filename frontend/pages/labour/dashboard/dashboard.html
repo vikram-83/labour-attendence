@@ -6,6 +6,7 @@
   <title>Labour Portal - Vikram Chaudhari Dashboard</title>
   <!-- FontAwesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     :root {
       --primary: #ff6b00;
@@ -532,7 +533,7 @@
           </div>
         </a>
 
-        <a class="action-card">
+        <a class="action-card" onclick="goToTodaysWork()">
           <div class="action-icon" style="background: #fef3c7; color: #d97706;">
             <i class="fa-solid fa-hammer"></i>
           </div>
@@ -542,7 +543,7 @@
           </div>
         </a>
 
-        <a class="action-card">
+        <a class="action-card" onclick="goToSalary()">
           <div class="action-icon" style="background: #dcfce7; color: #16a34a;">
             <i class="fa-solid fa-wallet"></i>
           </div>

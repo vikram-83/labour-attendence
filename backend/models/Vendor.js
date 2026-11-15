@@ -55,6 +55,7 @@ const vendorSchema = new mongoose.Schema(
     village: String,
     pincode: String,
     fullAddress: String,
+    landmark: String,
     deliveryRadiusKM: {
       type: Number,
       default: 50
@@ -71,6 +72,12 @@ const vendorSchema = new mongoose.Schema(
     bankName: String,
     accountNumber: String,
     ifscCode: String,
+    accountType: {
+      type: String,
+      enum: ["Current Account", "Savings Account", ""],
+      default: ""
+    },
+    bankBranch: String,
     upiId: String,
     hasOwnVehicle: {
       type: Boolean,

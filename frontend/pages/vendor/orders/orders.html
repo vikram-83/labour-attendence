@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Management - Vendor Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 20;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sidebar-brand i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-brand h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .mobile-close-btn {
+      display: none;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.05rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN WRAPPER ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .top-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: 0.2s;
+    }
+    .notif-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 28px 30px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ================= BANNER ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    /* ================= STATS CARDS ================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .stat-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--text-light);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    /* ================= FILTERS & TABS ================= */
+    .filter-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .order-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      outline: none;
+      color: var(--text-main);
+      background: #fff;
+    }
+
+    /* ================= CARD PANEL & TABLE ================= */
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th, .data-table td {
+      padding: 12px 10px;
+      font-size: 0.88rem;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .data-table th {
+      color: var(--text-light);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .data-table tr {
+      border-bottom: 1px solid var(--border-color);
+      transition: background 0.1s;
+    }
+    .data-table tr:hover { background: #fafafa; }
+    .data-table tr:last-child { border-bottom: none; }
+
+    .badge {
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: inline-block;
+    }
+
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+    .badge-purple { background: #ede9fe; color: var(--purple); }
+
+    .btn-action {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 5px 8px;
+      border-radius: 4px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-action:hover { background: var(--bg-page); color: var(--primary); }
+
+    .btn-accept {
+      background: #dcfce7;
+      color: var(--success);
+      border: 1px solid rgba(22, 163, 74, 0.3);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-accept:hover { background: var(--success); color: #fff; }
+
+    .btn-reject {
+      background: #fee2e2;
+      color: var(--danger);
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-reject:hover { background: var(--danger); color: #fff; }
+
+    /* ================= MODAL ================= */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal-container {
+      background: var(--bg-card);
+      border-radius: 12px;
+      width: 540px;
+      max-width: 90%;
+      padding: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .modal-body-section {
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+    .modal-body-section h4 {
+      font-size: 0.9rem;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 12px;
+    }
+
+    /* ================= FOOTER ================= */
+    .portal-footer {
+      margin-top: auto;
+      padding: 20px 0;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-light);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .portal-footer .footer-links {
+      display: flex;
+      gap: 16px;
+    }
+    .portal-footer .footer-links a {
+      color: var(--text-light);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .portal-footer .footer-links a:hover { color: var(--primary); }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn, .mobile-close-btn { display: flex; }
+      .clock-date { display: none; }
+      .top-navbar { padding: 0 16px; }
+      .content-body { padding: 20px 16px; }
+      .filter-bar { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="fa-solid fa-store"></i>
+        <h2>Vendor Portal</h2>
+      </div>
+      <button class="mobile-close-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="../products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item active" href="orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="../deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="../payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="../invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="../settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = '../login.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN WRAPPER ================= -->
+  <div class="main-wrapper">
+    <!-- Top Navbar -->
+    <header class="top-navbar">
+      <div class="nav-left">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <div class="live-clock-container">
+          <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+          <span class="clock-time" id="live-time">11:05:00 AM</span>
+          <span class="clock-date" id="live-date">Friday, Nov 13, 2026</span>
+        </div>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="../notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+        </a>
+        <a href="../profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 style="font-size: 0.9rem; font-weight: 700;">Vikram Enterprises</h4>
+            <span style="font-size: 0.78rem; color: var(--text-light);">Verified Supplier</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Order Management Dashboard</h1>
+          <p>Manage customer orders from placement to completion. Review new orders, accept or reject requests, and update fulfillment statuses.</p>
+        </div>
+      </div>
+
+      <!-- Statistics KPI Cards -->
+      <div class="stats-grid">
+        <div class="stat-card" onclick="filterTab('All', document.querySelector('.tab-btn'))">
+          <div>
+            <div class="label">All Orders</div>
+            <div class="value" id="kpi-all">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fff7ed; color: var(--primary);"><i class="fa-solid fa-bag-shopping"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('New Order', document.querySelectorAll('.tab-btn')[1])">
+          <div>
+            <div class="label">New Orders</div>
+            <div class="value" id="kpi-new" style="color: var(--info);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #e0f2fe; color: var(--info);"><i class="fa-solid fa-bell"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Accepted', document.querySelectorAll('.tab-btn')[2])">
+          <div>
+            <div class="label">Accepted</div>
+            <div class="value" id="kpi-accepted" style="color: var(--purple);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #ede9fe; color: var(--purple);"><i class="fa-solid fa-check"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Processing', document.querySelectorAll('.tab-btn')[3])">
+          <div>
+            <div class="label">Processing</div>
+            <div class="value" id="kpi-processing" style="color: var(--warning);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fef3c7; color: var(--warning);"><i class="fa-solid fa-spinner"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Ready for Delivery', document.querySelectorAll('.tab-btn')[4])">
+          <div>
+            <div class="label">Ready for Delivery</div>
+            <div class="value" id="kpi-ready" style="color: var(--info);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #e0f2fe; color: var(--info);"><i class="fa-solid fa-truck"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Completed', document.querySelectorAll('.tab-btn')[5])">
+          <div>
+            <div class="label">Completed</div>
+            <div class="value" id="kpi-completed" style="color: var(--success);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #dcfce7; color: var(--success);"><i class="fa-solid fa-circle-check"></i></div>
+        </div>
+        <div class="stat-card" onclick="filterTab('Cancelled', document.querySelectorAll('.tab-btn')[6])">
+          <div>
+            <div class="label">Cancelled / Rejected</div>
+            <div class="value" id="kpi-cancelled" style="color: var(--danger);">0</div>
+          </div>
+          <div class="stat-icon" style="background: #fee2e2; color: var(--danger);"><i class="fa-solid fa-ban"></i></div>
+        </div>
+      </div>
+
+      <!-- Filters & Tabs Bar -->
+      <div class="filter-bar">
+        <div class="order-tabs">
+          <button class="tab-btn active" onclick="filterTab('All', this)">All Orders</button>
+          <button class="tab-btn" onclick="filterTab('New Order', this)">New Orders</button>
+          <button class="tab-btn" onclick="filterTab('Accepted', this)">Accepted</button>
+          <button class="tab-btn" onclick="filterTab('Processing', this)">Processing</button>
+          <button class="tab-btn" onclick="filterTab('Ready for Delivery', this)">Ready for Delivery</button>
+          <button class="tab-btn" onclick="filterTab('Completed', this)">Completed</button>
+          <button class="tab-btn" onclick="filterTab('Cancelled', this)">Cancelled / Rejected</button>
+        </div>
+        <div class="search-filter-group">
+          <input type="text" class="form-control" id="search-input" placeholder="Search Order ID, Customer, Items..." onkeyup="applyFilters()" />
+        </div>
+      </div>
+
+      <!-- Main Orders Table -->
+      <div class="card-panel">
+        <div class="card-title">
+          <span><i class="fa-solid fa-cart-flatbed" style="color: var(--primary); margin-right: 8px;"></i> Customer Orders Directory</span>
+          <span style="font-size: 0.82rem; color: var(--text-light);" id="table-count">Showing orders</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Customer Information</th>
+                <th>Order Details / Items</th>
+                <th>Total Amount</th>
+                <th>Date & Time</th>
+                <th>Status</th>
+                <th>Vendor Actions</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body">
+              <!-- Dynamically populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <footer class="portal-footer">
+        <div>&copy; 2026 Vikram Enterprises / Vendor Portal. All rights reserved.</div>
+        <div class="footer-links">
+          <a href="../dashboard.html">Dashboard</a>
+          <a href="../deliveries/deliveries.html">Deliveries</a>
+          <a href="../reports/reports.html">Reports</a>
+          <a href="../settings/settings.html">Settings</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Order Details & Status Update Modal -->
+  <div class="modal-overlay" id="orderModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 id="modal-title"><i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Order Details</h3>
+        <button style="background:none; border:none; font-size:1.2rem; cursor:pointer;" onclick="closeOrderModal()">&times;</button>
+      </div>
+      <div class="modal-body-section">
+        <h4>Customer Information</h4>
+        <p id="modal-customer-info">Loading...</p>
+      </div>
+      <div class="modal-body-section">
+        <h4>Ordered Items & Summary</h4>
+        <p id="modal-items-info">Loading...</p>
+      </div>
+      <div class="modal-body-section">
+        <label style="display:block; font-weight:600; font-size:0.85rem; color:var(--text-light); margin-bottom:6px;">Update Order Status</label>
+        <select class="form-control" id="modal-status-select" style="width:100%;">
+          <option value="New Order">New Order</option>
+          <option value="Accepted">Accepted</option>
+          <option value="Processing">Processing</option>
+          <option value="Ready for Delivery">Ready for Delivery</option>
+          <option value="Completed">Completed</option>
+          <option value="Cancelled">Cancelled / Rejected</option>
+        </select>
+      </div>
+      <input type="hidden" id="modal-order-id" />
+      <div class="modal-footer">
+        <button type="button" class="tab-btn" onclick="closeOrderModal()" style="padding: 8px 16px;">Close</button>
+        <button type="button" class="tab-btn active" onclick="saveOrderStatusFromModal()" style="padding: 8px 16px;">Save Status Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backend-Ready JavaScript Logic -->
+  <script>
+    // 1. Backend-Ready Dataset (Compatible with MongoDB/Node.js REST API)
+    let ordersData = [
+      { 
+        id: '#ORD-107', 
+        customer: { name: 'Rahul Sharma', phone: '+91 98112 34567', address: 'Shanti Nagar, Satna (MP)' }, 
+        items: '50 Bags UltraTech OPC 53 Cement', 
+        amount: 18500, 
+        datetime: '13 Nov 2026, 10:45 AM', 
+        status: 'New Order' 
+      },
+      { 
+        id: '#ORD-106', 
+        customer: { name: 'Amit Verma', phone: '+91 98334 56789', address: 'Civil Lines, Near Tower' }, 
+        items: '3 Tons TMT Steel Bars 12mm', 
+        amount: 51000, 
+        datetime: '13 Nov 2026, 09:15 AM', 
+        status: 'New Order' 
+      },
+      { 
+        id: '#ORD-102', 
+        customer: { name: 'Patel Builders', phone: '+91 98223 45678', address: 'Industrial Area, Rewa Road' }, 
+        items: '2 Ton TMT Steel & 20 Bags Cement', 
+        amount: 34000, 
+        datetime: '13 Nov 2026, 08:30 AM', 
+        status: 'Processing' 
+      },
+      { 
+        id: '#ORD-103', 
+        customer: { name: 'Gupta Electricals', phone: '+91 98445 67890', address: 'Collectorate Square, Satna' }, 
+        items: '10 Coils Finolex 2.5mm Wire', 
+        amount: 18500, 
+        datetime: '12 Nov 2026, 04:20 PM', 
+        status: 'Ready for Delivery' 
+      },
+      { 
+        id: '#ORD-101', 
+        customer: { name: 'Suresh Tiwari', phone: '+91 98556 78901', address: 'AKS University Hostel Road' }, 
+        items: 'Astral CPVC Pipes & Fittings', 
+        amount: 8200, 
+        datetime: '12 Nov 2026, 02:10 PM', 
+        status: 'Accepted' 
+      },
+      { 
+        id: '#ORD-100', 
+        customer: { name: 'Manoj Contractors', phone: '+91 98667 89012', address: 'Maihar Bypass Road' }, 
+        items: '100 Bags Wall Putty & Primer', 
+        amount: 45000, 
+        datetime: '11 Nov 2026, 11:00 AM', 
+        status: 'Completed' 
+      },
+      { 
+        id: '#ORD-099', 
+        customer: { name: 'Deepak Patel', phone: '+91 98778 90123', address: 'Nagod Town, Satna' }, 
+        items: 'Sanitaryware Set & Basins', 
+        amount: 14500, 
+        datetime: '10 Nov 2026, 01:00 PM', 
+        status: 'Cancelled' 
+      }
+    ];
+
+    let currentFilter = 'All';
+
+    // 2. Initialize Page
+    function initOrders() {
+      updateKPIs();
+      applyFilters();
+    }
+
+    function updateKPIs() {
+      document.getElementById('kpi-all').innerText = ordersData.length;
+      document.getElementById('kpi-new').innerText = ordersData.filter(o => o.status === 'New Order').length;
+      document.getElementById('kpi-accepted').innerText = ordersData.filter(o => o.status === 'Accepted').length;
+      document.getElementById('kpi-processing').innerText = ordersData.filter(o => o.status === 'Processing').length;
+      document.getElementById('kpi-ready').innerText = ordersData.filter(o => o.status === 'Ready for Delivery').length;
+      document.getElementById('kpi-completed').innerText = ordersData.filter(o => o.status === 'Completed').length;
+      document.getElementById('kpi-cancelled').innerText = ordersData.filter(o => o.status === 'Cancelled').length;
+    }
+
+    function renderTable(data) {
+      const tbody = document.getElementById('orders-table-body');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-light); padding: 25px;">No customer orders found matching criteria.</td></tr>`;
+        document.getElementById('table-count').innerText = 'Showing 0 orders';
+        return;
+      }
+
+      document.getElementById('table-count').innerText = `Showing ${data.length} orders`;
+
+      data.forEach(o => {
+        let badgeClass = 'badge-info';
+        if (o.status === 'Completed') badgeClass = 'badge-success';
+        else if (o.status === 'Processing') badgeClass = 'badge-warning';
+        else if (o.status === 'Ready for Delivery') badgeClass = 'badge-info';
+        else if (o.status === 'Accepted') badgeClass = 'badge-purple';
+        else if (o.status === 'New Order') badgeClass = 'badge-purple';
+        else if (o.status === 'Cancelled') badgeClass = 'badge-danger';
+
+        // Vendor Action Buttons (Accept / Reject specifically for New Orders)
+        let actionsHtml = `
+          <button class="btn-action" title="View & Manage" onclick="openOrderModal('${o.id}')"><i class="fa-solid fa-eye"></i></button>
+        `;
+        if (o.status === 'New Order') {
+          actionsHtml = `
+            <button class="btn-accept" title="Accept Order" onclick="updateOrderStatus('${o.id}', 'Accepted')">Accept</button>
+            <button class="btn-reject" title="Reject Order" onclick="updateOrderStatus('${o.id}', 'Cancelled')">Reject</button>
+            <button class="btn-action" title="View" onclick="openOrderModal('${o.id}')"><i class="fa-solid fa-eye"></i></button>
+          `;
+        }
+
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>
+              <strong>${o.customer.name}</strong><br>
+              <span style="font-size: 0.78rem; color: var(--text-light);"><i class="fa-solid fa-phone"></i> ${o.customer.phone}</span><br>
+              <span style="font-size: 0.76rem; color: var(--text-light);"><i class="fa-solid fa-location-dot"></i> ${o.customer.address}</span>
+            </td>
+            <td>${o.items}</td>
+            <td><strong>₹${o.amount.toLocaleString('en-IN')}</strong></td>
+            <td><span style="font-size: 0.82rem; color: var(--text-light);">${o.datetime}</span></td>
+            <td><span class="badge ${badgeClass}">${o.status}</span></td>
+            <td>${actionsHtml}</td>
+          </tr>
+        `;
+      });
+    }
+
+    // 3. Filtering Logic
+    function filterTab(status, btnElement) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      if (btnElement) btnElement.classList.add('active');
+      currentFilter = status;
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const searchVal = document.getElementById('search-input').value.toLowerCase();
+      let filtered = ordersData;
+
+      if (currentFilter !== 'All') {
+        filtered = filtered.filter(o => o.status === currentFilter);
+      }
+
+      if (searchVal.trim() !== '') {
+        filtered = filtered.filter(o => 
+          o.id.toLowerCase().includes(searchVal) ||
+          o.customer.name.toLowerCase().includes(searchVal) ||
+          o.customer.phone.includes(searchVal) ||
+          o.items.toLowerCase().includes(searchVal)
+        );
+      }
+
+      renderTable(filtered);
+    }
+
+    // 4. Quick Status Update (Accept / Reject)
+    function updateOrderStatus(orderId, newStatus) {
+      const target = ordersData.find(o => o.id === orderId);
+      if (target) {
+        target.status = newStatus;
+        initOrders();
+        alert(`Order ${orderId} has been successfully ${newStatus === 'Accepted' ? 'Accepted' : 'Rejected / Cancelled'}.`);
+      }
+    }
+
+    // 5. Modal Controls
+    function openOrderModal(orderId) {
+      const order = ordersData.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById('modal-title').innerHTML = `<i class="fa-solid fa-receipt" style="color: var(--primary);"></i> Order Details (${order.id})`;
+      document.getElementById('modal-customer-info').innerHTML = `
+        <strong>Name:</strong> ${order.customer.name}<br>
+        <strong>Phone:</strong> ${order.customer.phone}<br>
+        <strong>Delivery Address:</strong> ${order.customer.address}
+      `;
+      document.getElementById('modal-items-info').innerHTML = `
+        <strong>Items:</strong> ${order.items}<br>
+        <strong>Total Amount:</strong> ₹${order.amount.toLocaleString('en-IN')}<br>
+        <strong>Placement Time:</strong> ${order.datetime}
+      `;
+      document.getElementById('modal-order-id').value = order.id;
+      document.getElementById('modal-status-select').value = order.status;
+
+      document.getElementById('orderModal').style.display = 'flex';
+    }
+
+    function closeOrderModal() {
+      document.getElementById('orderModal').style.display = 'none';
+    }
+
+    function saveOrderStatusFromModal() {
+      const orderId = document.getElementById('modal-order-id').value;
+      const newStatus = document.getElementById('modal-status-select').value;
+
+      const target = ordersData.find(o => o.id === orderId);
+      if (target) {
+        target.status = newStatus;
+        initOrders();
+        closeOrderModal();
+        alert(`Order ${orderId} status updated to "${newStatus}".`);
+      }
+    }
+
+    // 6. Live Clock & Sidebar
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').innerText = now.toLocaleTimeString();
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    window.onload = initOrders;
+  </script>
+</body>
+</html>

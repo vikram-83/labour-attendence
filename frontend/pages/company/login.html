@@ -174,6 +174,8 @@
     .form-group input,
     .form-group select,
     .form-group textarea {
+      width: 100%;
+      min-width: 0;
       padding: 8px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 4px;
@@ -199,6 +201,8 @@
 
     .input-with-btn input {
       flex: 1;
+      width: 0;
+      min-width: 0;
     }
 
     .btn-inline {
@@ -265,6 +269,38 @@
       display: none !important;
     }
 
+    @media (max-width: 900px) {
+      body {
+        align-items: flex-start;
+        padding: 12px;
+      }
+
+      .container {
+        max-width: 640px;
+        margin: auto;
+      }
+
+      .portal-body {
+        flex-direction: column;
+      }
+
+      .sidebar,
+      .main-content {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .sidebar {
+        padding: 22px 18px;
+      }
+
+      .main-content {
+        max-height: none;
+        overflow: visible;
+        padding: 22px 18px;
+      }
+    }
+
     @media (max-width: 600px) {
       .grid-2 {
         grid-template-columns: 1fr;
@@ -275,7 +311,7 @@
     }
   </style>
 </head>
-<body>
+<body data-role="company">
 
   <div class="container">
     <div class="header">Company Portal</div>
@@ -283,14 +319,14 @@
     <div class="portal-body">
       <div class="sidebar">
         <div class="logo">Company Hub</div>
-        <div class="illustration" id="sidebarIcon">🏢📊</div>
+        <div class="illustration" id="sidebarIcon">🏗️👷</div>
         <h2 id="sidebarTitle">Company Portal</h2>
-        <p id="sidebarDesc">Register your company to manage projects, contractors, labour attendance, payroll, and vendors.</p>
+        <p id="sidebarDesc">Register your company to manage projects, contractors, labour, and attendance.</p>
         <ul>
-          <li>Manage Projects</li>
-          <li>Assign Contractors</li>
-          <li>Track Labour & Attendance</li>
-          <li>Automate Payroll</li>
+          <li>Supervise Site Projects</li>
+          <li>Register & Manage Labour</li>
+          <li>Verify Daily Attendance</li>
+          <li>Request Materials & Payroll</li>
         </ul>
       </div>
 
@@ -302,25 +338,24 @@
 
         <!-- REGISTER FORM -->
         <form id="registerForm">
-          <h2>🏢 Constructor Registration</h2>
-          <h2>🏢 Company Registration</h2>
+          <h2>🏗️ Company Registration</h2>
           <br>
 
           <div class="form-section">
             <h3>Company Information</h3>
             <div class="grid-2">
               <div class="form-group">
-                <label>Company Name <span class="required">*</span></label>
-                <input type="text" id="companyName" required placeholder="Company Name">
+                <label>Company / Firm Name <span class="required">*</span></label>
+                <input type="text" id="contractorName" required placeholder="Contractor or Business Name">
               </div>
               <div class="form-group">
-                <label>Owner / Director Name <span class="required">*</span></label>
-                <input type="text" id="ownerName" required placeholder="Owner Full Name">
+                <label>Owner / Supervisor Name <span class="required">*</span></label>
+                <input type="text" id="ownerName" required placeholder="Full Name">
               </div>
               <div class="form-group">
                 <label>Email Address <span class="required">*</span></label>
                 <div class="input-with-btn">
-                  <input type="email" id="email" required placeholder="name@company.com">
+                  <input type="email" id="email" required placeholder="contact@company.com">
                   <button type="button" class="btn-inline" id="sendOtpBtn" onclick="sendEmailOTP()">Send OTP</button>
                 </div>
               </div>
@@ -340,7 +375,7 @@
           </div>
 
           <div class="form-section">
-            <h3>Business Details</h3>
+            <h3>Professional Details</h3>
             <div class="grid-2">
               <div class="form-group">
                 <label>GST Number</label>
@@ -351,17 +386,18 @@
                 <input type="text" id="pan" placeholder="PAN Number">
               </div>
               <div class="form-group">
-                <label>Company Registration Number</label>
-                <input type="text" id="registrationNo" placeholder="Registration No.">
+                <label>License / Registration No.</label>
+                <input type="text" id="registrationNo" placeholder="Registration or License No.">
               </div>
               <div class="form-group">
-                <label>Industry Type</label>
-                <select id="industry">
-                  <option value="">Select Industry</option>
-                  <option value="Construction">Construction</option>
-                  <option value="Factory">Factory</option>
-                  <option value="Agriculture">Agriculture</option>
-                  <option value="Infrastructure">Infrastructure</option>
+                <label>Specialization</label>
+                <select id="specialization">
+                  <option value="Civil Construction">Civil Construction</option>
+                  <option value="Electrical Contractor">Electrical Contractor</option>
+                  <option value="Plumbing Contractor">Plumbing Contractor</option>
+                  <option value="Painting Contractor">Painting Contractor</option>
+                  <option value="Masonry & Concrete">Masonry & Concrete</option>
+                  <option value="Carpentry">Carpentry</option>
                   <option value="Other">Other</option>
                 </select>
               </div>
@@ -369,10 +405,10 @@
           </div>
 
           <div class="form-section">
-            <h3>Office Address</h3>
+            <h3>Office / Site Address</h3>
             <div class="grid-2">
               <div class="form-group full-width">
-                <label>Office Address</label>
+                <label>Address</label>
                 <textarea id="address" placeholder="Complete Street Address"></textarea>
               </div>
               <div class="form-group"><label>City</label><input type="text" id="city" placeholder="City"></div>
@@ -387,30 +423,15 @@
             <div class="grid-2">
               <div class="form-group">
                 <label>Password <span class="required">*</span></label>
-                <input type="password" id="password" required placeholder="Password">
+                <input type="password" id="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Password">
               </div>
               <div class="form-group">
                 <label>Confirm Password <span class="required">*</span></label>
-                <input type="password" id="confirmPassword" required placeholder="Confirm Password">
+                <input type="password" id="confirmPassword" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="Confirm Password">
               </div>
             </div>
           </div>
 
-          <div class="form-section">
-            <h3>Uploads</h3>
-            <div class="grid-2">
-              <div class="form-group">
-                <label>Company Logo</label>
-                <input type="file" id="companyLogo" accept="image/*">
-              </div>
-              <div class="form-group">
-                <label>GST Certificate</label>
-                <input type="file" id="gstCertificate">
-              </div>
-            </div>
-          </div>
-
-          <button type="submit" class="btn-submit">REGISTER COMPANY</button>
           <button type="submit" class="btn-submit" id="btnRegister">REGISTER COMPANY</button>
 
           <div class="toggle-link">
@@ -431,7 +452,6 @@
             <input type="password" id="loginPassword" required placeholder="Enter password">
           </div>
 
-          <button type="submit" class="btn-submit">LOGIN</button>
           <button type="submit" class="btn-submit" id="btnLogin">LOGIN</button>
 
           <div class="toggle-link">
@@ -442,12 +462,12 @@
     </div>
   </div>
 
-  <script src="../../js/api.js"></script>
-  <script src="../../js/auth.js"></script>
+ <script src="../../js/api.js"></script>
+<script src="../../js/auth.js"></script>
 
   <script>
     let isEmailVerified = false;
-    let logoBase64 = '';
+    const portalRole = document.body.dataset.role;
 
     function showTab(tab) {
       const regForm = document.getElementById('registerForm');
@@ -462,49 +482,31 @@
         loginForm.classList.remove('hidden');
         tabReg.classList.remove('active');
         tabLog.classList.add('active');
-        icon.innerText = '🔑🏢';
-        desc.innerText = 'Login to access your dashboard, track projects, and manage staff operations.';
+        icon.innerText = '🔑🏗️';
+        desc.innerText = 'Login to manage your assigned projects, attendance verification, and site labours.';
       } else {
         loginForm.classList.add('hidden');
         regForm.classList.remove('hidden');
         tabLog.classList.remove('active');
         tabReg.classList.add('active');
-        icon.innerText = '🏢📊';
-        desc.innerText = 'Register your company to manage projects, contractors, labour attendance, payroll, and vendors.';
+        icon.innerText = '🏗️👷';
+        desc.innerText = `Register as a ${portalRole} to access your account and manage your work.`;
       }
     }
 
-    document.getElementById('companyLogo').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          logoBase64 = evt.target.result;
-        };
-        reader.readAsDataURL(file);
-      }
-    });
-
-    function sendEmailOTP() {
     async function sendEmailOTP() {
       const emailInput = document.getElementById('email').value.trim();
       const statusDiv = document.getElementById('otpStatus');
       const sendBtn = document.getElementById('sendOtpBtn');
 
       if (!emailInput || !emailInput.includes('@')) {
-        alert('Please enter a valid email address first.');
         Auth.showToast('Please enter a valid email address first.', 'warning');
         return;
       }
 
-      document.getElementById('emailOtp').disabled = false;
-      document.getElementById('verifyOtpBtn').disabled = false;
-      document.getElementById('sendOtpBtn').innerText = 'Resend OTP';
       sendBtn.disabled = true;
       sendBtn.innerText = 'Sending...';
 
-      statusDiv.className = 'otp-status success';
-      statusDiv.innerText = 'OTP sent successfully to ' + emailInput + ' (Use 123456 for demo)';
       try {
         const res = await Auth.sendOTP(emailInput, 'registration');
         document.getElementById('emailOtp').disabled = false;
@@ -534,7 +536,7 @@
       const verifyBtn = document.getElementById('verifyOtpBtn');
 
       if (!otpInput) {
-        window.Auth.showToast('Please enter the OTP code', 'warning');
+        Auth.showToast('Please enter the OTP code', 'warning');
         return;
       }
 
@@ -542,21 +544,21 @@
       verifyBtn.innerText = 'Verifying...';
 
       try {
-        const res = await window.Auth.verifyOTP(emailInput, otpInput);
+        const res = await Auth.verifyOTP(emailInput, otpInput);
         isEmailVerified = true;
         statusDiv.className = 'otp-status success';
         statusDiv.innerText = '✓ Email Verified Successfully!';
         document.getElementById('email').readOnly = true;
         document.getElementById('emailOtp').disabled = true;
-        document.getElementById('verifyOtpBtn').disabled = true;
+        verifyBtn.disabled = true;
         document.getElementById('sendOtpBtn').disabled = true;
-        window.Auth.showToast('Email verified successfully!', 'success');
+        Auth.showToast('Email verified successfully!', 'success');
       } catch (err) {
         verifyBtn.disabled = false;
         verifyBtn.innerText = 'Verify';
         statusDiv.className = 'otp-status error';
         statusDiv.innerText = '✕ ' + err.message;
-        window.Auth.showToast(err.message, 'error');
+        Auth.showToast(err.message, 'error');
       }
     }
 
@@ -564,7 +566,7 @@
       e.preventDefault();
 
       if (!isEmailVerified) {
-        window.Auth.showToast('Please verify your Email Address with OTP before registering.', 'warning');
+        Auth.showToast('Please verify your Email Address with OTP before registering.', 'warning');
         return;
       }
 
@@ -572,7 +574,7 @@
       const confirmPass = document.getElementById('confirmPassword').value;
 
       if (pass !== confirmPass) {
-        window.Auth.showToast('Passwords do not match!', 'error');
+        Auth.showToast('Passwords do not match!', 'error');
         return;
       }
 
@@ -580,34 +582,39 @@
       btn.disabled = true;
       btn.innerText = 'Registering...';
 
-      const companyData = {
-        companyName: document.getElementById('companyName').value.trim(),
-        ownerName: document.getElementById('ownerName').value.trim(),
+      const accountName = document.getElementById('contractorName').value.trim();
+      const ownerName = document.getElementById('ownerName').value.trim();
+      const registrationData = {
+        name: ownerName || accountName,
+        ownerName,
         email: document.getElementById('email').value.trim(),
         mobile: document.getElementById('mobile').value.trim(),
         gst: document.getElementById('gst').value.trim(),
         pan: document.getElementById('pan').value.trim(),
         registrationNo: document.getElementById('registrationNo').value.trim(),
-        industry: document.getElementById('industry').value,
+        specialization: document.getElementById('specialization').value,
         address: document.getElementById('address').value.trim(),
         city: document.getElementById('city').value.trim(),
         district: document.getElementById('district').value.trim(),
         state: document.getElementById('state').value.trim(),
         pincode: document.getElementById('pincode').value.trim(),
         password: pass,
-        role: 'company'
+        role: portalRole
       };
+      if (portalRole === 'labour') registrationData.fullName = ownerName || accountName;
+      if (portalRole === 'contractor' || portalRole === 'company') registrationData.companyName = accountName;
+      if (portalRole === 'vendor') registrationData.vendorName = accountName;
 
       try {
-        const result = await window.Auth.register(companyData, 'company');
-        window.Auth.showToast('Company Registered Successfully! Redirecting...', 'success');
+        const result = await Auth.register(registrationData, portalRole);
+        Auth.showToast(`${portalRole} registered successfully! Redirecting...`, 'success');
         setTimeout(() => {
-          window.location.href = result.destination || window.Auth.getDashboardUrl('company');
-        }, 800);
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
+        }, 1000);
       } catch (err) {
         btn.disabled = false;
-        btn.innerText = 'REGISTER COMPANY';
-        window.Auth.showToast(err.message || 'Registration failed', 'error');
+        btn.innerText = `REGISTER ${portalRole.toUpperCase()}`;
+        Auth.showToast(err.message || 'Registration failed', 'error');
       }
     });
 
@@ -622,15 +629,15 @@
       btn.innerText = 'Logging in...';
 
       try {
-        const result = await window.Auth.login(id, pass, 'company');
-        window.Auth.showToast('Login Successful! Opening Dashboard...', 'success');
+        const result = await Auth.login(id, pass, portalRole);
+        Auth.showToast('Login Successful! Opening Dashboard...', 'success');
         setTimeout(() => {
-          window.location.href = result.destination || window.Auth.getDashboardUrl('company');
-        }, 600);
+          window.location.href = result.destination || Auth.getDashboardUrl(portalRole);
+        }, 800);
       } catch (err) {
         btn.disabled = false;
         btn.innerText = 'LOGIN';
-        window.Auth.showToast(err.message || 'Login failed. Please check credentials.', 'error');
+        Auth.showToast(err.message || 'Login failed. Please check credentials.', 'error');
       }
     });
   </script>
