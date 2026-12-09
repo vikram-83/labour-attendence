@@ -1,103 +1,610 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vendor Invoices</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoices - Vendor Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <style>
-    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #1f2937; background: #f3f6fa; }
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px clamp(16px, 4vw, 40px); color: #fff; background: #1e2738; }
-    header h1 { margin: 0; font-size: 1.25rem; }
-    header a { color: #fff; text-decoration: none; }
-    main { width: min(1100px, 100%); margin: 28px auto; padding: 0 16px; }
-    .panel { overflow: hidden; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px #1720330d; }
-    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px; border-bottom: 1px solid #e2e8f0; }
-    .panel-heading h2 { margin: 0; font-size: 1.1rem; }
-    .status { min-height: 24px; padding: 12px 20px; color: #64748b; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 13px 20px; border-top: 1px solid #e2e8f0; white-space: nowrap; }
-    th { color: #64748b; font-size: .78rem; text-transform: uppercase; }
-    .empty { padding: 30px 20px; text-align: center; color: #64748b; }
-    .badge { display: inline-block; padding: 4px 9px; border-radius: 999px; background: #e2e8f0; font-size: .78rem; }
-    @media (max-width: 600px) {
-      header { align-items: flex-start; flex-direction: column; }
-      .panel-heading { align-items: flex-start; flex-direction: column; }
-      th, td { padding: 11px 14px; }
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i { font-size: 1.8rem; color: var(--primary); }
+    .sidebar-header h2 { font-size: 1.1rem; font-weight: 700; }
+
+    .sidebar-menu { list-style: none; overflow-y: auto; flex: 1; padding: 10px 0; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 4px solid transparent;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i { width: 25px; font-size: 1.05rem; margin-right: 10px; }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+    .top-navbar {
+      background: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time { font-size: 1.05rem; font-weight: 700; color: var(--primary); font-family: monospace; }
+    .clock-date { font-size: 0.85rem; color: var(--text-light); border-left: 1px solid var(--border-color); padding-left: 12px; }
+
+    .top-right-actions { display: flex; align-items: center; gap: 18px; }
+
+    .notif-btn {
+      position: relative;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-main); text-decoration: none;
+    }
+
+    .notif-badge {
+      position: absolute; top: -2px; right: -2px;
+      background: var(--danger); color: #fff;
+      font-size: 0.68rem; font-weight: 700;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .notif-badge[hidden] { display: none; }
+
+    .user-profile-summary { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .user-avatar-top {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: bold;
+    }
+
+    .content-body { padding: 28px 30px; flex: 1; }
+
+    /* ================= PAGE ELEMENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: #fff; padding: 22px 24px; border-radius: 12px; margin-bottom: 22px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .welcome-banner h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    .welcome-banner p { color: #cbd5e1; font-size: 0.88rem; }
+
+    .btn {
+      border: none; padding: 9px 15px; border-radius: 6px; font-weight: 600;
+      font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: var(--bg-page); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .stat-card {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 18px;
+    }
+    .stat-card .label { font-size: 0.78rem; color: var(--text-light); font-weight: 700; text-transform: uppercase; }
+    .stat-card .value { font-size: 1.5rem; font-weight: 800; margin-top: 6px; }
+
+    .card-panel {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 20px; margin-bottom: 22px;
+    }
+
+    .toolbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    }
+    .toolbar-left { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .form-control {
+      padding: 8px 12px; border: 1px solid var(--border-color);
+      border-radius: 6px; font-size: 0.88rem; color: var(--text-main); background: #fff;
+    }
+
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 11px 10px; font-size: 0.88rem; text-align: left; border-bottom: 1px solid var(--border-color); }
+    .data-table th { color: var(--text-light); font-weight: 600; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .badge { padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; }
+    .badge-success { background: #dcfce7; color: var(--success); }
+    .badge-info { background: #e0f2fe; color: var(--info); }
+    .badge-warning { background: #fef3c7; color: var(--warning); }
+    .badge-danger { background: #fee2e2; color: var(--danger); }
+
+    .icon-btn {
+      background: none; border: none; color: var(--text-light);
+      cursor: pointer; font-size: 0.95rem; padding: 5px 7px; border-radius: 4px;
+    }
+    .icon-btn:hover { background: var(--bg-page); color: var(--primary); }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card); border-radius: 12px; width: 100%; max-width: 540px;
+      padding: 22px; box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--border-color);
+    }
+    .form-row { margin-bottom: 12px; }
+    .form-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-light); margin-bottom: 4px; }
+    .form-row input, .form-row select, .form-row textarea { width: 100%; }
+    .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .modal-foot {
+      display: flex; justify-content: flex-end; gap: 10px;
+      margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border-color);
+    }
+
+    @media (max-width: 768px) {
+      body { display: block; height: auto; overflow: auto; }
+      .sidebar { width: 100%; height: auto; }
+      .sidebar-menu { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .content-body { padding: 16px; }
+      .form-2col { grid-template-columns: 1fr; }
+      .data-table { min-width: 620px; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <h1>Vendor Portal · Invoices</h1>
-    <a href="../dashboard.html">Back to dashboard</a>
-  </header>
-  <main>
-    <section class="panel" aria-labelledby="invoice-heading">
-      <div class="panel-heading">
-        <h2 id="invoice-heading">Invoice history</h2>
-        <span id="invoice-count">—</span>
-      </div>
-      <div id="invoice-status" class="status" role="status" aria-live="polite">Loading invoices…</div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Invoice</th><th>Amount</th><th>Total</th><th>Due date</th><th>Status</th></tr>
-          </thead>
-          <tbody id="invoice-rows"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-  <script src="../../../js/api.js"></script>
-  <script src="../../../js/auth.js"></script>
-  <script>
-    const status = document.getElementById("invoice-status");
-    const rows = document.getElementById("invoice-rows");
-    const currency = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 
-    function addCell(row, value) {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.appendChild(cell);
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-store"></i>
+      <h2>Vendor Portal</h2>
+    </div>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item active" href="invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="#" id="vendor-logout"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:--</span>
+        <span class="clock-date" id="live-date">---</span>
+      </div>
+
+      <div class="top-right-actions">
+        <a href="notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge" hidden>0</span>
+        </a>
+        <a href="profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top">VK</div>
+          <div>
+            <h4 id="vendor-profile-name" style="font-size: 0.9rem; font-weight: 700;">Vendor</h4>
+            <span id="vendor-profile-status" style="font-size: 0.78rem; color: var(--text-light);">Vendor account</span>
+          </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div class="welcome-banner">
+        <div>
+          <h1>Vendor Invoices</h1>
+          <p>Create, send, and track invoices with contractors and buyers.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="openCreateModal()"><i class="fa-solid fa-plus"></i> New Invoice</button>
+          <button class="btn btn-outline" onclick="exportCSV()"><i class="fa-solid fa-download"></i> Export CSV</button>
+        </div>
+      </div>
+
+      <!-- KPIs -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">Total Billed</div>
+          <div class="value" id="stat-total" style="color: var(--primary);">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Sent / Unpaid</div>
+          <div class="value" id="stat-sent" style="color: var(--info);">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Paid</div>
+          <div class="value" id="stat-paid" style="color: var(--success);">₹0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Overdue</div>
+          <div class="value" id="stat-overdue" style="color: var(--danger);">₹0</div>
+        </div>
+      </div>
+
+      <!-- Table & Filters -->
+      <div class="card-panel">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <input type="text" class="form-control" id="search-box" placeholder="Search invoice or buyer..." oninput="renderTable()" />
+            <select class="form-control" id="status-filter" onchange="renderTable()">
+              <option value="All">All Statuses</option>
+              <option value="Sent">Sent</option>
+              <option value="Paid">Paid</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+          </div>
+          <span id="invoice-count-label" style="font-size:0.84rem; color:var(--text-light);">0 invoices</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice #</th>
+                <th>Buyer / Contractor</th>
+                <th>Items / Material</th>
+                <th>Amount (incl. GST)</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE INVOICE MODAL -->
+  <div class="modal-bg" id="create-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Create Invoice</h3>
+        <button class="icon-btn" onclick="closeModal('create-modal')">&times;</button>
+      </div>
+      <form onsubmit="createInvoice(event)">
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Invoice #</label>
+            <input type="text" class="form-control" id="inv-id" required />
+          </div>
+          <div class="form-row">
+            <label>Buyer / Contractor</label>
+            <input type="text" class="form-control" id="inv-buyer" required placeholder="e.g. Sharma Contractors" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Material / Item Summary</label>
+          <input type="text" class="form-control" id="inv-items" required placeholder="e.g. 150 Cement Bags, 10 Quintal Steel" />
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Base Amount (₹)</label>
+            <input type="number" class="form-control" id="inv-amount" min="1" required oninput="updateTotalPreview()" />
+          </div>
+          <div class="form-row">
+            <label>GST (%)</label>
+            <select class="form-control" id="inv-gst" onchange="updateTotalPreview()">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18" selected>18%</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-2col">
+          <div class="form-row">
+            <label>Due Date</label>
+            <input type="date" class="form-control" id="inv-due" required />
+          </div>
+          <div class="form-row">
+            <label>Total Payable</label>
+            <input type="text" class="form-control" id="inv-total-preview" readonly style="font-weight:700; background:var(--bg-page);" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-light" onclick="closeModal('create-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Invoice</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SEND INVOICE MODAL -->
+  <div class="modal-bg" id="send-modal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Send Invoice</h3>
+        <button class="icon-btn" onclick="closeModal('send-modal')">&times;</button>
+      </div>
+      <form onsubmit="confirmSendInvoice(event)">
+        <input type="hidden" id="send-inv-id" />
+        <div class="form-row">
+          <label>Send Via</label>
+          <select class="form-control" id="send-channel">
+            <option value="Email & Portal">Email & Vendor Portal</option>
+            <option value="WhatsApp & Email">WhatsApp & Email</option>
+            <option value="Portal Only">Vendor Portal Only</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Recipient Email / Phone</label>
+          <input type="text" class="form-control" id="send-target" required placeholder="billing@contractor.in or +91 98..." />
+        </div>
+        <div class="form-row">
+          <label>Message Note</label>
+          <textarea class="form-control" rows="2" id="send-note">Please find the attached invoice against your material order.</textarea>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-light" onclick="closeModal('send-modal')">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Send Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script>
+    const KEY = 'vendor_invoices_simple_v1';
+    const fmt = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+    const initialData = [
+      { id: 'INV-101', buyer: 'Sharma Contractors', items: '200 Cement Bags', total: 89680, due: '2026-12-05', status: 'Sent' },
+      { id: 'INV-102', buyer: 'Patel Builders', items: '15 Quintal Steel', total: 99120, due: '2026-11-20', status: 'Paid' },
+      { id: 'INV-103', buyer: 'Verma Infrastructure', items: '20 Brass River Sand', total: 113280, due: '2026-11-15', status: 'Overdue' }
+    ];
+
+    let list = JSON.parse(localStorage.getItem(KEY) || 'null') || initialData;
+    const save = () => localStorage.setItem(KEY, JSON.stringify(list));
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-time').textContent = now.toLocaleTimeString();
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
     }
 
-    async function loadInvoices() {
-      const auth = window.Auth;
-      if (!auth || !auth.isLoggedIn() || auth.getRole() !== "vendor") {
-        window.location.replace(auth ? auth.getLoginPageUrl("vendor") : "../login.html");
+    function updateTotalPreview() {
+      const amt = Number(document.getElementById('inv-amount').value) || 0;
+      const gst = Number(document.getElementById('inv-gst').value) || 0;
+      document.getElementById('inv-total-preview').value = fmt.format(Math.round(amt + (amt * gst) / 100));
+    }
+
+    function openCreateModal() {
+      document.getElementById('inv-id').value = `INV-${101 + list.length}`;
+      document.getElementById('inv-buyer').value = '';
+      document.getElementById('inv-items').value = '';
+      document.getElementById('inv-amount').value = '';
+      document.getElementById('inv-due').value = new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0];
+      updateTotalPreview();
+      document.getElementById('create-modal').classList.add('open');
+    }
+
+    function createInvoice(e) {
+      e.preventDefault();
+      const amt = Number(document.getElementById('inv-amount').value) || 0;
+      const gst = Number(document.getElementById('inv-gst').value) || 0;
+      list.unshift({
+        id: document.getElementById('inv-id').value.trim(),
+        buyer: document.getElementById('inv-buyer').value.trim(),
+        items: document.getElementById('inv-items').value.trim(),
+        total: Math.round(amt + (amt * gst) / 100),
+        due: document.getElementById('inv-due').value,
+        status: 'Sent'
+      });
+      save();
+      render();
+      closeModal('create-modal');
+    }
+
+    function openSendModal(id) {
+      const inv = list.find(x => x.id === id);
+      if (!inv) return;
+      document.getElementById('send-inv-id').value = inv.id;
+      document.getElementById('send-target').value = '';
+      document.getElementById('send-modal').classList.add('open');
+    }
+
+    function confirmSendInvoice(e) {
+      e.preventDefault();
+      const id = document.getElementById('send-inv-id').value;
+      const channel = document.getElementById('send-channel').value;
+      const target = document.getElementById('send-target').value.trim();
+      const inv = list.find(x => x.id === id);
+      if (inv) {
+        inv.status = 'Sent';
+        save();
+        render();
+        alert(`Invoice ${id} sent via ${channel} to ${target}.`);
+      }
+      closeModal('send-modal');
+    }
+
+    function markPaid(id) {
+      const inv = list.find(x => x.id === id);
+      if (inv) { inv.status = 'Paid'; save(); render(); }
+    }
+
+    function duplicateInvoice(id) {
+      const inv = list.find(x => x.id === id);
+      if (!inv) return;
+      list.unshift({ ...inv, id: `${inv.id}-COPY-${list.length + 1}`, status: 'Sent' });
+      save();
+      render();
+    }
+
+    function deleteInvoice(id) {
+      list = list.filter(x => x.id !== id);
+      save();
+      render();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function badgeClass(status) {
+      if (status === 'Paid') return 'badge-success';
+      if (status === 'Overdue') return 'badge-danger';
+      return 'badge-info';
+    }
+
+    function renderStats() {
+      const sumBy = (fn) => list.filter(fn).reduce((s, x) => s + x.total, 0);
+      document.getElementById('stat-total').textContent = fmt.format(sumBy(() => true));
+      document.getElementById('stat-sent').textContent = fmt.format(sumBy(x => x.status === 'Sent'));
+      document.getElementById('stat-paid').textContent = fmt.format(sumBy(x => x.status === 'Paid'));
+      document.getElementById('stat-overdue').textContent = fmt.format(sumBy(x => x.status === 'Overdue'));
+    }
+
+    function renderTable() {
+      const q = document.getElementById('search-box').value.trim().toLowerCase();
+      const st = document.getElementById('status-filter').value;
+      const tbody = document.getElementById('invoices-tbody');
+      tbody.innerHTML = '';
+
+      const rows = list.filter(x =>
+        (st === 'All' || x.status === st) &&
+        (!q || `${x.id} ${x.buyer} ${x.items}`.toLowerCase().includes(q))
+      );
+
+      document.getElementById('invoice-count-label').textContent = `${rows.length} invoices`;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--text-light);">No invoices found.</td></tr>`;
         return;
       }
 
-      try {
-        const response = await window.labourApi("/vendor/invoices");
-        const invoices = Array.isArray(response.data) ? response.data : [];
-        document.getElementById("invoice-count").textContent = `${invoices.length} invoices`;
-        rows.replaceChildren();
-
-        if (invoices.length === 0) {
-          status.textContent = "No invoices are available yet.";
-          return;
-        }
-
-        invoices.forEach((invoice) => {
-          const row = document.createElement("tr");
-          addCell(row, invoice.invoiceNumber || "—");
-          addCell(row, currency.format(Number(invoice.amount) || 0));
-          addCell(row, currency.format(Number(invoice.totalAmount) || 0));
-          addCell(row, invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "—");
-          addCell(row, invoice.status || "Draft");
-          rows.appendChild(row);
-        });
-        status.textContent = "";
-      } catch (error) {
-        status.textContent = error.message || "Unable to load invoices.";
-      }
+      rows.forEach(x => {
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${x.id}</strong></td>
+            <td>${x.buyer}</td>
+            <td>${x.items}</td>
+            <td><strong>${fmt.format(x.total)}</strong></td>
+            <td>${x.due}</td>
+            <td><span class="badge ${badgeClass(x.status)}">${x.status}</span></td>
+            <td>
+              <button class="icon-btn" title="Send Invoice" onclick="openSendModal('${x.id}')"><i class="fa-solid fa-paper-plane"></i></button>
+              <button class="icon-btn" title="Mark Paid" onclick="markPaid('${x.id}')"><i class="fa-solid fa-check"></i></button>
+              <button class="icon-btn" title="Duplicate" onclick="duplicateInvoice('${x.id}')"><i class="fa-solid fa-copy"></i></button>
+              <button class="icon-btn" title="Delete" onclick="deleteInvoice('${x.id}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+          </tr>
+        `;
+      });
     }
 
-    loadInvoices();
+    function exportCSV() {
+      const csv = ['Invoice,Buyer,Items,Total,DueDate,Status']
+        .concat(list.map(x => `"${x.id}","${x.buyer}","${x.items}",${x.total},"${x.due}","${x.status}"`))
+        .join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      a.download = 'vendor_invoices.csv';
+      a.click();
+    }
+
+    function render() {
+      save();
+      renderStats();
+      renderTable();
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+    render();
   </script>
 </body>
 </html>

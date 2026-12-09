@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create account · Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+<header class="nav"><div class="container nav-inner"><a class="brand" href="../index.html"><span class="brand-dot"></span>Study Notes</a><nav class="nav-links"><a href="login.html">Log in</a><a href="register.html">Sign up</a></nav></div></header>
+<div class="auth-wrap">
+<aside class="auth-side"><h1>Turn any document into <span class="mark" style="color:var(--ink)">notes and a quiz</span>.</h1><p>Upload a PDF or paste your material. Get a summary, key concepts and multiple choice questions in about a minute.</p><div class="sample" aria-hidden="true"><div class="q">What does a CPU’s control unit do?</div><div class="opt">Stores long-term data</div><div class="opt right">Directs execution of instructions</div><div class="opt">Cools the processor</div></div></aside>
+<main class="auth-main"><div class="card auth-card">
+<h2>Create your account</h2><p class="muted">Free to start. No card needed.</p>
+<div class="alert alert-error" id="form-error" hidden role="alert"></div>
+<form id="register-form">
+<div class="field"><label for="name">Full name</label><input class="input" id="name" name="name" required autocomplete="name"></div>
+<div class="field"><label for="email">Email</label><input class="input" id="email" name="email" type="email" required autocomplete="email"></div>
+<div class="field"><label for="password">Password</label><input class="input" id="password" name="password" type="password" minlength="6" required autocomplete="new-password"><div class="small muted">At least 6 characters.</div></div>
+<div class="field"><label for="confirm">Confirm password</label><input class="input" id="confirm" name="confirm" type="password" minlength="6" required autocomplete="new-password"></div>
+<button class="btn btn-primary btn-lg" style="width:100%" type="submit">Create account</button>
+</form>
+<p class="switch">Already registered? <a href="login.html">Log in</a></p>
+</div></main></div>
+<script src="../js/api.js"></script><script src="../js/auth.js"></script>
+</body></html>

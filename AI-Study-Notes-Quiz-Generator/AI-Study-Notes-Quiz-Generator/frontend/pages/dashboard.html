@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Study Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/dashboard.css">
+</head>
+<body>
+<div id="nav"></div>
+<main class="container page">
+<div class="page-head"><h1 id="welcome">Welcome back</h1><p>Your study sets and quiz progress at a glance.</p></div>
+<div class="grid grid-3">
+<div class="card stat"><div class="num" id="stat-sessions">–</div><div class="lbl">Study sets</div></div>
+<div class="card stat"><div class="num" id="stat-quizzes">–</div><div class="lbl">Quizzes taken</div></div>
+<div class="card stat"><div class="num" id="stat-avg">–</div><div class="lbl">Average score</div></div>
+<div class="card stat"><div class="num" id="stat-best">–</div><div class="lbl">Best score</div></div>
+</div>
+<div class="card cta-card" style="margin-top:1.5rem"><div><h2>Have new material to learn?</h2><p>Drop in a PDF or paste your lecture notes.</p></div><a class="btn btn-primary btn-lg" href="upload.html">Create notes</a></div>
+<div class="section-title"><h2>Recent study sets</h2><a href="history.html">View all</a></div>
+<div class="grid grid-2" id="recent"><div class="muted"><span class="spinner"></span> Loading…</div></div>
+</main>
+<script src="../js/api.js"></script><script src="../js/dashboard.js"></script>
+</body></html>

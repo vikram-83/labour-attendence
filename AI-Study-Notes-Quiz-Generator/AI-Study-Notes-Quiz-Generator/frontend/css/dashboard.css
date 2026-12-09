@@ -1,0 +1,39 @@
+/* dashboard, upload, history and profile pages */
+.stat { padding: 1.25rem 1.5rem; }
+.stat .num { font: 700 2.2rem var(--font-head); line-height: 1; }
+.stat .lbl { color: var(--ink-soft); font-size: .9rem; margin-top: .35rem; }
+.cta-card { background: var(--ink); color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; border: 0; }
+.cta-card h2 { margin-bottom: .25rem; } .cta-card p { color: #c3cbe0; margin: 0; }
+.section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 2.5rem 0 1rem; }
+
+.session-card { display: flex; flex-direction: column; gap: .6rem; }
+.session-card h3 { margin: 0; }
+.session-meta { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; font-size: .85rem; color: var(--ink-soft); }
+.session-actions { display: flex; gap: .5rem; margin-top: auto; padding-top: .5rem; flex-wrap: wrap; }
+.score-chip { font-weight: 700; padding: .1rem .55rem; border-radius: 6px; background: var(--mint-bg); color: #0d6654; }
+.score-chip.mid { background: #fff4c2; color: #7a5b00; } .score-chip.low { background: var(--coral-bg); color: #8f1f28; }
+
+.upload-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; }
+@media (max-width: 860px) { .upload-grid { grid-template-columns: 1fr; } }
+.tips li { margin-bottom: .5rem; color: var(--ink-soft); }
+
+.table-wrap { overflow-x: auto; }
+table.table { width: 100%; border-collapse: collapse; }
+.table th, .table td { text-align: left; padding: .75rem .6rem; border-bottom: 1px solid var(--line); font-size: .95rem; vertical-align: middle; }
+.table th { color: var(--ink-soft); font-weight: 600; font-size: .85rem; }
+
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media (max-width: 760px) { .profile-grid { grid-template-columns: 1fr; } }
+
+/* landing page */
+.hero { padding: 5rem 0 3rem; display: grid; grid-template-columns: 1.1fr .9fr; gap: 3rem; align-items: center; }
+.hero p.lead { font-size: 1.2rem; color: var(--ink-soft); max-width: 48ch; }
+.hero-actions { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.hero-demo { background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); padding: 1.4rem; box-shadow: 8px 8px 0 var(--ink); }
+.hero-demo .tag { font-weight: 600; font-size: .85rem; color: var(--ink-soft); }
+.hero-demo .opt { padding: .5rem .8rem; border: 1px solid var(--line); border-radius: 8px; margin-top: .4rem; }
+.hero-demo .opt.right { background: var(--mint-bg); border-color: var(--mint); }
+.steps { padding: 2rem 0 4rem; }
+.steps .card h3 { margin-bottom: .4rem; }
+.footer { border-top: 1px solid var(--line); padding: 1.5rem 0; color: var(--ink-soft); text-align: center; font-size: .9rem; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; padding-top: 3rem; } }

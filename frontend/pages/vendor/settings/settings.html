@@ -1,694 +1,472 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vendor Settings</title>
-  <!-- Material Icons for sidebar/cards -->
-  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Vendor Settings - Vendor Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <style>
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    body.dark-theme {
+      --bg-card: #1e2738;
+      --bg-page: #121824;
+      --text-main: #f1f5f9;
+      --text-light: #94a3b8;
+      --border-color: #334155;
+    }
+
     * {
       box-sizing: border-box;
-      margin: 0;    
+      margin: 0;
       padding: 0;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: #f1f5f9;
-      color: #334155;
       display: flex;
-      min-height: 100vh;
+      height: 100vh;
+      background: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+      transition: background 0.2s, color 0.2s;
     }
 
-    /* Sidebar Navigation */
+    /* ================= SIDEBAR ================= */
     .sidebar {
-      width: 250px;
-      background-color: #0f172a;
-      color: #f8fafc;
+      width: 260px;
+      background: var(--bg-sidebar);
+      color: #fff;
       display: flex;
       flex-direction: column;
       flex-shrink: 0;
-      transition: width 0.3s;
+      height: 100vh;
     }
 
     .sidebar-header {
-      padding: 20px 16px;
-      background-color: #1e293b;
+      padding: 20px;
+      background: rgba(0,0,0,0.2);
       display: flex;
       align-items: center;
       gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
 
-    .sidebar-header .logo-icon {
-      font-size: 28px;
-      color: #38bdf8;
-    }
+    .sidebar-header i { font-size: 1.8rem; color: var(--primary); }
+    .sidebar-header h2 { font-size: 1.1rem; font-weight: 700; }
 
-    .sidebar-header h2 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
+    .sidebar-menu { list-style: none; overflow-y: auto; flex: 1; padding: 10px 0; }
 
-    .sidebar-menu {
-      list-style: none;
-      padding: 10px 0;
-      flex: 1;
-      overflow-y: auto;
-    }
-
-    .sidebar-menu li {
+    .menu-item {
+      display: flex;
+      align-items: center;
       padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      border-left: 4px solid transparent;
+      transition: 0.2s;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i { width: 25px; font-size: 1.05rem; margin-right: 10px; }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+    .top-navbar {
+      background: var(--bg-card);
+      height: 70px;
       display: flex;
       align-items: center;
-      gap: 14px;
-      font-size: 14px;
-      cursor: pointer;
-      color: #94a3b8;
-      transition: all 0.2s;
-    }
-
-    .sidebar-menu li:hover,
-    .sidebar-menu li.active {
-      background-color: #1e293b;
-      color: #38bdf8;
-      border-left: 4px solid #38bdf8;
-    }
-
-    .sidebar-menu li .material-icons {
-      font-size: 20px;
-    }
-
-    /* Main Section */
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      overflow: hidden;
-    }
-
-    /* Header Bar */
-    .top-header {
-      background-color: #ffffff;
-      padding: 15px 30px;
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #e2e8f0;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
     }
 
-    .search-box {
+    .live-clock-container {
       display: flex;
       align-items: center;
-      background-color: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      padding: 6px 12px;
-      width: 300px;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
     }
 
-    .search-box input {
-      border: none;
-      background: transparent;
-      outline: none;
-      margin-left: 8px;
-      width: 100%;
-      font-size: 14px;
-    }
+    .clock-time { font-size: 1.05rem; font-weight: 700; color: var(--primary); font-family: monospace; }
+    .clock-date { font-size: 0.85rem; color: var(--text-light); border-left: 1px solid var(--border-color); padding-left: 12px; }
 
-    .header-user-info {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-    }
+    .top-right-actions { display: flex; align-items: center; gap: 18px; }
 
-    .notification-btn {
+    .notif-btn {
       position: relative;
-      cursor: pointer;
-      color: #64748b;
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      width: 40px; height: 40px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-main); text-decoration: none;
     }
 
-    .notification-badge {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      background-color: #ef4444;
-      color: white;
-      border-radius: 50%;
-      padding: 2px 5px;
-      font-size: 10px;
-      font-weight: bold;
+    .notif-badge {
+      position: absolute; top: -2px; right: -2px;
+      background: var(--danger); color: #fff;
+      font-size: 0.68rem; font-weight: 700;
+      width: 18px; height: 18px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .notif-badge[hidden] { display: none; }
+
+    .user-profile-summary { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+    .user-avatar-top {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: bold;
     }
 
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 10px;
+    .content-body { padding: 28px 30px; flex: 1; }
+
+    /* ================= SETTINGS SECTION ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: #fff; padding: 22px 24px; border-radius: 12px; margin-bottom: 22px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+    }
+    .welcome-banner h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    .welcome-banner p { color: #cbd5e1; font-size: 0.88rem; }
+
+    .btn {
+      border: none; padding: 9px 15px; border-radius: 6px; font-weight: 600;
+      font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-light { background: var(--bg-page); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-outline { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+
+    .settings-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 20px; margin-bottom: 22px;
     }
 
-    .avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background-color: #2563eb;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: bold;
+    .card-panel {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 12px; padding: 20px;
     }
 
-    /* Content Area */
-    .content-area {
-      padding: 25px;
-      overflow-y: auto;
-      flex: 1;
+    .card-title {
+      font-size: 1rem; font-weight: 700; margin-bottom: 14px;
+      padding-bottom: 10px; border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; gap: 8px;
     }
 
-    .page-title {
-      font-size: 22px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 20px;
+    .form-row { margin-bottom: 14px; }
+    .form-row label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--text-light); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 9px 12px; border: 1px solid var(--border-color);
+      border-radius: 6px; font-size: 0.88rem; color: var(--text-main); background: var(--bg-page);
     }
 
-    /* Stats Grid */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-bottom: 25px;
+    .toggle-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border-color);
+    }
+    .toggle-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .toggle-item h4 { font-size: 0.9rem; font-weight: 600; margin-bottom: 2px; }
+    .toggle-item p { font-size: 0.78rem; color: var(--text-light); }
+
+    .switch { position: relative; display: inline-block; width: 44px; height: 22px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #cbd5e1;
+      border-radius: 22px; cursor: pointer; transition: 0.25s;
+    }
+    .slider:before {
+      content: ""; position: absolute; width: 16px; height: 16px;
+      left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.25s;
+    }
+    input:checked + .slider { background: var(--primary); }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .status-msg {
+      font-size: 0.85rem; font-weight: 600; color: var(--success);
+      margin-left: 10px;
     }
 
-    .stat-card {
-      background-color: #ffffff;
-      padding: 18px;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
-    }
-
-    .stat-card .info h4 {
-      font-size: 12px;
-      color: #64748b;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .stat-card .info p {
-      font-size: 22px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-top: 6px;
-    }
-
-    .stat-card .card-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 8px;
-      background-color: #eff6ff;
-      color: #2563eb;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Quick Actions */
-    .quick-actions {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 25px;
-      flex-wrap: wrap;
-    }
-
-    .action-btn {
-      background-color: #ffffff;
-      border: 1px solid #cbd5e1;
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-    }
-
-    .action-btn:hover {
-      background-color: #2563eb;
-      color: #ffffff;
-      border-color: #2563eb;
-    }
-
-    /* Tables & Cards */
-    .dashboard-section {
-      background-color: #ffffff;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      padding: 20px;
-      margin-bottom: 25px;
-    }
-
-    .section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 15px;
-    }
-
-    .section-header h3 {
-      font-size: 16px;
-      color: #0f172a;
-    }
-
-    .table-container {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-      font-size: 13px;
-    }
-
-    th, td {
-      padding: 12px 14px;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    th {
-      background-color: #f8fafc;
-      color: #475569;
-      font-weight: 600;
-    }
-
-    tr:hover {
-      background-color: #f8fafc;
-    }
-
-    /* Status Badges */
-    .badge {
-      padding: 4px 8px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: bold;
-      display: inline-block;
-    }
-
-    .badge-pending { background-color: #fef3c7; color: #d97706; }
-    .badge-success { background-color: #dcfce7; color: #16a34a; }
-    .badge-shipping { background-color: #e0f2fe; color: #0284c7; }
-    .badge-failed { background-color: #fee2e2; color: #dc2626; }
-
-    /* Hidden Tab Content */
-    .tab-content {
-      display: none;
-    }
-
-    .tab-content.active {
-      display: block;
+    @media (max-width: 960px) {
+      .settings-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; }
-      .search-box { width: 180px; }
+      body { display: block; height: auto; overflow: auto; }
+      .sidebar { width: 100%; height: auto; }
+      .sidebar-menu { display: grid; grid-template-columns: repeat(2, 1fr); }
+      .content-body { padding: 16px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Sidebar -->
-  <div class="sidebar">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
     <div class="sidebar-header">
-      <span class="material-icons logo-icon">storefront</span>
-      <h2>Vendor Hub</h2>
+      <i class="fa-solid fa-store"></i>
+      <h2>Vendor Portal</h2>
     </div>
     <ul class="sidebar-menu">
-      <li class="active" onclick="switchTab('dashboard', this)"><span class="material-icons">dashboard</span> Dashboard</li>
-      <li onclick="switchTab('products', this)"><span class="material-icons">inventory</span> Products</li>
-      <li onclick="switchTab('orders', this)"><span class="material-icons">shopping_cart</span> Orders</li>
-      <li onclick="switchTab('deliveries', this)"><span class="material-icons">local_shipping</span> Deliveries</li>
-      <li onclick="switchTab('invoices', this)"><span class="material-icons">receipt_long</span> Invoices</li>
-      <li onclick="switchTab('payments', this)"><span class="material-icons">payments</span> Payments</li>
-      <li onclick="switchTab('reports', this)"><span class="material-icons">analytics</span> Reports</li>
-      <li onclick="switchTab('profile', this)"><span class="material-icons">person</span> Profile</li>
-      <li onclick="switchTab('settings', this)"><span class="material-icons">settings</span> Settings</li>
-      <li onclick="alert('Logging out...')"><span class="material-icons">logout</span> Logout</li>
+      <li><a class="menu-item active" href="dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="my-business/my-business.html"><i class="fa-solid fa-briefcase"></i> 🏢 My Business</a></li>
+      <li><a class="menu-item" href="products/products.html"><i class="fa-solid fa-boxes-stacked"></i> 📦 Products</a></li>
+      <li><a class="menu-item" href="orders/orders.html"><i class="fa-solid fa-cart-shopping"></i> 🛒 Orders</a></li>
+      <li><a class="menu-item" href="deliveries/deliveries.html"><i class="fa-solid fa-truck-fast"></i> 🚚 Deliveries</a></li>
+      <li><a class="menu-item" href="payments/payments.html"><i class="fa-solid fa-wallet"></i> 💰 Payments</a></li>
+      <li><a class="menu-item" href="invoices/invoices.html"><i class="fa-solid fa-file-invoice-dollar"></i> 🧾 Invoices</a></li>
+      <li><a class="menu-item" href="reports/reports.html"><i class="fa-solid fa-chart-pie"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="notifications/notifications.html"><i class="fa-solid fa-bell"></i> 🔔 Notifications</a></li>
+      <li><a class="menu-item" href="profile/profile.html"><i class="fa-solid fa-user-circle"></i> 👤 Profile</a></li>
+      <li><a class="menu-item" href="settings/settings.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" href="#" id="vendor-logout"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
     </ul>
-  </div>
+  </aside>
 
-  <!-- Main Wrapper -->
+  <!-- MAIN CONTENT -->
   <div class="main-wrapper">
-    
-    <!-- Top Header Bar -->
-    <div class="top-header">
-      <div class="search-box">
-        <span class="material-icons" style="font-size:18px; color:#94a3b8;">search</span>
-        <input type="text" placeholder="Search orders, materials...">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">--:--:--</span>
+        <span class="clock-date" id="live-date">---</span>
       </div>
 
-      <div class="header-user-info">
-        <div class="notification-btn" onclick="switchTab('notifications', null)">
-          <span class="material-icons">notifications</span>
-          <span class="notification-badge">3</span>
-        </div>
-        <div class="user-profile">
-          <div class="avatar">VS</div>
+      <div class="top-right-actions">
+        <a href="notifications/notifications.html" class="notif-btn" title="Notifications">
+          <i class="fa-solid fa-bell"></i>
+          <span class="notif-badge" hidden>0</span>
+        </a>
+        <a href="profile/profile.html" class="user-profile-summary">
+          <div class="user-avatar-top" id="vendor-avatar">VK</div>
           <div>
-            <div style="font-size:13px; font-weight:bold;" id="vendorBusinessName">BuildPro Supplies</div>
-            <div style="font-size:11px; color:#64748b;">Vendor Partner</div>
+            <h4 id="vendor-profile-name" style="font-size: 0.9rem; font-weight: 700;">Vendor</h4>
+            <span id="vendor-profile-status" style="font-size: 0.78rem; color: var(--text-light);">Vendor account</span>
           </div>
+        </a>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <div class="welcome-banner">
+        <div>
+          <h1>Vendor Settings</h1>
+          <p>Configure vendor profile details, billing defaults, order alerts, and display theme.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="saveVendorSettings()"><i class="fa-solid fa-floppy-disk"></i> Save Settings</button>
+          <button class="btn btn-outline" onclick="resetVendorSettings()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
         </div>
       </div>
-    </div>
 
-    <!-- Content Area -->
-    <div class="content-area">
+      <!-- ================= VENDOR SETTINGS SECTION ================= -->
+      <section id="settings" class="settings-grid">
+        <!-- Vendor & Billing Preferences -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-store" style="color: var(--primary);"></i> Vendor & Billing Defaults
+          </div>
+          <div class="form-row">
+            <label>Vendor Display Name</label>
+            <input type="text" class="form-control" id="cfg-vendor-name" placeholder="e.g. Vikram Traders" />
+          </div>
+          <div class="form-row">
+            <label>Account Label</label>
+            <input type="text" class="form-control" id="cfg-vendor-label" placeholder="e.g. Verified Material Vendor" />
+          </div>
+          <div class="form-row">
+            <label>Default Invoice GST (%)</label>
+            <select class="form-control" id="cfg-gst">
+              <option value="0">0%</option>
+              <option value="5">5%</option>
+              <option value="12">12%</option>
+              <option value="18">18%</option>
+            </select>
+          </div>
+          <div class="form-row" style="margin-bottom:0;">
+            <label>Clock Format</label>
+            <select class="form-control" id="cfg-clock" onchange="updateClock()">
+              <option value="12">12-Hour (AM/PM)</option>
+              <option value="24">24-Hour</option>
+            </select>
+          </div>
+        </div>
 
-      <!-- DASHBOARD TAB -->
-      <div id="tab-dashboard" class="tab-content active">
-        <div class="page-title">Vendor Dashboard</div>
+        <!-- Toggles & Alerts -->
+        <div class="card-panel">
+          <div class="card-title">
+            <i class="fa-solid fa-sliders" style="color: var(--primary);"></i> Operations & Appearance
+          </div>
 
-        <!-- Quick Stats Cards -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="info">
-              <h4>Total Orders</h4>
-              <p id="statTotalOrders">128</p>
+          <div class="toggle-item">
+            <div>
+              <h4>Dark Mode</h4>
+              <p>Use dark background across vendor panels.</p>
             </div>
-            <div class="card-icon"><span class="material-icons">shopping_cart</span></div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-dark" onchange="applyTheme()" />
+              <span class="slider"></span>
+            </label>
           </div>
 
-          <div class="stat-card">
-            <div class="info">
-              <h4>Pending Orders</h4>
-              <p id="statPendingOrders">5</p>
+          <div class="toggle-item">
+            <div>
+              <h4>New Order Alerts</h4>
+              <p>Highlight incoming contractor & buyer orders.</p>
             </div>
-            <div class="card-icon" style="background:#fffbeb; color:#d97706;"><span class="material-icons">pending</span></div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-order-alerts" />
+              <span class="slider"></span>
+            </label>
           </div>
 
-          <div class="stat-card">
-            <div class="info">
-              <h4>Today's Sales</h4>
-              <p id="statTodaySales">₹45,200</p>
+          <div class="toggle-item">
+            <div>
+              <h4>Low Stock Warnings</h4>
+              <p>Alert when product stock runs low.</p>
             </div>
-            <div class="card-icon" style="background:#f0fdf4; color:#16a34a;"><span class="material-icons">currency_rupee</span></div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-stock-alerts" />
+              <span class="slider"></span>
+            </label>
           </div>
 
-          <div class="stat-card">
-            <div class="info">
-              <h4>Monthly Revenue</h4>
-              <p id="statMonthlyRevenue">₹8,50,000</p>
+          <div class="toggle-item">
+            <div>
+              <h4>Payment Settlement Notices</h4>
+              <p>Notify when payments or invoices are marked paid.</p>
             </div>
-            <div class="card-icon" style="background:#f0f9ff; color:#0284c7;"><span class="material-icons">analytics</span></div>
-          </div>
-
-          <div class="stat-card">
-            <div class="info">
-              <h4>Pending Payments</h4>
-              <p id="statPendingPayments">₹1,12,000</p>
-            </div>
-            <div class="card-icon" style="background:#fef2f2; color:#dc2626;"><span class="material-icons">payments</span></div>
-          </div>
-
-          <div class="stat-card">
-            <div class="info">
-              <h4>Available Products</h4>
-              <p id="statAvailableProducts">34</p>
-            </div>
-            <div class="card-icon"><span class="material-icons">inventory</span></div>
+            <label class="switch">
+              <input type="checkbox" id="cfg-payment-alerts" />
+              <span class="slider"></span>
+            </label>
           </div>
         </div>
+      </section>
 
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-          <button class="action-btn" onclick="switchTab('products', null)"><span class="material-icons" style="font-size:16px;">add</span> Add Product</button>
-          <button class="action-btn" onclick="switchTab('orders', null)"><span class="material-icons" style="font-size:16px;">visibility</span> View Orders</button>
-          <button class="action-btn" onclick="switchTab('invoices', null)"><span class="material-icons" style="font-size:16px;">receipt</span> Generate Invoice</button>
-          <button class="action-btn" onclick="switchTab('deliveries', null)"><span class="material-icons" style="font-size:16px;">local_shipping</span> Track Deliveries</button>
+      <div class="card-panel" style="padding: 14px 20px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+        <div>
+          <button class="btn btn-primary" onclick="saveVendorSettings()"><i class="fa-solid fa-check"></i> Apply & Save Changes</button>
+          <span class="status-msg" id="save-status"></span>
         </div>
-
-        <!-- Recent Orders Table -->
-        <div class="dashboard-section">
-          <div class="section-header">
-            <h3>Recent Purchase Orders</h3>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Order ID</th>
-                  <th>Contractor / Company</th>
-                  <th>Material</th>
-                  <th>Quantity</th>
-                  <th>Total Amount</th>
-                  <th>Status</th>
-                  <th>Payment</th>
-                  <th>Date</th>
-                </tr>
-              </thead>
-              <tbody id="recentOrdersTable">
-                <tr>
-                  <td><b>#ORD-8821</b></td>
-                  <td>Rajesh Sharma <br><small style="color:#64748b;">Apex Infra Pvt Ltd</small></td>
-                  <td>Ultratech Cement (PPC)</td>
-                  <td>200 Bags</td>
-                  <td>₹76,000</td>
-                  <td><span class="badge badge-shipping">Out for Delivery</span></td>
-                  <td><span class="badge badge-success">Paid</span></td>
-                  <td>2026-07-28</td>
-                </tr>
-                <tr>
-                  <td><b>#ORD-8820</b></td>
-                  <td>Vikram Singh <br><small style="color:#64748b;">BuildWell Constructions</small></td>
-                  <td>TMT Steel Bars (12mm)</td>
-                  <td>3 Tons</td>
-                  <td>₹1,80,000</td>
-                  <td><span class="badge badge-pending">Pending</span></td>
-                  <td><span class="badge badge-pending">Unpaid</span></td>
-                  <td>2026-07-28</td>
-                </tr>
-                <tr>
-                  <td><b>#ORD-8818</b></td>
-                  <td>Anil Kumar <br><small style="color:#64748b;">Metro City Projects</small></td>
-                  <td>River Sand</td>
-                  <td>1000 Cu.Ft</td>
-                  <td>₹45,000</td>
-                  <td><span class="badge badge-success">Delivered</span></td>
-                  <td><span class="badge badge-success">Paid</span></td>
-                  <td>2026-07-27</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <a href="dashboard.html" class="btn btn-light"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
       </div>
-
-      <!-- PRODUCTS TAB -->
-      <div id="tab-products" class="tab-content">
-        <div class="page-title">Product & Stock Management</div>
-        <div class="dashboard-section">
-          <div class="section-header">
-            <h3>Material Inventory</h3>
-            <button class="action-btn" onclick="alert('Add New Product Dialog')"><span class="material-icons" style="font-size:16px;">add</span> Add New Item</button>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Product ID</th>
-                  <th>Product Name</th>
-                  <th>Category</th>
-                  <th>Unit Price</th>
-                  <th>Stock Available</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>PRD-101</td>
-                  <td>Ultratech Cement 50kg</td>
-                  <td>Cement</td>
-                  <td>₹380 / Bag</td>
-                  <td>450 Bags</td>
-                  <td><span class="badge badge-success">Available</span></td>
-                </tr>
-                <tr>
-                  <td>PRD-102</td>
-                  <td>TMT Steel Bars 12mm</td>
-                  <td>Steel</td>
-                  <td>₹60,000 / Ton</td>
-                  <td>12 Tons</td>
-                  <td><span class="badge badge-success">Available</span></td>
-                </tr>
-                <tr>
-                  <td>PRD-103</td>
-                  <td>Red Clay Bricks</td>
-                  <td>Bricks</td>
-                  <td>₹9 / Piece</td>
-                  <td>250 Pieces</td>
-                  <td><span class="badge badge-pending">Low Stock</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- ORDERS TAB -->
-      <div id="tab-orders" class="tab-content">
-        <div class="page-title">Order Management</div>
-        <div class="dashboard-section">
-          <h3>All Received Orders</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:5px;">Manage incoming site orders and update supply fulfillment statuses.</p>
-        </div>
-      </div>
-
-      <!-- DELIVERIES TAB -->
-      <div id="tab-deliveries" class="tab-content">
-        <div class="page-title">Delivery & Dispatch Tracking</div>
-        <div class="dashboard-section">
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Delivery ID</th>
-                  <th>Order ID</th>
-                  <th>Driver Name</th>
-                  <th>Vehicle No.</th>
-                  <th>Status</th>
-                  <th>Estimated Arrival</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>DEL-501</td>
-                  <td>#ORD-8821</td>
-                  <td>Ramesh Kumar</td>
-                  <td>KA-05-EJ-4321 (Mini Truck)</td>
-                  <td><span class="badge badge-shipping">In Transit</span></td>
-                  <td>Today, 5:30 PM</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- INVOICES TAB -->
-      <div id="tab-invoices" class="tab-content">
-        <div class="page-title">Invoices & GST Billing</div>
-        <div class="dashboard-section">
-          <div class="section-header">
-            <h3>Generated Invoices</h3>
-            <button class="action-btn" onclick="alert('Creating Invoice...')"><span class="material-icons" style="font-size:16px;">receipt</span> Create New Invoice</button>
-          </div>
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>Invoice No.</th>
-                  <th>Order ID</th>
-                  <th>Date</th>
-                  <th>Taxable Amount</th>
-                  <th>GST (18%)</th>
-                  <th>Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>INV-2026-004</td>
-                  <td>#ORD-8821</td>
-                  <td>2026-07-28</td>
-                  <td>₹64,406</td>
-                  <td>₹11,594</td>
-                  <td><b>₹76,000</b></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- PAYMENTS TAB -->
-      <div id="tab-payments" class="tab-content">
-        <div class="page-title">Payment Settlement</div>
-        <div class="dashboard-section">
-          <h3>Transaction History</h3>
-        </div>
-      </div>
-
-      <!-- REPORTS TAB -->
-      <div id="tab-reports" class="tab-content">
-        <div class="page-title">Business Analytics & Growth</div>
-        <div class="dashboard-section">
-          <h3>Sales Analytics</h3>
-          <p style="font-size:13px; color:#64748b; margin-top:5px;">Order volume growth rate: <b>+14.5%</b> this month.</p>
-        </div>
-      </div>
-
-      <!-- NOTIFICATIONS TAB -->
-      <div id="tab-notifications" class="tab-content">
-        <div class="page-title">Notifications</div>
-        <div class="dashboard-section">
-          <p><b>• New Order Received:</b> #ORD-8820 requires confirmation.</p>
-          <hr style="margin: 10px 0; border:0; border-top:1px solid #e2e8f0;">
-          <p><b>• Payment Credited:</b> ₹76,000 received for order #ORD-8821.</p>
-        </div>
-      </div>
-
-      <!-- PROFILE TAB -->
-      <div id="tab-profile" class="tab-content">
-        <div class="page-title">Vendor Business Profile</div>
-        <div class="dashboard-section">
-          <p><b>Business Name:</b> BuildPro Supplies</p>
-          <p><b>Vendor ID:</b> VND-9842</p>
-          <p><b>GSTIN:</b> 29ABCDE1234F1Z5</p>
-          <p><b>Primary Category:</b> Cement & Steel Supplier</p>
-        </div>
-      </div>
-
-      <!-- SETTINGS TAB -->
-      <div id="tab-settings" class="tab-content">
-        <div class="page-title">Account Settings</div>
-        <div class="dashboard-section">
-          <p>Manage passwords, SMS/Email order alerts, and 2FA authentication.</p>
-        </div>
-      </div>
-
     </div>
   </div>
 
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
   <script>
-    function switchTab(tabId, element) {
-      // Hide all tabs
-      const tabs = document.querySelectorAll('.tab-content');
-      tabs.forEach(tab => tab.classList.remove('active'));
+    const SETTINGS_KEY = 'vendor_html_settings_v1';
 
-      // Show targeted tab
-      const target = document.getElementById('tab-' + tabId);
-      if (target) {
-        target.classList.add('active');
-      }
+    const defaults = {
+      vendorName: 'Vendor',
+      vendorLabel: 'Vendor account',
+      gst: '18',
+      clock: '12',
+      dark: false,
+      orderAlerts: true,
+      stockAlerts: true,
+      paymentAlerts: true
+    };
 
-      // Update sidebar active menu highlight
-      if (element) {
-        const menuItems = document.querySelectorAll('.sidebar-menu li');
-        menuItems.forEach(item => item.classList.remove('active'));
-        element.classList.add('active');
-      }
+    let settings = { ...defaults, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}') };
+
+    function applyTheme() {
+      document.body.classList.toggle('dark-theme', document.getElementById('cfg-dark').checked);
     }
+
+    function applyHeader() {
+      const name = settings.vendorName || 'Vendor';
+      const label = settings.vendorLabel || 'Vendor account';
+      document.getElementById('vendor-profile-name').textContent = name;
+      document.getElementById('vendor-profile-status').textContent = label;
+      const parts = name.trim().split(/\s+/);
+      document.getElementById('vendor-avatar').textContent =
+        ((parts[0]?.[0] || 'V') + (parts[1]?.[0] || 'K')).toUpperCase();
+    }
+
+    function populateForm() {
+      document.getElementById('cfg-vendor-name').value = settings.vendorName;
+      document.getElementById('cfg-vendor-label').value = settings.vendorLabel;
+      document.getElementById('cfg-gst').value = settings.gst;
+      document.getElementById('cfg-clock').value = settings.clock;
+      document.getElementById('cfg-dark').checked = Boolean(settings.dark);
+      document.getElementById('cfg-order-alerts').checked = Boolean(settings.orderAlerts);
+      document.getElementById('cfg-stock-alerts').checked = Boolean(settings.stockAlerts);
+      document.getElementById('cfg-payment-alerts').checked = Boolean(settings.paymentAlerts);
+      applyTheme();
+      applyHeader();
+    }
+
+    function saveVendorSettings() {
+      settings = {
+        vendorName: document.getElementById('cfg-vendor-name').value.trim() || 'Vendor',
+        vendorLabel: document.getElementById('cfg-vendor-label').value.trim() || 'Vendor account',
+        gst: document.getElementById('cfg-gst').value,
+        clock: document.getElementById('cfg-clock').value,
+        dark: document.getElementById('cfg-dark').checked,
+        orderAlerts: document.getElementById('cfg-order-alerts').checked,
+        stockAlerts: document.getElementById('cfg-stock-alerts').checked,
+        paymentAlerts: document.getElementById('cfg-payment-alerts').checked
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      applyTheme();
+      applyHeader();
+      updateClock();
+
+      const msg = document.getElementById('save-status');
+      msg.textContent = 'Settings saved!';
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    }
+
+    function resetVendorSettings() {
+      settings = { ...defaults };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      populateForm();
+      updateClock();
+      const msg = document.getElementById('save-status');
+      msg.textContent = 'Reset to defaults.';
+      setTimeout(() => { msg.textContent = ''; }, 2500);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const is24 = document.getElementById('cfg-clock')?.value === '24';
+      document.getElementById('live-time').textContent = now.toLocaleTimeString('en-IN', { hour12: !is24 });
+      document.getElementById('live-date').textContent = now.toLocaleDateString('en-IN', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    populateForm();
+    setInterval(updateClock, 1000);
+    updateClock();
   </script>
 </body>
 </html>

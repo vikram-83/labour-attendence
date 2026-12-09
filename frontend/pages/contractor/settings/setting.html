@@ -2,33 +2,937 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Settings</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>System Settings - Company Portal</title>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f8fafc; color: #334155; }
-    .page { max-width: 900px; margin: 0 auto; padding: 24px; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
-    .nav-links a { text-decoration: none; background: #2563eb; color: white; padding: 8px 12px; border-radius: 6px; }
-    .card { background: white; padding: 18px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    :root {
+      --primary: #ff6b00;
+      --primary-dark: #e05d00;
+      --bg-dark: #121824;
+      --bg-sidebar: #1e2738;
+      --bg-card: #ffffff;
+      --bg-page: #f4f7f6;
+      --text-main: #2c3e50;
+      --text-light: #7f8c8d;
+      --border-color: #e2e8f0;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --warning: #d97706;
+      --info: #0284c7;
+    }
+
+    /* Dark Mode Overrides when toggled */
+    body.dark-theme {
+      --bg-card: #1e2738;
+      --bg-page: #121824;
+      --text-main: #f1f5f9;
+      --text-light: #94a3b8;
+      --border-color: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      display: flex;
+      height: 100vh;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      overflow: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      width: 260px;
+      background-color: var(--bg-sidebar);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      height: 100vh;
+      box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+      z-index: 10;
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      background-color: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .sidebar-header i {
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 10px 0;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      color: #b8c7ce;
+      text-decoration: none;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      color: #fff;
+      background-color: rgba(255,255,255,0.05);
+      border-left-color: var(--primary);
+    }
+
+    .menu-item i {
+      width: 25px;
+      font-size: 1.1rem;
+      margin-right: 10px;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main-wrapper {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .top-navbar {
+      background-color: var(--bg-card);
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 30px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .live-clock-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-page);
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+    }
+
+    .clock-time {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      font-family: monospace;
+    }
+
+    .clock-date {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      border-left: 1px solid var(--border-color);
+      padding-left: 12px;
+    }
+
+    .user-profile-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar-top {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+    }
+
+    .content-body {
+      padding: 30px;
+      flex: 1;
+    }
+
+    /* ================= SETTINGS COMPONENTS ================= */
+    .welcome-banner {
+      background: linear-gradient(135deg, var(--bg-sidebar), #2a374e);
+      color: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+
+    .welcome-banner h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .welcome-banner p {
+      color: #b8c7ce;
+      font-size: 0.9rem;
+    }
+
+    /* Settings Tabs Navigation */
+    .settings-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .settings-section {
+      display: none;
+    }
+
+    .settings-section.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-light);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+      color: var(--text-main);
+      background: var(--bg-page);
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+    }
+
+    /* Toggle Switch UI */
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .toggle-info h4 {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .toggle-info p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 46px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-page);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* Toast Notification */
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--bg-sidebar);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 8px;
+      border-left: 4px solid var(--success);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 200;
+    }
+
+    .toast-notification.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="page">
-    <div class="topbar">
-      <h1>Settings</h1>
-      <a href="../contractor.html" style="text-decoration:none;color:#2563eb;font-weight:bold;">← Back to Contractor Dashboard</a>
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <i class="fa-solid fa-building-flag"></i>
+      <h2>Contractor Portal</h2>
     </div>
-    <div class="nav-links">
-      <a href="../overview/index.html">Overview</a>
-      <a href="../settings/index.html">Settings</a>
-      <a href="../profile/index.html">Profile</a>
-    </div>
-    <div class="card">
-      <h3>Account Preferences</h3>
-      <p>Notification email: enabled</p>
-      <p>Two-factor authentication: disabled</p>
+    <ul class="sidebar-menu">
+      <li><a class="menu-item" href="../dashboard/dashboard.html"><i class="fa-solid fa-house"></i> 🏠 Dashboard</a></li>
+      <li><a class="menu-item" href="../projects/project.html"><i class="fa-solid fa-diagram-project"></i> 🏗️ Projects</a></li>
+      <li><a class="menu-item active" href="../contractors/contractors.html"><i class="fa-solid fa-user-tie"></i> 👷 Contractors</a></li>
+      <li><a class="menu-item" href="../labours/labour.html"><i class="fa-solid fa-users"></i> 🔨 Labour Directory</a></li>
+      <li><a class="menu-item" href="../attendance/attendance.html"><i class="fa-solid fa-calendar-check"></i> 📅 Attendance</a></li>
+      <li><a class="menu-item" href="../payroll/payroll.html"><i class="fa-solid fa-sack-dollar"></i> 💰 Payroll & Salary</a></li>
+      <li><a class="menu-item" href="../reports/reports.html"><i class="fa-solid fa-file-invoice"></i> 📊 Reports</a></li>
+      <li><a class="menu-item" href="../analytics/analytics.html"><i class="fa-solid fa-chart-line"></i> 📈 Analytics</a></li>
+      <li><a class="menu-item" href="../profile/profile.html"><i class="fa-solid fa-building"></i> 🏢 Company Profile</a></li>
+      <li><a class="menu-item" href="../setting/setting.html"><i class="fa-solid fa-gear"></i> ⚙️ Settings</a></li>
+      <li><a class="menu-item" onclick="alert('Logging out...'); window.location.href = 'frontend/index.html';"><i class="fa-solid fa-right-from-bracket"></i> 🚪 Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="live-clock-container">
+        <i class="fa-regular fa-clock" style="color: var(--primary);"></i>
+        <span class="clock-time" id="live-time">03:20:00 PM</span>
+        <span class="clock-date" id="live-date">Sunday, Nov 29, 2026</span>
+      </div>
+
+      <div class="user-profile-summary">
+        <div class="user-avatar-top" id="navbar-avatar">CA</div>
+        <div>
+          <h4 style="font-size: 0.9rem; font-weight: 700;" id="navbar-admin-name">Company Admin</h4>
+          <span style="font-size: 0.78rem; color: var(--text-light);" id="navbar-admin-role">System Administrator</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="content-body">
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div>
+          <h1>Portal Settings & Configuration</h1>
+          <p>Manage admin credentials, workforce shift rules, payroll defaults, and interface preferences.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-outline" style="color: #fff; border-color: rgba(255,255,255,0.3);" onclick="resetAllSettings()">
+            <i class="fa-solid fa-rotate-left"></i> Reset Defaults
+          </button>
+          <button class="btn-primary" onclick="saveAllSettings()">
+            <i class="fa-solid fa-floppy-disk"></i> Save All Changes
+          </button>
+        </div>
+      </div>
+
+      <!-- Settings Navigation Tabs -->
+      <div class="settings-tabs">
+        <button class="tab-btn active" onclick="switchTab('general', this)">
+          <i class="fa-solid fa-sliders"></i> General & Appearance
+        </button>
+        <button class="tab-btn" onclick="switchTab('workforce', this)">
+          <i class="fa-solid fa-helmet-safety"></i> Workforce & Payroll Rules
+        </button>
+        <button class="tab-btn" onclick="switchTab('notifications', this)">
+          <i class="fa-solid fa-bell"></i> Alerts & Notifications
+        </button>
+        <button class="tab-btn" onclick="switchTab('security', this)">
+          <i class="fa-solid fa-shield-halved"></i> Account & Security
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: GENERAL & APPEARANCE ================= -->
+      <div id="tab-general" class="settings-section active">
+        <div class="dashboard-grid">
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-building" style="color: var(--primary); margin-right: 8px;"></i> Portal & Localization</span>
+            </div>
+            <div class="form-group">
+              <label>Organization / Portal Title</label>
+              <input type="text" class="form-control" id="set-portal-name" value="Company Portal" />
+            </div>
+            <div class="form-group">
+              <label>Default Currency Format</label>
+              <select class="form-control" id="set-currency">
+                <option value="INR" selected>Indian Rupee (₹ INR)</option>
+                <option value="USD">US Dollar ($ USD)</option>
+                <option value="EUR">Euro (€ EUR)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Time Format (Top Navbar Clock)</label>
+              <select class="form-control" id="set-time-format">
+                <option value="12" selected>12-Hour (AM / PM)</option>
+                <option value="24">24-Hour (Military)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-palette" style="color: var(--primary); margin-right: 8px;"></i> Interface & Theme Preferences</span>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>Dark Mode Interface</h4>
+                <p>Switch dashboard cards and panels to a low-glare dark theme.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-dark-mode" onchange="toggleDarkMode(this.checked)">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>Compact Table Density</h4>
+                <p>Reduce row padding in Contractors and Labour directories.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-compact-tables">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>Auto-Refresh Live Stats</h4>
+                <p>Automatically sync attendance and contract KPIs every 5 minutes.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-auto-sync" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 2: WORKFORCE & PAYROLL RULES ================= -->
+      <div id="tab-workforce" class="settings-section">
+        <div class="dashboard-grid">
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-clock" style="color: var(--primary); margin-right: 8px;"></i> Shift & Attendance Configuration</span>
+            </div>
+            <div class="form-group">
+              <label>Standard Daily Shift Hours</label>
+              <input type="number" class="form-control" id="set-shift-hours" value="8" min="4" max="16" />
+            </div>
+            <div class="form-group">
+              <label>Late Check-In Grace Period (Minutes)</label>
+              <input type="number" class="form-control" id="set-grace-mins" value="15" min="0" max="60" />
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <h4>Require OTP Verification for Daily Attendance</h4>
+                <p>Send Nodemailer OTP verification to site supervisors before locking attendance.</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggle-otp-attendance" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-sack-dollar" style="color: var(--primary); margin-right: 8px;"></i> Wage & Contractor Defaults</span>
+            </div>
+            <div class="form-group">
+              <label>Base Unskilled Daily Wage (₹)</label>
+              <input type="number" class="form-control" id="set-base-wage" value="550" min="100" />
+            </div>
+            <div class="form-group">
+              <label>Overtime Multiplier Rate</label>
+              <select class="form-control" id="set-ot-rate">
+                <option value="1.25">1.25x Hourly Rate</option>
+                <option value="1.5" selected>1.5x Hourly Rate</option>
+                <option value="2.0">2.0x Hourly Rate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Default Payroll Cycle</label>
+              <select class="form-control" id="set-payroll-cycle">
+                <option value="Weekly">Weekly (Every Saturday)</option>
+                <option value="Bi-Weekly">Bi-Weekly (15th & 30th)</option>
+                <option value="Monthly" selected>Monthly (1st of Month)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 3: NOTIFICATIONS ================= -->
+      <div id="tab-notifications" class="settings-section">
+        <div class="card-panel">
+          <div class="card-title">
+            <span><i class="fa-solid fa-envelope-open-text" style="color: var(--primary); margin-right: 8px;"></i> Automated Email & Portal Alerts</span>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Contractor Renewal Reminders</h4>
+              <p>Notify admin 15 days before a contractor's compliance status moves to Pending Renewal.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-renewal" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Pending Payment Threshold Alert</h4>
+              <p>Trigger warning badge when pending dues for any contractor exceed ₹2,00,000.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-dues" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <h4>Daily Attendance Summary Report</h4>
+              <p>Email end-of-day workforce deployment summary at 7:00 PM.</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notif-daily-report">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= TAB 4: ACCOUNT & SECURITY ================= -->
+      <div id="tab-security" class="settings-section">
+        <div class="dashboard-grid">
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-user-shield" style="color: var(--primary); margin-right: 8px;"></i> Administrator Profile</span>
+            </div>
+            <div class="form-group">
+              <label>Admin Display Name</label>
+              <input type="text" class="form-control" id="set-admin-name" value="Company Admin" />
+            </div>
+            <div class="form-group">
+              <label>Admin Email Address</label>
+              <input type="email" class="form-control" id="set-admin-email" value="admin@companyportal.in" />
+            </div>
+            <div class="form-group">
+              <label>Role Title</label>
+              <input type="text" class="form-control" id="set-admin-role" value="System Administrator" />
+            </div>
+            <button class="btn-primary" onclick="updateAdminHeader()">
+              <i class="fa-solid fa-check"></i> Apply Profile Info
+            </button>
+          </div>
+
+          <div class="card-panel">
+            <div class="card-title">
+              <span><i class="fa-solid fa-key" style="color: var(--primary); margin-right: 8px;"></i> Change Password & Data Backup</span>
+            </div>
+            <form onsubmit="handlePasswordChange(event)">
+              <div class="form-group">
+                <label>Current Password</label>
+                <input type="password" class="form-control" id="pwd-current" required placeholder="••••••••" />
+              </div>
+              <div class="form-group">
+                <label>New Password</label>
+                <input type="password" class="form-control" id="pwd-new" required placeholder="Minimum 8 characters" />
+              </div>
+              <div class="form-group">
+                <label>Confirm New Password</label>
+                <input type="password" class="form-control" id="pwd-confirm" required placeholder="Re-enter new password" />
+              </div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px;">
+                <button type="submit" class="btn-primary">Update Password</button>
+                <button type="button" class="btn-outline" onclick="exportSettingsJSON()">
+                  <i class="fa-solid fa-download"></i> Export Config JSON
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
     </div>
   </div>
+
+  <!-- Toast Feedback Banner -->
+  <div class="toast-notification" id="toast">
+    <i class="fa-solid fa-circle-check" style="color: var(--success); font-size: 1.2rem;"></i>
+    <span id="toast-message">Settings saved successfully!</span>
+  </div>
+
+  <script>
+    // Default Settings Object
+    const defaultSettings = {
+      portalName: "Company Portal",
+      currency: "INR",
+      timeFormat: "12",
+      darkMode: false,
+      compactTables: false,
+      autoSync: true,
+      shiftHours: 8,
+      graceMins: 15,
+      otpAttendance: true,
+      baseWage: 550,
+      otRate: "1.5",
+      payrollCycle: "Monthly",
+      notifRenewal: true,
+      notifDues: true,
+      notifDailyReport: false,
+      adminName: "Company Admin",
+      adminEmail: "admin@companyportal.in",
+      adminRole: "System Administrator"
+    };
+
+    // Load Settings from localStorage on page load
+    function loadSettings() {
+      const saved = JSON.parse(localStorage.getItem('portalSettings')) || defaultSettings;
+
+      document.getElementById('set-portal-name').value = saved.portalName;
+      document.getElementById('set-currency').value = saved.currency;
+      document.getElementById('set-time-format').value = saved.timeFormat;
+      document.getElementById('toggle-dark-mode').checked = saved.darkMode;
+      document.getElementById('toggle-compact-tables').checked = saved.compactTables;
+      document.getElementById('toggle-auto-sync').checked = saved.autoSync;
+
+      document.getElementById('set-shift-hours').value = saved.shiftHours;
+      document.getElementById('set-grace-mins').value = saved.graceMins;
+      document.getElementById('toggle-otp-attendance').checked = saved.otpAttendance;
+      document.getElementById('set-base-wage').value = saved.baseWage;
+      document.getElementById('set-ot-rate').value = saved.otRate;
+      document.getElementById('set-payroll-cycle').value = saved.payrollCycle;
+
+      document.getElementById('notif-renewal').checked = saved.notifRenewal;
+      document.getElementById('notif-dues').checked = saved.notifDues;
+      document.getElementById('notif-daily-report').checked = saved.notifDailyReport;
+
+      document.getElementById('set-admin-name').value = saved.adminName;
+      document.getElementById('set-admin-email').value = saved.adminEmail;
+      document.getElementById('set-admin-role').value = saved.adminRole;
+
+      // Apply live visual changes
+      toggleDarkMode(saved.darkMode);
+      applyHeaderDetails(saved.adminName, saved.adminRole);
+    }
+
+    // Save All Settings to localStorage
+    function saveAllSettings() {
+      const updatedSettings = {
+        portalName: document.getElementById('set-portal-name').value,
+        currency: document.getElementById('set-currency').value,
+        timeFormat: document.getElementById('set-time-format').value,
+        darkMode: document.getElementById('toggle-dark-mode').checked,
+        compactTables: document.getElementById('toggle-compact-tables').checked,
+        autoSync: document.getElementById('toggle-auto-sync').checked,
+        shiftHours: parseInt(document.getElementById('set-shift-hours').value),
+        graceMins: parseInt(document.getElementById('set-grace-mins').value),
+        otpAttendance: document.getElementById('toggle-otp-attendance').checked,
+        baseWage: parseInt(document.getElementById('set-base-wage').value),
+        otRate: document.getElementById('set-ot-rate').value,
+        payrollCycle: document.getElementById('set-payroll-cycle').value,
+        notifRenewal: document.getElementById('notif-renewal').checked,
+        notifDues: document.getElementById('notif-dues').checked,
+        notifDailyReport: document.getElementById('notif-daily-report').checked,
+        adminName: document.getElementById('set-admin-name').value,
+        adminEmail: document.getElementById('set-admin-email').value,
+        adminRole: document.getElementById('set-admin-role').value
+      };
+
+      localStorage.setItem('portalSettings', JSON.stringify(updatedSettings));
+      applyHeaderDetails(updatedSettings.adminName, updatedSettings.adminRole);
+      updateClock();
+      showToast("All portal settings saved to browser storage!");
+    }
+
+    // Reset to Default Settings
+    function resetAllSettings() {
+      if (confirm("Reset all portal settings back to factory defaults?")) {
+        localStorage.setItem('portalSettings', JSON.stringify(defaultSettings));
+        loadSettings();
+        showToast("Settings restored to default values.");
+      }
+    }
+
+    // Tab Switcher
+    function switchTab(tabName, btnElement) {
+      document.querySelectorAll('.settings-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById('tab-' + tabName).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    // Live Dark Mode Toggle
+    function toggleDarkMode(isDark) {
+      if (isDark) {
+        document.body.classList.add('dark-theme');
+      } else {
+        document.body.classList.remove('dark-theme');
+      }
+    }
+
+    // Update Top Navbar Profile Live
+    function updateAdminHeader() {
+      const name = document.getElementById('set-admin-name').value.trim() || "Company Admin";
+      const role = document.getElementById('set-admin-role').value.trim() || "System Administrator";
+      applyHeaderDetails(name, role);
+      saveAllSettings();
+    }
+
+    function applyHeaderDetails(name, role) {
+      document.getElementById('navbar-admin-name').innerText = name;
+      document.getElementById('navbar-admin-role').innerText = role;
+      const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
+      document.getElementById('navbar-avatar').innerText = initials || "CA";
+    }
+
+    // Password Validation Handler
+    function handlePasswordChange(e) {
+      e.preventDefault();
+      const newPwd = document.getElementById('pwd-new').value;
+      const confirmPwd = document.getElementById('pwd-confirm').value;
+
+      if (newPwd.length < 8) {
+        alert("New password must be at least 8 characters long.");
+        return;
+      }
+      if (newPwd !== confirmPwd) {
+        alert("New password and confirm password do not match.");
+        return;
+      }
+
+      document.getElementById('pwd-current').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pwd-confirm').value = '';
+      showToast("Administrator password updated successfully!");
+    }
+
+    // Export Settings as JSON file
+    function exportSettingsJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(localStorage.getItem('portalSettings') || JSON.stringify(defaultSettings));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "portal_config_backup.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      showToast("Configuration exported as JSON.");
+    }
+
+    // Toast Notification Trigger
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Live Clock (Respects 12h / 24h setting)
+    function updateClock() {
+      const now = new Date();
+      const is24Hour = document.getElementById('set-time-format')?.value === "24";
+      document.getElementById('live-time').innerText = now.toLocaleTimeString('en-US', { hour12: !is24Hour });
+      document.getElementById('live-date').innerText = now.toLocaleDateString('en-US', {
+        weekday: 'long', year: 'numeric', month: 'short', day: 'numeric'
+      });
+    }
+
+    setInterval(updateClock, 1000);
+    window.onload = () => {
+      loadSettings();
+      updateClock();
+    };
+  </script>
 </body>
 </html>
